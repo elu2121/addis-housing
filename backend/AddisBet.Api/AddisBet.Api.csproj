@@ -15,4 +15,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AddisBet.Application\AddisBet.Application.csproj" />
+    <ProjectReference Include="..\AddisBet.Infrastructure\AddisBet.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

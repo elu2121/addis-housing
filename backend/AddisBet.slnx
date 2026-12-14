@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="AddisBet.Api/AddisBet.Api.csproj" />
-  <Project Path="AddisBet.Application/AddisBet.Application.csproj" />
-  <Project Path="AddisBet.Domain/AddisBet.Domain.csproj" />
-  <Project Path="AddisBet.Infrastructure/AddisBet.Infrastructure.csproj" />
-</Solution>

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AddisHousing.Api/AddisHousing.Api.csproj" />
+  <Project Path="AddisHousing.Application/AddisHousing.Application.csproj" />
+  <Project Path="AddisHousing.Domain/AddisHousing.Domain.csproj" />
+  <Project Path="AddisHousing.Infrastructure/AddisHousing.Infrastructure.csproj" />
+</Solution>

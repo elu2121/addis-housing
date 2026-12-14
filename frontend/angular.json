@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "addis-bet-web": {
+    "addis-housing-web": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "addis-bet-web:build:production"
+              "buildTarget": "addis-housing-web:build:production"
             },
             "development": {
-              "buildTarget": "addis-bet-web:build:development"
+              "buildTarget": "addis-housing-web:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -1,4 +1,4 @@
-namespace AddisBet.Api;
+namespace AddisHousing.Api;
 
 public class WeatherForecast
 {

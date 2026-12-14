@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\AddisBet.Domain\AddisBet.Domain.csproj" />
+    <ProjectReference Include="..\AddisHousing.Domain\AddisHousing.Domain.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

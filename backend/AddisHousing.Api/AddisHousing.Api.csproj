@@ -16,8 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AddisBet.Application\AddisBet.Application.csproj" />
-    <ProjectReference Include="..\AddisBet.Infrastructure\AddisBet.Infrastructure.csproj" />
+    <ProjectReference Include="..\AddisHousing.Application\AddisHousing.Application.csproj" />
+    <ProjectReference Include="..\AddisHousing.Infrastructure\AddisHousing.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

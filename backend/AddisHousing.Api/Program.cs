@@ -1,4 +1,4 @@
-﻿using AddisBet.Infrastructure.Persistence;
+using AddisHousing.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

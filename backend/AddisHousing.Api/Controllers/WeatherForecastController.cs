@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace AddisBet.Api.Controllers;
+namespace AddisHousing.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]

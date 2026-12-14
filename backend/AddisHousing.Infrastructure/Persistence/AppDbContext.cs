@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
-namespace AddisBet.Infrastructure.Persistence;
+namespace AddisHousing.Infrastructure.Persistence;
 
 // The AppDbContext is the bridge between the C# code and the SQL Server database.
 // Each DbSet we add later becomes one table.

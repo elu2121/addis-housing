@@ -2,10 +2,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace AddisBet.Infrastructure.Persistence.Migrations;
+namespace AddisHousing.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261214065056_InitialCreate : Migration
+public partial class _20261214091354_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

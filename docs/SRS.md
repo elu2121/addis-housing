@@ -1,582 +1,559 @@
-# Addis Bet — Software Requirements Specification (SRS)
+# Addis Housing — Software Requirements Specification (SRS)
+
+**Debre Berhan University**  
+College of Computing — Department of Software Engineering  
+*Prepared as part of an Academic Full-Stack Software Development Internship Project*
 
 | Item | Value |
 |---|---|
-| Project | Addis Bet: Bilingual Housing, Accommodation & Roommate Matching Platform for Ethiopia |
-| Document | Software Requirements Specification |
-| Version | 1.0 (based on Project Proposal Version 4.0) |
-| Date | November 2026 |
-| Author | _[your name]_ |
-| Supervisor / Institution | _[supervisor name]_ / _[university]_ |
-| Status | Draft for supervisor review |
+| **Document Version** | 1.5 |
+| **Date** | December 2026 |
+| **Project Duration** | 8 Weeks (Phase 1 Academic MVP) |
+| **Languages** | Amharic and English |
+| **Geographic Scope** | Addis Ababa only |
+| **Document Type** | Software Requirements Specification |
 
-> **How to read this document.** Section 12 lists decisions that were made as *defaults* because the proposal left them open. Please confirm or change them before development starts. Section 10 lists the database changes these requirements imply.
+---
+
+## Document History
+
+| Version | Description |
+|---|---|
+| v1.0 | Initial draft |
+| v1.1 | First full SRS under earlier project name |
+| v1.2 | Mentor feedback applied; renamed to Addis Housing; MoSCoW and matching specification introduced |
+| v1.3 | Corrections for tiers consistency, anti-scam, National ID, inquiry contact rules, acceptance criteria, and plan structure |
+| v1.4 | Professional review: clarified Free/Featured/Premium differences; strengthened Housing Need matching; improved requirement testability, business rules, NFRs, security/privacy, acceptance criteria, and academic consistency; Phase 1 vs future enhancements separated clearly |
+| v1.5 | Applied decisions: seeded reference data, access token only, Admin powers clarified |
 
 ---
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies the functional and non-functional requirements of Addis Bet, Phase 1 (MVP). It is the reference for design, implementation, testing, and acceptance. Every feature built must trace to a requirement here, and every requirement must be testable.
+This Software Requirements Specification (SRS) defines the requirements for **Addis Housing**, a web-based platform that supports housing discovery and accommodation search within Addis Ababa. The document describes what the system shall do, who uses it, the rules it must follow, and how success of the Phase 1 academic MVP will be judged. It is intended as the primary requirements reference for development, testing, and academic evaluation. Design and implementation decisions belong in a separate Software Design Document (SDD) and are not included here.
 
-### 1.2 Scope
-Addis Bet is a bilingual (Amharic/English) web platform that connects people who look for accommodation in Ethiopia with people who provide it.
+### 1.2 Project Scope and MoSCoW Prioritization
+**Geographic scope:** Addis Housing operates only within **Addis Ababa**. Listings, searches, saved Housing Needs, and related activity are limited to controlled Addis Ababa neighborhoods.
 
-**In scope (Phase 1):**
-- Long-term rental of houses, apartments, rooms, studios; property-sale discovery; selected commercial listings (offices, shops, warehouses, event halls).
-- Short-term accommodation (daily, weekly, monthly) with inquiry-based, admin-assisted coordination.
-- Saved housing requirements with automatic matching and in-app alerts.
-- Interested-applicant (inquiry) management and comparison for owners.
-- Roommate matching (room available / roommate wanted).
-- Corporate/institutional group accommodation requests.
-- Search, filters, favorites, profiles, reports, administration and moderation, Amharic/English interface.
+Requirements are prioritized with MoSCoW. Only **Must** items are committed for the Phase 1 academic MVP that will be demonstrated. Should and Could items are stretch goals. Won’t items are explicitly out of scope for Phase 1.
 
-**Out of scope (Phase 1):**
-- Online rent collection, purchase payments, escrow, any transaction execution.
-- Instant booking.
-- Any claim that identity checks prove ownership or guarantee a scam-free experience.
-- Integration with government identity or property databases.
-- Native mobile apps; AI recommendations; automated fraud detection.
-- Paid tier billing (Free / Featured / Premium may exist only as labels set by an administrator).
+| Priority | Modules / Capabilities | Rationale |
+|---|---|---|
+| **Must** (Phase 1 MVP) | Authentication and profiles; listing create/edit/moderate; tier field and badge (Admin-assigned); Free tier as default; Housing Need + matching alerts; Inquiry and owner comparison; search and filters; favorites; in-app notifications; Admin moderation; Amharic/English UI; controlled property types; National ID verification workflow; anti-scam reporting, limits, and safety notice | Core value of the project: structured listings, match alerts, inquiry comparison, and basic trust controls. These must be complete, testable, and demoable. |
+| **Should** | Roommate posts; short-term (daily/weekly) search; Featured/Premium search placement ordering; report a user; listing expiry/renewal; password reset by email; inquiry withdraw; notification preferences | Valuable but secondary. Implemented only if Must scope is stable. |
+| **Could** | Group/organization requests; nearby-neighborhood matching; landmark search; email alerts | Optional. Built only if time remains after Should. |
+| **Won’t** (Phase 1) | Online payments or subscriptions for tiers; escrow or rent collection; native mobile apps; government title-database integration; advanced automated fraud models | Explicitly excluded from Phase 1. May appear as future enhancements. |
 
-### 1.3 Definitions
+*The report and demonstration must state clearly what was implemented, what was designed only, and what remains future work. A smaller working system is preferred to a larger unfinished one.*
+
+### 1.3 Problem Statement
+Accommodation information in Addis Ababa is scattered across Telegram and Facebook groups, informal brokers (delalas), personal networks, and physical noticeboards. Seekers often search repeatedly and still miss suitable new listings. There is no reliable way to store housing preferences and receive alerts when matching properties appear. Owners who receive many interested parties lack a structured way to compare them. Trust remains a persistent concern: misleading listings and unverified posters increase scam risk.
+
+| Channel | Strengths | Limitations |
+|---|---|---|
+| Telegram / Facebook groups | Wide reach, free, familiar | No structured search, no saved needs, no alerts, weak comparison, trust issues |
+| Informal brokers (delalas) | Local knowledge, negotiation support | Opaque fees, limited choice, dependence on one intermediary |
+| Online classifieds / noticeboards | Some structure, public visibility | Often outdated, weak verification, no matching or inquiry workflow |
+
+Addis Housing addresses this gap with structured Addis Ababa listings, saved Housing Needs with automatic match alerts, an inquiry comparison workspace for owners, clear listing tiers, National ID verification, and anti-scam controls, without processing payments in Phase 1.
+
+### 1.4 Project Objectives
+
+#### 1.4.1 General Objective
+To design, implement, and deploy a secure web-based platform that enables people in Addis Ababa to discover housing through structured listings and saved-need matching, and that enables owners to manage listings and compare inquiries.
+
+#### 1.4.2 Specific Objectives
+- Enable users to register, authenticate with JWT, and manage profiles with Seeker and/or Owner capabilities.
+- Allow owners and agents to create and manage listings (purpose, property type, price type, bedrooms, facilities, tier) subject to Admin moderation.
+- Allow seekers to create multiple saved Housing Needs and receive in-app match alerts when approved listings satisfy required conditions.
+- Provide an inquiry workflow in which seekers express interest and owners compare objective fields and update statuses under defined contact-visibility rules.
+- Implement National ID verification and anti-scam controls (reporting, suspension thresholds, listing limits, safety notice).
+- Deliver a bilingual (Amharic and English) responsive interface and basic Admin moderation tools.
+- Demonstrate the Phase 1 MVP with seed data, test cases derived from matching examples, and a deployed system.
+- Treat roommate posts and short-term search as stretch (Should) goals if Must scope is stable.
+
+### 1.5 Intended Audience
+
+| Reader | Use of this document |
+|---|---|
+| College advisor and examiners | Evaluate scope, requirements quality, and academic depth |
+| University / company mentor | Supervise direction and review progress |
+| Developer | Implementation and test reference |
+
+### 1.6 Definitions and Abbreviations
 
 | Term | Meaning |
 |---|---|
-| Listing | A property or room advertisement for rent or sale, posted by an Owner or Agent. |
-| Roommate Post | A post of type *room available* or *roommate wanted*. |
-| Requirement | A saved housing requirement profile created by a user (what they are looking for). |
-| Match | A system-created link between an approved Listing and a Requirement whose required conditions are satisfied. |
-| Alert | An in-app Notification generated by a Match. |
-| Inquiry | A seeker's expression of interest in a Listing or Roommate Post. The owner's list of Inquiries is the "applicant list". |
-| Applicant | A user who has sent an Inquiry for a Listing. |
-| Owner | A user who posts Listings as the property owner. |
-| Agent | A user who posts Listings on behalf of an owner (broker). Must be labelled as an agent. |
-| Area | A node in the location hierarchy: city > sub-city > woreda > neighborhood. |
-| Landmark | An admin-managed named place (company, university, workplace, event venue) linked to an Area. |
-| Moderation | Administrator review that approves or rejects content before it is public. |
-| Short-term stay | Daily, weekly, or monthly accommodation. |
-| Group Request | One request by an organization for accommodation for multiple people. |
-| OTP | One-time password sent by SMS to confirm a phone number. |
-
-### 1.4 References
-- Addis Bet Project Proposal, Version 4.0, November 2026.
-
-### 1.5 Conventions
-- **"Shall"** marks a mandatory requirement. Each requirement has a unique ID, for example `FR-LST-03`.
-- **Priority:** **M** = Must, **S** = Should, **C** = Could.
-- All requirements belong to Phase 1. If the schedule slips, **C** items are reduced first, then **S** items. **M** items are never dropped.
-- Business rules are labelled `BR-xx` (Section 7). Non-functional requirements are labelled `NFR-xx` (Section 8).
+| SRS | Software Requirements Specification |
+| JWT | JSON Web Token used for authentication |
+| EF Core | Entity Framework Core |
+| Housing Need | A seeker’s saved search profile used for automatic matching |
+| Inquiry | Expression of interest submitted by a seeker on a listing |
+| Seeker / Owner | Capabilities on a user account; one user may hold both |
+| Agent | Poster type under Owner capability; must be Verified before listings can be approved |
+| Free / Featured / Premium | Listing visibility tiers; badges always shown; placement priority is Phase 1 behavior for ordering |
+| MoSCoW | Must, Should, Could, Won’t prioritization |
+| Phase 1 MVP | The academic eight-week deliverable that must be demonstrated |
 
 ---
 
 ## 2. Overall Description
 
-### 2.1 Product perspective
-Addis Bet is a new, standalone, three-tier web application:
-- **Frontend:** Angular + TypeScript, responsive, runtime Amharic/English switching (ngx-translate).
-- **Backend:** NestJS (Node.js) REST API containing business logic, matching, and notification logic.
-- **Database:** PostgreSQL accessed through Prisma.
-- **Authentication:** JWT with secure password hashing.
-- **Optional external services:** SMS provider (OTP), email provider, object storage for photographs.
+### 2.1 Product Perspective
+Addis Housing is a new standalone web application. It is not an extension of an existing system. It replaces fragmented social posts and informal processes with one system focused on Addis Ababa. The intended technology stack for Phase 1 is: Angular (TypeScript) front end; ASP.NET Core Web API (C#) back end organized in Domain, Application, Infrastructure, and Api layers; Microsoft SQL Server with Entity Framework Core; and JWT authentication. No payment gateway is integrated in Phase 1.
 
-### 2.2 Product functions (summary)
-Authentication and profiles; listings; moderation; search and filters; favorites; saved requirements; automatic matching; notifications; inquiries and applicant comparison; short-term accommodation; roommate matching; group requests; reports; administration; localization.
+### 2.2 Major System Functions (Phase 1 Must-first)
+- Registration, login, logout, profile management, and multi-capability roles (a user may be both Seeker and Owner).
+- Listing creation, editing, moderation (Pending → Approved / Rejected / Suspended), and lifecycle status (Rented / Sold / Inactive).
+- Listing tiers: Free (default), Featured, and Premium, each with a distinct badge; Admin assigns tier in Phase 1.
+- Saved Housing Needs with required versus preferred conditions and automatic match alerts.
+- Inquiry submission and owner comparison workspace under defined contact-visibility rules.
+- Search and filters within Addis Ababa; favorites; in-app notifications.
+- National ID verification workflow and anti-scam controls (report, threshold suspend, limits, safety notice).
+- Admin moderation, user management, verification review, and tier assignment.
+- Bilingual user interface (Amharic and English).
+- Should-level: roommate posts, short-term search, Featured/Premium placement ordering, user reporting.
 
-### 2.3 User classes
+### 2.3 User Classes and Characteristics
+Roles are modeled as **capabilities** so that one person can act as both Seeker and Owner. Administrator accounts are seeded. Organization accounts, if enabled later, require Admin approval.
 
-| Role | Description | Key capabilities |
-|---|---|---|
-| Visitor | Not logged in | Browse approved Listings and Roommate Posts; change language. |
-| Seeker | Registered default account | Everything a Visitor can do, plus favorites, Requirements, alerts, Inquiries, Roommate Posts, reports. |
-| Owner | Seeker + posts own properties | Create and manage Listings; receive and compare Inquiries. |
-| Agent | Owner capabilities, labelled as acting for an owner | Same as Owner; Listings display an "Agent" label. |
-| Organization Representative | Registered on behalf of an organization | Seeker capabilities plus submit and follow Group Requests. |
-| Administrator | Platform staff | Moderate content, manage users, reports, taxonomy, group requests. |
+#### 2.3.1 Guest
+An unauthenticated visitor may browse approved public listings. Guests must register to save Housing Needs or send inquiries. Guests see “Log in to see contact details” instead of the owner’s phone number.
 
-### 2.4 Operating environment
-Modern browsers (current Chrome, Edge, Firefox, Safari; Android Chrome and iOS Safari) on desktop, tablet, and phone. Server runs Node.js LTS with PostgreSQL.
+#### 2.3.2 Registered User (Seeker and/or Owner capabilities)
+A registered user may hold Seeker capability, Owner capability, or both.
+- **Seeker:** create and manage Housing Needs, receive match alerts, send inquiries, favorite listings, and report listings.
+- **Owner:** create and manage listings; choose poster type Owner or Agent; receive and compare inquiries. An Agent must be Verified before any of their listings can be approved.
 
-### 2.5 Constraints
-- Eight-week schedule; scope is managed with the M/S/C priorities.
-- Free or low-cost services only: SMS and email are optional, and the in-app channel is the core channel.
-- Amharic (Ethiopic script) must render correctly everywhere in the interface.
-- Sensitive data must be minimised and access-controlled.
+#### 2.3.3 Organization (Could – future)
+A representative of a company or institution who may submit group accommodation requests. Not required for the Phase 1 MVP.
 
-### 2.6 Assumptions and dependencies
-- Users have internet access, often on slow mobile connections.
-- An administrator is available to moderate content during demonstration and testing.
-- The Area hierarchy and Facility list are seeded by the team (no external geocoding service).
-- If no SMS provider is available, a clearly labelled **test OTP** mode is used during development only.
+#### 2.3.4 Administrator
+A seeded administrator who moderates listings, reviews National ID verifications, manages users and reports, assigns listing tiers, and oversees platform rules. The Admin does not replace the owner’s final decision on inquiries.
+
+### 2.4 Operating Environment
+
+| Part | Environment |
+|---|---|
+| Client | Modern browsers (Chrome, Edge, Firefox, Safari) on desktop, tablet, and phone |
+| Frontend | Angular + TypeScript single-page application |
+| Backend | ASP.NET Core Web API (C#), layered: Domain, Application, Infrastructure, Api |
+| Database | Microsoft SQL Server with Entity Framework Core migrations |
+| Authentication | JWT access token with a fixed lifetime of 8 hours. No refresh token in Phase 1. |
+| Server | Windows or Linux host capable of running .NET |
+
+### 2.5 Design and Implementation Constraints
+- Eight-week academic schedule; Must features first; firm cut-off for Should and Could.
+- Layered architecture (Domain, Application, Infrastructure, Api); modular monolith (not microservices).
+- JWT authentication; passwords stored with a strong adaptive hashing algorithm.
+- All locations restricted to a controlled Addis Ababa neighborhood list.
+- No payment processing in Phase 1.
+- National ID photos stored outside the public web folder; access audit-logged; deleted 30 days after decision (proposed retention; confirm).
+- Matching runs asynchronously on listing approval and on Housing Need create or update.
+- Facilities modeled so that required-facility matching can be evaluated in the database.
+- Reference data (property types, neighborhoods, facilities) is seeded. Admin screens for managing it are out of scope for Phase 1.
 
 ---
 
 ## 3. Functional Requirements
 
-### 3.1 Authentication and profiles (FR-AUTH)
+Each requirement has a unique identifier and a MoSCoW priority. Only Must requirements are committed for the Phase 1 MVP. The saved-search entity is named **Housing Need**. The term **Inquiry** is used for expressions of interest. Requirements describe system behavior, not internal design.
 
-| ID | Requirement | Pri |
+### 3.1 Account and Authentication
+
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-AUTH-01 | The system shall allow registration with full name, phone number (Ethiopian format, e.g. +2519XXXXXXXX), password, account type (Seeker, Owner, Agent, or Organization Representative), and preferred language. Email is optional. | M |
-| FR-AUTH-02 | The system shall validate that the phone number is unique and the password has at least 8 characters. | M |
-| FR-AUTH-03 | The system shall confirm the phone number by OTP (6 digits, valid 5 minutes, maximum 3 attempts). A test-OTP mode shall exist only when configured for development and shall display a visible "TEST MODE" banner. | M |
-| FR-AUTH-04 | The system shall store passwords only as salted hashes (argon2 or bcrypt). | M |
-| FR-AUTH-05 | The system shall allow login by phone (or email if provided) and password, and logout. | M |
-| FR-AUTH-06 | The system shall issue short-lived JWT access tokens (15 minutes) with refresh tokens, and shall invalidate refresh tokens on logout. | M |
-| FR-AUTH-07 | The system shall allow password reset using an OTP sent to the registered phone (or an email link if an email is registered and email is enabled). | M |
-| FR-AUTH-08 | The system shall allow users to edit their profile (name, email, preferred language, avatar optional) and change their password. | M |
-| FR-AUTH-09 | The system shall enforce role-based access control on every protected API endpoint according to Section 6. | M |
-| FR-AUTH-10 | The system shall allow a Seeker to add the Owner capability from profile settings. An Agent shall declare in the profile that they act on behalf of owners. | S |
-| FR-AUTH-11 | The system shall show a "Phone verified" indicator on the profile once the OTP is confirmed (see OD-01 for the meaning of "verified"). | S |
-| FR-AUTH-12 | The system shall limit failed login attempts (rate limit: 5 attempts per minute per account/IP) and temporarily block further attempts. | M |
-| FR-AUTH-13 | The system shall allow a user to request deletion of their account. Personal data shall then be removed or anonymised according to BR-14. | C |
+| FR-AUTH-01 | Must | The system shall allow a guest to register with name, phone and/or email, and password, and shall reject registration when phone or email is already in use. |
+| FR-AUTH-02 | Must | The system shall authenticate users and issue a JWT. Protected endpoints shall reject missing or invalid tokens with HTTP 401. An expired token is rejected with HTTP 401 and the user must log in again. |
+| FR-AUTH-03 | Must | The system shall support logout and password change by the authenticated user. |
+| FR-AUTH-04 | Must | A user shall be able to hold Seeker capability, Owner capability, or both. Admin accounts are seeded. Organization accounts (if enabled later) require Admin approval. |
+| FR-AUTH-05 | Must | Users shall update profile data and preferred language (Amharic or English). The language preference shall persist across sessions. |
+| FR-AUTH-06 | Should | Users shall be able to deactivate their account. A deactivated account cannot log in. |
+| FR-AUTH-07 | Should | A user shall be able to reset a forgotten password through a link sent by email. |
 
-### 3.2 Listings (FR-LST)
+### 3.2 Listings
 
-| ID | Requirement | Pri |
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-LST-01 | Owners and Agents shall create a Listing with: title, description, purpose (rent or sale), property type, stay type (long-term, daily, weekly, monthly), Area, price and price unit (per month, per week, per day, or total for sale), bedrooms (mandatory for residential types), maximum occupants, furnished status, available-from date, facilities, optional minimum rental duration (months), and photographs. | M |
-| FR-LST-02 | Property types shall include house, apartment, room, studio, office, shop, warehouse, and event hall. Residential and non-residential types shall be distinguishable by the system. | M |
-| FR-LST-03 | Each Listing shall have at least 1 and at most 10 photographs (JPG, PNG, or WebP, maximum 5 MB each). The system shall validate type and size and shall compress images for display. | M |
-| FR-LST-04 | A new Listing shall have status `pending` and shall not be publicly visible until approved (FR-MOD-02). | M |
-| FR-LST-05 | The owner of a Listing shall be able to edit it, pause it (`inactive`), reactivate it, and mark it `rented_sold`. | M |
-| FR-LST-06 | Edits to an approved Listing shall follow BR-04 (some edits return the Listing to `pending`). | M |
-| FR-LST-07 | A Listing posted by an Agent shall display an "Agent" label. | M |
-| FR-LST-08 | The Listing detail page shall show all fields, photographs, Area (in the current language), facilities, status, poster label, and an Inquiry button. | M |
-| FR-LST-09 | The poster's contact phone shall be visible only to logged-in users. | M |
-| FR-LST-10 | The system shall allow a tier label (Free, Featured, Premium) to be set by an administrator. Featured and Premium Listings may be shown first in search results. No payment processing is included. | C |
-| FR-LST-11 | A user shall see a dashboard listing their own Listings with status, number of Inquiries, and number of favorites. | S |
+| FR-LIST-01 | Must | An Owner shall create a listing with: title; description; purpose (For rent or For sale); property type (from the official list); Addis Ababa neighborhood; price in ETB; price type (Per month, Per week, Per day, or Total for sale); number of bedrooms; facilities; available-from date (optional available-until); 1 to 10 photos; and poster type (Owner or Agent). Validation: price greater than 0; at least one photo; neighborhood from the controlled list. |
+| FR-LIST-02 | Must | A newly submitted listing shall start with status Pending and shall become publicly visible only after Admin approval. A rejected listing shows the rejection reason to its Owner. The Owner may edit it and resubmit, which sets the status back to Pending. |
+| FR-LIST-03 | Must | An Owner shall edit, pause, reactivate, or mark their own listings as Rented, Sold, or Inactive. |
+| FR-LIST-04 | Must | Property type shall be selected from a fixed list seeded in the database: House, Apartment, Condominium, Studio, Private Room, Shared Room, Office, Shop, Warehouse, Event Hall, Short-term/Serviced, Other. The list changes only through a database migration; there is no Admin screen for it. |
+| FR-LIST-05 | Should | A listing may have an optional expiry date. An expired listing shall stop appearing in default search until renewed. |
 
-### 3.3 Moderation (FR-MOD)
+### 3.3 Listing Tiers (Free, Featured, Premium)
+Every listing has exactly one tier. Tiers affect badge display and (in Phase 1) search placement priority. In Phase 1, only an Admin may assign or change a tier. No payment or self-service upgrade exists in Phase 1.
 
-| ID | Requirement | Pri |
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-MOD-01 | Administrators shall see a queue of pending Listings and Roommate Posts, oldest first. | M |
-| FR-MOD-02 | Administrators shall approve or reject items. A rejection shall require a reason, which is shown to the poster. | M |
-| FR-MOD-03 | Only `approved` items shall appear in public search, matching, and favorites listings. | M |
-| FR-MOD-04 | Administrators shall be able to suspend or remove an approved item with a reason. | M |
-| FR-MOD-05 | Every moderation action shall be recorded in an append-only moderation log (administrator, target, action, reason, timestamp). | M |
-| FR-MOD-06 | Posters shall be notified when their item is approved, rejected, or removed. | M |
+| FR-TIER-01 | Must | Every listing shall have a tier value of Free, Featured, or Premium. The default for a newly created listing is Free. |
+| FR-TIER-02 | Must | The system shall display a distinct visual badge for each tier on listing cards and detail pages: Free (standard presentation), Featured (Featured badge), Premium (Premium badge with distinct visual emphasis). |
+| FR-TIER-03 | Must | In Phase 1, only an Admin may change a listing’s tier. Owners and Agents cannot self-upgrade. No payment is requested or processed. |
+| FR-TIER-04 | Must | In default search results that apply the same filters, listings shall be ordered by tier priority: Premium first, then Featured, then Free. Within the same tier, listings shall be ordered by most recently approved (or most recently updated) first, unless the user applies an explicit sort (for example by price). |
+| FR-TIER-05 | Should | Admin may filter the moderation or listing management view by tier. |
 
-### 3.4 Search and filters (FR-SRCH)
+*Future enhancements (not Phase 1): Owner or Agent self-service purchase of Featured or Premium; payment gateway integration; upgrade duration and automatic expiration; automatic downgrade to Free after expiration; payment history and subscription management. These are out of scope for the academic MVP.*
 
-| ID | Requirement | Pri |
+### 3.4 Housing Need and Matching
+
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-SRCH-01 | Any user shall search approved Listings by filters: purpose, property type, stay type, Area (with optional "include nearby areas"), price range, bedrooms, furnished, facilities, available-from date. | M |
-| FR-SRCH-02 | The system shall support keyword search in Amharic and English over title and description (case- and diacritic-insensitive; partial matching). | M |
-| FR-SRCH-03 | Results shall be sortable by newest, price ascending, and price descending, and shall be paginated (12 per page). | M |
-| FR-SRCH-04 | Selecting a parent Area (e.g. a sub-city) shall include all its child Areas. | M |
-| FR-SRCH-05 | Results shall show a thumbnail, title, price with unit, Area, key attributes, and the poster label. | M |
-| FR-SRCH-06 | The system shall show a helpful empty-state message and an option to save the current filters as a Requirement (FR-REQ-01). | S |
-| FR-SRCH-07 | A "near a landmark" filter shall return Listings whose Area is the Landmark's Area or one of its nearby Areas. | S |
+| FR-NEED-01 | Must | A Seeker shall create, edit, pause, and delete multiple Housing Needs. Each Need may include purpose, property type(s), neighborhood(s), bedrooms, budget range, move-in window, and facilities, with each facility marked required or preferred. |
+| FR-NEED-02 | Must | When a listing is approved, or when a Housing Need is created or updated while active, the system shall evaluate matching and create a MatchAlert (with explanation text) for each pair that satisfies all required conditions, without creating duplicate alerts for the same pair. |
+| FR-NEED-03 | Must | MatchAlerts shall be delivered as in-app notifications and shall link to the listing. Preferred conditions shall not determine eligibility; they may affect ordering or explanation text only. |
+| FR-NEED-04 | Must | A Seeker shall view all MatchAlerts for their Housing Needs and open the corresponding listing. |
+| FR-NEED-05 | Must | If a Housing Need has incomplete required fields (for example missing neighborhood or budget), the system shall still save it but shall not run matching until the minimum required fields for matching are present. The interface shall indicate that matching is inactive until the Need is complete. |
+| FR-NEED-06 | Should | If an approved listing’s price, location, bedrooms, or availability changes materially, matching shall be re-evaluated for that listing. If a listing is removed from public view (Rejected, Suspended, Rented, Sold, Inactive), related MatchAlerts shall no longer appear as active matches. |
 
-### 3.5 Favorites (FR-FAV)
+### 3.5 Inquiry
 
-| ID | Requirement | Pri |
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-FAV-01 | Registered users shall save and remove Listings and Roommate Posts as favorites. | M |
-| FR-FAV-02 | Users shall view all favorites in one list, with status shown (a favorite that is no longer available shall be marked as such, not silently removed). | M |
+| FR-INQ-01 | Must | A Seeker shall submit an Inquiry on an approved listing with intended move-in date, budget confirmation, number of occupants, intended duration, and optional message. |
+| FR-INQ-02 | Must | An Owner shall view inquiries on their listings and compare objective fields side by side. The system shall not assign an automatic score or ranking. |
+| FR-INQ-03 | Must | An Owner shall update inquiry status among: New, Under Review, Shortlisted, Contacted, Selected, Not Selected, and may close the process when the property is rented or sold. |
+| FR-INQ-04 | Must | Contact visibility: (1) The listing owner’s phone is shown on an approved listing only to logged-in users; guests see “Log in to see contact details”. (2) An inquirer’s phone and email are hidden from the owner until the owner sets status to Shortlisted, Contacted, or Selected; until then the owner sees first name and objective fields only. |
+| FR-INQ-05 | Must | A user shall not send an inquiry on their own listing. |
+| FR-INQ-06 | Must | A Seeker shall have at most one inquiry per listing. |
+| FR-INQ-07 | Should | A Seeker shall be able to withdraw an inquiry before the owner sets status to Selected. |
 
-### 3.6 Saved housing requirements (FR-REQ)
+### 3.6 Anti-Scam Controls
 
-| ID | Requirement | Pri |
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-REQ-01 | A registered user shall create a Requirement with: name (e.g. "2-bedroom near Megenagna"), purpose (rent/sale), stay type, one or more property types, one or more Areas, an "accept nearby areas" option, bedroom range, budget range (ETB) with price unit, move-in date (with a "move-in date is required" option) or short-term check-in/check-out and guest count, and facilities. | M |
-| FR-REQ-02 | For each facility the user shall mark it **required** or **preferred**. | M |
-| FR-REQ-03 | A user shall create multiple Requirements (maximum 10 active per user) and edit, pause, resume, and delete them. | M |
-| FR-REQ-04 | The system shall validate that budget minimum is not greater than maximum and that dates are not in the past. | M |
-| FR-REQ-05 | Only `active` Requirements shall be matched. Paused Requirements shall receive no new matches. | M |
-| FR-REQ-06 | Users shall see, per Requirement, its current matches (match list) with the explanation for each. | M |
-| FR-REQ-07 | Each Requirement shall show the number of unread alerts it generated. | S |
+| FR-SCAM-01 | Must | A registered user shall report an approved listing by choosing a reason (Suspicious price, Fake or stolen photos, Already rented, Asks for money before viewing, Other) and optionally adding a note. A user may report the same listing only once. |
+| FR-SCAM-02 | Must | When three different users have reported the same listing, the system shall set the listing status to Suspended and place it in the Admin review queue. The Admin shall restore or remove it and record a reason. |
+| FR-SCAM-03 | Must | An unverified user may have at most 2 active listings and may create at most 5 listings per day. A verified user may have at most 20 active listings. Attempts beyond these limits shall be rejected with an explanatory message. |
+| FR-SCAM-04 | Must | Every listing detail page shall show, in the active language: a safety notice stating that the user should view the property before paying anything and that Addis Housing does not collect payments; the poster type (Owner or Agent); and a Verified or Not verified badge. |
+| FR-RPT-01 | Should | Registered users shall be able to report another user. Admins shall review such reports. |
 
-### 3.7 Matching (FR-MAT)
-The detailed rules are in **Section 4**. Requirements here define behaviour.
+### 3.7 National ID Verification
 
-| ID | Requirement | Pri |
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-MAT-01 | When a Listing becomes `approved`, the system shall evaluate it against all `active` Requirements (trigger T1). | M |
-| FR-MAT-02 | When a Requirement is created, resumed, or edited, the system shall evaluate it against all approved, available Listings (trigger T2). | M |
-| FR-MAT-03 | When match-relevant fields of an approved Listing are edited, the system shall re-evaluate it (trigger T3). | S |
-| FR-MAT-04 | A Match shall be created only if **all required conditions** are satisfied. Preferred conditions shall never exclude a Listing. | M |
-| FR-MAT-05 | The system shall store, for each Match, an explanation: which required conditions were met, which preferred conditions were met or unmet, and whether the Area matched exactly or as a nearby Area. | M |
-| FR-MAT-06 | The system shall never create more than one Match, and therefore more than one alert, for the same Requirement and Listing pair. | M |
-| FR-MAT-07 | When a matched Listing becomes `rented_sold` or `inactive`, its Matches shall be marked inactive and alert links shall show the current status. | M |
-| FR-MAT-08 | Matching shall run asynchronously so that approving a Listing is not delayed by it, and shall be safe to run more than once (idempotent). | M |
+| FR-VER-01 | Must | A user shall submit a verification request with photos of one accepted document: Ethiopian National ID, Kebele ID, passport, or driving licence. |
+| FR-VER-02 | Must | An Admin shall view pending requests and document photos, and shall approve or reject with a reason. Each decision shall record the reviewer and the time. |
+| FR-VER-03 | Must | Verification status shall be one of None, Pending, Verified, or Rejected. A rejected user may submit again. Status shall appear on the profile as a trust badge. |
+| FR-VER-04 | Must | A user with poster type Agent must be Verified before any of their listings can be approved. For poster type Owner, verification is optional but grants higher listing limits (FR-SCAM-03). |
+| FR-VER-05 | Must | The system shall store document photos and the decision only. It shall not copy the ID number into other tables or expose it to other users. Photos shall be stored outside the public web folder and accessible only to the document owner and Admins; every access shall be audit-logged. |
+| FR-VER-06 | Must | Document photos shall be deleted 30 days after the decision (proposed retention period). Status, reviewer, and decision date shall be retained. A user may request deletion of personal data when closing an account. |
+| FR-VER-07 | Should | The interface shall state that Verified means an identity document was checked and does not prove ownership of any property. |
 
-### 3.8 Notifications (FR-NOT)
+### 3.8 Search, Favorites, Notifications, Admin, and Language
 
-| ID | Requirement | Pri |
+| ID | Pri. | Statement |
 |---|---|---|
-| FR-NOT-01 | The system shall create in-app notifications for: new match, Inquiry received, Inquiry status change visible to applicant (BR-11), Listing/Post approved/rejected/removed, Group Request status change, and Listing closed. | M |
-| FR-NOT-02 | A match notification shall link to the Listing and explain why it matched. | M |
-| FR-NOT-03 | Notifications shall store a message key and parameters, and be displayed in the recipient's current language. | M |
-| FR-NOT-04 | The interface shall show an unread counter, a notification list, mark-as-read, and mark-all-as-read. | M |
-| FR-NOT-05 | The interface shall refresh the unread counter automatically (default: polling every 30 seconds; see OD-06). | M |
-| FR-NOT-06 | The "alert history" page shall list match alerts with the Requirement that generated each, and open the matched Listing. | M |
-| FR-NOT-07 | Users shall be able to turn match alerts on or off per Requirement (pause). | M |
-| FR-NOT-08 | When more than 5 new matches arise at once for one Requirement (for example, when it is first created), the system shall send one summary notification instead of one per Listing. | S |
-| FR-NOT-09 | Email alerts shall be sent only if an email provider is configured and the user has opted in. SMS alerts are optional. | C |
-
-### 3.9 Inquiries and applicant comparison (FR-INQ)
-Details of the data collected and comparison indicators are in **Section 5**.
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-INQ-01 | A logged-in user (other than the poster) shall send one active Inquiry per Listing. | M |
-| FR-INQ-02 | An Inquiry shall contain: contact phone, intended move-in date, budget amount (ETB), number of occupants, intended duration (months), a message (maximum 500 characters), and a consent checkbox stating how the information is used. | M |
-| FR-INQ-03 | The system shall not collect gender, religion, ethnicity, family status, or national ID in an Inquiry. | M |
-| FR-INQ-04 | The poster shall be notified of each new Inquiry. | M |
-| FR-INQ-05 | The poster shall see the applicant list for each Listing, with filters by status. | M |
-| FR-INQ-06 | The poster shall update the status of each Inquiry: new, under review, shortlisted, contacted, selected, not selected. Status changes shall be time-stamped. | S |
-| FR-INQ-07 | The poster shall open a **comparison view** of 2 to 5 selected applicants side by side showing the indicators in Section 5.2. | S |
-| FR-INQ-08 | The comparison view shall not display an overall score or ranking and shall not hide or remove applicants automatically. The poster may sort by any single column. | S |
-| FR-INQ-09 | When the poster marks a Listing `rented_sold`, the applicants whose Inquiries are not `selected` shall be notified that the Listing is no longer available, and the Inquiries shall become read-only. | S |
-| FR-INQ-10 | An applicant shall see a list of their own Inquiries and the status information allowed by BR-11. | M |
-| FR-INQ-11 | Seekers shall also send Inquiries to Roommate Posts using the same Inquiry mechanism, with the fields not relevant to rental (e.g. budget comparison) optional. | M |
-
-### 3.10 Short-term accommodation (FR-STAY)
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-STAY-01 | Listings with stay type daily, weekly, or monthly shall display the price with the matching price unit and shall support a maximum number of guests. | M |
-| FR-STAY-02 | A short-term Listing shall allow the poster to define **blocked date ranges** (dates when the accommodation is unavailable). The system does not take bookings. | C |
-| FR-STAY-03 | Search shall support check-in date, check-out date, guest count, budget, accommodation type, furnished status, and facilities. When dates are given, Listings with overlapping blocked date ranges shall be excluded. | C |
-| FR-STAY-04 | Search shall support the "near a landmark" filter (FR-SRCH-07). | S |
-| FR-STAY-05 | Coordination is by Inquiry and, where required, by administrator assistance. Instant booking is not required. | M |
-
-### 3.11 Roommate matching (FR-ROOM)
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-ROOM-01 | Registered users shall create a **Room Available** post with Area, price, room type (private/shared), furnished status, facilities, move-in date, current occupancy, and sharing arrangement. | S |
-| FR-ROOM-02 | Registered users shall create a **Roommate Wanted** post (a person with or arranging a rental who wants someone to share accommodation and expenses) with Area, budget share, move-in date, duration, room type, furnished status, and facilities. | S |
-| FR-ROOM-03 | Roommate Posts shall go through moderation (FR-MOD) before being public. | S |
-| FR-ROOM-04 | Users shall filter Roommate Posts by Area, budget, move-in date, duration, room type, furnished status, and facilities. | S |
-| FR-ROOM-05 | Posts may include optional shared-living preferences (smoking, pets). These shall be displayed as stated preferences and shall not be used to exclude anyone automatically. | C |
-| FR-ROOM-06 | The interface shall state that results are potential matches and not a guarantee of compatibility or safety. | S |
-| FR-ROOM-07 | Gender preference for roommates shall not be provided in Phase 1 (see OD-02). | S |
-| FR-ROOM-08 | Users shall be able to report a Roommate Post (FR-RPT) and the poster shall be able to close their own post. | S |
-
-### 3.12 Corporate and institutional group requests (FR-GRP)
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-GRP-01 | An Organization Representative shall submit a Group Request with organization name, contact person and phone, Area or Landmark, start date, end date or duration, number of people, number of rooms, budget, accommodation type, facilities, and notes. | C |
-| FR-GRP-02 | A Group Request shall have status: submitted, under review, providers contacted, options sent, closed. | C |
-| FR-GRP-03 | Administrators shall view all Group Requests, change the status, and record internal notes and communication progress. | C |
-| FR-GRP-04 | The representative shall see the status and the options an administrator shares, and shall be notified on every status change. | C |
-
-### 3.13 Reports (FR-RPT)
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-RPT-01 | Registered users shall report a Listing, Roommate Post, or user with a reason (predefined list + optional text). | S |
-| FR-RPT-02 | Administrators shall see reports, mark them reviewed/resolved/dismissed, and link to the moderation action taken. | S |
-
-### 3.14 Administration (FR-ADM)
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-ADM-01 | The admin dashboard shall show pending Listings, pending Roommate Posts, open reports, open Group Requests, and counts of users, Listings, Requirements, and Matches. | S |
-| FR-ADM-02 | Administrators shall view users, suspend and reactivate accounts with a reason, and see a user's content. Suspended users cannot log in and their Listings are hidden. | M |
-| FR-ADM-03 | Administrators shall manage Areas (including nearby relations), Facilities, property types or categories, and Landmarks, each with English and Amharic names. | M |
-| FR-ADM-04 | Administrators shall view moderation history filtered by item, administrator, and date. | S |
-| FR-ADM-05 | Administrators shall set or clear a verification flag on a user according to OD-01. | C |
-| FR-ADM-06 | Administrators shall view match statistics (number of Requirements, Matches, and Alerts per day) for oversight. | C |
-
-### 3.15 Language support (FR-I18N)
-
-| ID | Requirement | Pri |
-|---|---|---|
-| FR-I18N-01 | The interface shall provide Amharic and English for navigation, forms, labels, validation messages, error messages, and notifications. | M |
-| FR-I18N-02 | Users shall switch language at runtime without reloading data, and the choice shall be saved to their profile (or the browser for Visitors). | M |
-| FR-I18N-03 | No user-interface text shall be hard-coded; all text shall come from translation resources. | M |
-| FR-I18N-04 | Areas, Facilities, property types, Landmarks, and statuses shall have both English and Amharic names stored in the database. | M |
-| FR-I18N-05 | User-generated text (titles, descriptions, messages) shall remain in the language written by the user. | M |
-| FR-I18N-06 | The system shall use an Ethiopic-capable web font so that Amharic text renders correctly on all supported browsers. | M |
-| FR-I18N-07 | Amounts shall be displayed in ETB with locale-appropriate formatting. Dates shall be displayed in Gregorian format by default (see OD-03). | M |
+| FR-SRCH-01 | Must | Users shall search and filter approved listings by property type, neighborhood, price range, bedrooms, facilities, and tier within Addis Ababa. Default ordering follows FR-TIER-04. |
+| FR-FAV-01 | Must | Registered users shall favorite and unfavorite listings. |
+| FR-NOTIF-01 | Must | The system shall create in-app notifications for MatchAlerts and important inquiry or listing status changes. |
+| FR-ADM-01 | Must | Admins shall approve, reject, or suspend listings with a recorded reason; assign listing tiers; activate or deactivate users; review verification requests and reports; and view a dashboard of pending tasks. Admins shall not edit the content of a listing. |
+| FR-ROOM-01 | Should | Users shall publish and browse roommate offer or request posts within Addis Ababa. |
+| FR-SHORT-01 | Should | Users shall search short-term availability where listings use price type Per day or Per week. |
+| FR-GRP-01 | Could | Organization users shall submit group accommodation requests; Admins shall update status. |
+| FR-LANG-01 | Must | Core navigation, forms, validation messages, safety notices, and notifications shall be available in Amharic and English with runtime language switching that persists for the user. |
 
 ---
 
 ## 4. Matching Specification
 
-This section defines exactly how a Listing is matched to a Requirement. It is deterministic, rule-based, and explainable. No machine learning is used.
+This section specifies the Housing Need matching behavior at requirements level so that it can be implemented and tested consistently.
 
-### 4.1 Requirement inputs
+### 4.1 Process Overview
+- A Seeker creates a Housing Need with location, bedrooms, budget, property type, and other criteria, marking conditions as required or preferred.
+- The system saves the Housing Need. Matching runs only when minimum required fields for matching are present.
+- When a listing is approved, or when a Housing Need is created or updated while active, the system evaluates matches.
+- For each pair that satisfies all required conditions, the system creates one MatchAlert with an explanation and notifies the Seeker in-app.
+- The Seeker opens the alert and views the matching listing. Multiple listings may match the same Need; each produces its own alert.
+- Duplicate alerts for the same Need–Listing pair shall not be created.
+
+### 4.2 Trigger Events
+- Listing becomes Approved.
+- Housing Need is created or updated while active and complete enough for matching.
+- Should: material change to an approved listing’s price, neighborhood, bedrooms, or availability.
+
+### 4.3 Eligibility Rules (Required Conditions)
 
 | Field | Rule |
 |---|---|
-| Purpose | Required. `rent` or `sale`. |
-| Stay type | Required. Default `long_term`; may be `daily`, `weekly`, `monthly`. |
-| Property types | Required. One or more. |
-| Areas | Required. One or more. A parent Area includes all its child Areas. |
-| Accept nearby areas | Boolean. If true, Areas linked as "nearby" to the chosen Areas are also acceptable. |
-| Bedrooms (min/max) | Optional. Applies only to residential property types. |
-| Budget (min/max) and price unit | Required: at least a maximum. The unit must equal the Listing's price unit. |
-| Move-in date and "move-in date is required" flag | Optional. Default: the date is a *preferred* condition. |
-| Desired duration (months) | Optional. Preferred condition. |
-| Short-term check-in / check-out, guests | Used only when the stay type is short-term. |
-| Facilities | Each marked `required` or `preferred`. |
+| Purpose | Exact match when the Housing Need specifies purpose (rent or sale). |
+| Property type | Listing type must be in the Need’s accepted type set. |
+| Neighborhood | Listing neighborhood must be in the Need’s selected set. |
+| Bedrooms | Listing bedrooms greater than or equal to Need minimum when specified. |
+| Budget | Listing price less than or equal to Need maximum (and greater than or equal to minimum when set). Currency ETB. |
+| Price type | A monthly-rent Need matches only listings with price type Per month. Short-term needs (Should) match Per day or Per week. |
+| Availability | Listing availability overlaps the Need window when both are provided. |
+| Required facilities | Listing must include all facilities marked required on the Need. |
 
-### 4.2 Required conditions (eligibility)
-A Listing matches a Requirement only if **all** of the following are true:
+### 4.4 Preferred Conditions, Duplicates, and Incomplete Needs
+Preferred conditions do not block a match; they may influence ordering and the explanation text. Explanation example (English): “Matched on: [neighborhood], up to ETB [budget], [bedrooms]+ bedrooms, required facilities: [list]. Preferred also matched: [list].” An Amharic equivalent shall exist. The system shall enforce uniqueness of `(HousingNeedId, ListingId)` for MatchAlerts. An incomplete Housing Need is saved but does not generate matches until minimum matching fields are present; the UI shall indicate that matching is inactive.
 
-| # | Condition |
+### 4.5 Worked Example
+- **Housing Need:** Rent; Apartment; neighborhoods {Megenagna, CMC}; bedrooms ≥ 2; budget ≤ 25,000 ETB; price type monthly; required facilities {Parking, Water tank}.
+- **Listing A:** Apartment, Megenagna, 2 bed, 22,000 ETB/month, Parking + Water tank → **Match**.
+- **Listing B:** Apartment, Bole, 2 bed, 20,000 ETB/month → **No match** (neighborhood).
+- **Listing C:** Apartment, CMC, 3 bed, 28,000 ETB/month → **No match** (budget).
+
+---
+
+## 5. Non-Functional Requirements
+
+Targets below are proposed for the evaluation environment. Figures that need confirmation are marked as such.
+
+### 5.1 Performance
+- **NFR-PERF-01:** Listing search and browse shall return first results within 3 seconds for a seed dataset of at least 500 listings on the evaluation environment (proposed target; confirm under expected hardware).
+- **NFR-PERF-02:** Matching one newly approved listing against 1,000 active Housing Needs shall complete in under 30 seconds in the background without blocking the approval response (proposed target).
+- **NFR-PERF-03:** The deployed MVP shall support at least 50 concurrent logged-in users during evaluation without continuous HTTP 500 errors (proposed target).
+
+### 5.2 Security and Privacy
+- **NFR-SEC-01:** Passwords shall be stored using a strong adaptive hashing algorithm (for example ASP.NET Core Identity defaults).
+- **NFR-SEC-02:** Protected API endpoints shall require a valid JWT. Capability checks shall be enforced on the server. Wrong capability returns HTTP 403; missing authentication returns HTTP 401.
+- **NFR-SEC-03:** National ID photos shall be accessible only to the owning user (limited) and Admin reviewers. Every access shall be audit-logged. Photos shall be deleted 30 days after the verification decision (proposed retention).
+- **NFR-SEC-04:** Listing photos shall be limited to max 5 MB each and max 10 per listing, restricted to JPEG/PNG/WebP, and stored outside the public web root or in secured storage.
+- **NFR-SEC-05:** Login and other sensitive endpoints shall be rate-limited to reduce brute-force risk.
+- **NFR-SEC-06:** Personal data handling shall follow applicable Ethiopian personal-data protection rules. Exact legal citation and consent wording require verification; the final report shall state what was applied.
+
+### 5.3 Reliability, Usability, Maintainability, Localization
+- **NFR-REL-01:** Critical write operations (create listing, save Housing Need, send inquiry) shall return clear success or error messages to the user.
+- **NFR-USAB-01:** Core flows shall be usable on a viewport width of 360 pixels without horizontal scrolling of primary actions.
+- **NFR-USAB-02:** Validation messages, safety notices, and tier badges shall appear in the active language (Amharic or English).
+- **NFR-MAINT-01:** The solution structure shall follow Domain, Application, Infrastructure, and Api layers. Database changes shall use EF Core migrations.
+- **NFR-MAINT-02:** Configuration and secrets shall be externalized. Secrets shall not be committed to source control.
+- **NFR-LOC-01:** Runtime language switching between Amharic and English shall persist for the authenticated user.
+- **NFR-LOC-02:** Supported browsers for evaluation: current versions of Chrome, Edge, Firefox, and Safari.
+- **NFR-COMPAT-01:** The system shall function on common desktop and mobile form factors used by the evaluation audience.
+
+---
+
+## 6. External Interface Requirements
+
+### 6.1 User Interfaces
+The system shall provide: public browse and search; Seeker views for Housing Needs, MatchAlerts, inquiries, and favorites; Owner views for listings and inquiry comparison; Admin views for moderation, verification, users, reports, and tier assignment. Listing cards and detail pages shall show the correct tier badge and safety notice. A language switcher shall be available. Exact visual design is left to the design phase.
+
+### 6.2 Software Interfaces
+The Angular client shall communicate with the ASP.NET Core Web API over HTTPS using JSON. Authenticated calls shall carry a JWT. The API shall expose structured error payloads. Swagger/OpenAPI documentation shall be available in the development environment. No third-party payment interface is required in Phase 1.
+
+### 6.3 Hardware Interfaces
+No special hardware is required for the Phase 1 MVP beyond standard servers and user devices.
+
+---
+
+## 7. Data Requirements
+
+This section identifies the main data concepts the system must support. Detailed schemas, ER diagrams, and physical design belong in the SDD, not in this SRS.
+
+| Concept | Requirements-level notes |
 |---|---|
-| R1 | Listing status is `approved` and the poster's account is not suspended. |
-| R2 | Listing purpose equals Requirement purpose. |
-| R3 | Listing property type is one of the Requirement's property types. |
-| R4 | Listing stay type equals Requirement stay type. |
-| R5 | Listing Area is one of the Requirement's Areas (or a child of them), **or** "accept nearby" is true and the Listing Area is nearby to one of them. |
-| R6 | Listing price is within the budget range and the price units are equal. |
-| R7 | If the property type is residential and a bedroom range is given: Listing bedrooms are within the range. |
-| R8 | Every facility the user marked `required` is present in the Listing. |
-| R9 | If "move-in date is required": Listing `availableFrom` is on or before the Requirement move-in date. |
-| R10 | Short-term only: the requested dates do not overlap any blocked date range, and guests do not exceed the Listing's maximum occupants. |
+| User | Capabilities (Seeker, Owner), poster type (Owner or Agent), verification status, preferred language; Admin is seeded |
+| Listing | Purpose, property type, neighborhood, price, price type, bedrooms, availability, tier, status, poster type, photos |
+| Facility links | Listings and Housing Needs reference facilities; required vs preferred for Needs |
+| Housing Need | Seeker-owned criteria; active flag; completeness for matching |
+| MatchAlert | Unique per Housing Need and Listing pair; explanation; read state |
+| Inquiry | One per Seeker per Listing; status drives contact visibility |
+| Verification submission | Document photos, status, reviewer, decision, retention/deletion |
+| Report | Reporter, listing, reason; uniqueness per user per listing |
+| Audit record | Who, what, when for moderation and ID access |
+| Favorite / Notification / Neighborhood | User favorites; in-app notifications; controlled Addis Ababa neighborhood list |
 
-### 4.3 Preferred conditions (explanation and ordering only)
-- Each facility marked `preferred` that is present in the Listing.
-- Move-in date, when it is not marked as required: `availableFrom` on or before the move-in date.
-- Desired duration: the Listing's minimum duration (if any) is less than or equal to the desired duration.
-
-The system shall record `preferredMet` and `preferredTotal` and display "X of Y preferred conditions met". These counts are used only to order matches and to explain them. They have no hidden weights and shall never exclude a Listing.
-
-### 4.4 Triggers
-
-| Trigger | Event | Action |
-|---|---|---|
-| T1 | Listing becomes `approved` | Evaluate against all `active` Requirements. Create a Match and an alert for each new eligible pair. |
-| T2 | Requirement created, resumed, or edited | Evaluate against all approved Listings that are not `rented_sold` or `inactive`. Create Matches for new eligible pairs (summary notification if more than 5, FR-NOT-08). |
-| T3 | Match-relevant fields of an approved Listing are edited (price, Area, bedrooms, type, available-from date, facilities, blocked dates) | Re-evaluate. Create Matches only for pairs that did not previously exist. Existing pairs that stop matching are marked `no_longer_matches`. |
-| T4 | Listing becomes `rented_sold` or `inactive` | Mark its Matches `inactive`. Do not delete them. Do not send new alerts. |
-| T5 | Requirement paused or deleted | Stop matching for it. When deleted, its Matches are removed; past notifications are kept with a "requirement deleted" label. |
-
-### 4.5 Duplicate prevention
-- The pair (Requirement, Listing) is unique. If it already exists, no new Match and no new alert is created, even if the Listing is edited and still matches.
-- A pair marked `no_longer_matches` that later matches again shall be reactivated **without** sending a new alert (default; configurable).
-
-### 4.6 Explanation content
-Every Match stores a structured explanation: the list of required conditions satisfied (with the Requirement value and the Listing value), the preferred conditions met and unmet, and whether the Area matched exactly or as a nearby Area. The interface renders it in the user's language from translation keys.
-
-### 4.7 Execution
-Matching runs as an asynchronous background task, is idempotent, and shall complete within 60 seconds for up to 1,000 active Requirements (NFR-PERF-03). The specific mechanism (event emitter, job queue) is a design decision recorded in the Software Design Document.
-
-### 4.8 Worked example
-Requirement "2-bedroom near Megenagna": purpose rent, long-term, type apartment, Area Megenagna, accept nearby = yes, bedrooms 2 to 2, budget 15,000 to 20,000 ETB per month, required facility: parking, preferred facility: water tank, move-in 1 January 2027 (not required).
-
-| Listing | Result | Reason |
-|---|---|---|
-| A: apartment, Megenagna, 2 bedrooms, 18,000/month, parking, available 15 Dec 2026 | **Match** | All required conditions met. Preferred: 1 of 2 met (move-in date yes, water tank no). |
-| B: apartment, nearby Area, 2 bedrooms, 22,000/month, parking | No match | Price above budget (R6). |
-| C: apartment, Megenagna, 3 bedrooms, 17,000/month, parking | No match | Bedrooms outside range (R7). |
-| D: apartment, nearby Area, 2 bedrooms, 16,000/month, parking | **Match** | Required conditions met; Area matched as "nearby". |
-
-### 4.9 Non-goals
-No ranking or filtering by any personal or sensitive trait. No predictive or learned scoring.
+Prices shall be stored in a form suitable for exact ETB amounts (not binary floating point). National ID numbers shall not be copied into unrelated tables.
 
 ---
 
-## 5. Applicant Comparison Specification
-
-### 5.1 Data collected in an Inquiry (minimum necessary)
-Applicant name and contact phone (from profile, editable for this Inquiry), intended move-in date, budget amount (ETB), number of occupants, intended duration (months), message (maximum 500 characters), and a consent statement explaining that the information is shared only with the poster of the Listing and administrators.
-
-**Never collected:** gender, religion, ethnicity, family status, national ID, or any document.
-
-### 5.2 Comparison indicators
-The comparison view displays facts calculated from the Inquiry and the Listing. It does not display a score.
-
-| Indicator | How it is shown |
-|---|---|
-| Budget vs rent | Budget minus advertised rent, shown as an amount and "covers rent / below rent by X". |
-| Move-in vs availability | Number of days between the Listing's available-from date and the intended move-in date; labelled earlier, same, or later. |
-| Occupants vs capacity | Occupants and the Listing's maximum; shown as "within capacity / exceeds capacity". |
-| Duration vs minimum | Intended duration against the Listing's minimum duration; "meets / below / not specified". |
-| Submitted | Date and time of the Inquiry. |
-| Message | Full text. |
-| Status | Current status set by the poster. |
-
-### 5.3 Behaviour
-- The comparison shows 2 to 5 applicants chosen by the poster.
-- The poster sorts by any single indicator. There is no automatic ranking, hiding, or selection.
-- The poster sets statuses and makes the final decision. Marking the Listing `rented_sold` closes the process (FR-INQ-09).
-
----
-
-## 6. Roles and Permissions
-
-✔ = allowed, – = not allowed, (own) = only on their own items.
-
-| Action | Visitor | Seeker | Owner | Agent | Org. Rep. | Admin |
-|---|---|---|---|---|---|---|
-| Browse and search approved Listings/Posts | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| See poster's contact phone | – | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Register / login | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Favorites | – | ✔ | ✔ | ✔ | ✔ | – |
-| Create/edit/delete Requirements, see alerts | – | ✔ | ✔ | ✔ | ✔ | – |
-| Send Inquiry (not to own item) | – | ✔ | ✔ | ✔ | ✔ | – |
-| Create/edit Listings | – | – | (own) | (own) | – | – |
-| View and compare Inquiries on a Listing | – | – | (own) | (own) | – | ✔ (read) |
-| Create Roommate Posts | – | ✔ | ✔ | ✔ | – | – |
-| Submit Group Requests | – | – | – | – | ✔ (own) | – |
-| Report content | – | ✔ | ✔ | ✔ | ✔ | – |
-| Approve/reject/remove content | – | – | – | – | – | ✔ |
-| Manage users, taxonomy, Group Requests, reports | – | – | – | – | – | ✔ |
-
----
-
-## 7. Business Rules and Lifecycles
+## 8. Business Rules
 
 | ID | Rule |
 |---|---|
-| BR-01 | Only `approved` Listings and Roommate Posts are visible publicly and used in matching. |
-| BR-02 | A user cannot send an Inquiry to their own Listing. A user has at most one active Inquiry per Listing. |
-| BR-03 | Required conditions decide eligibility. Preferred conditions only explain and order. |
-| BR-04 | Edits to purpose, property type, Area, title, description, or photographs of an approved Listing return it to `pending` and hide it until re-approved. Edits to price, bedrooms, occupants, availability, facilities, and status apply immediately and trigger T3. |
-| BR-05 | Matching and comparison shall never use gender, religion, ethnicity, family status, or other protected traits. |
-| BR-06 | Addis Bet does not execute, guarantee, or process rental or sale transactions. The interface shall show this notice on Listings. |
-| BR-07 | Phone or identity verification does not prove ownership, legal authority to rent or sell, or accuracy of a Listing. The interface shall not claim otherwise. |
-| BR-08 | A user may have at most 10 active Requirements. |
-| BR-09 | A Listing has between 1 and 10 photographs. |
-| BR-10 | Status transitions follow Appendix A. |
-| BR-11 | Applicants are notified only when their Inquiry becomes *contacted*, *selected*, or *not selected*, or when the Listing is closed. The statuses *new*, *under review*, and *shortlisted* are private to the poster. |
-| BR-12 | Content of a suspended user is hidden and excluded from matching. |
-| BR-13 | The moderation log is append-only. |
-| BR-14 | Retention (default, see OD-09): Inquiry personal data is anonymised 12 months after the Listing is closed; read notifications are deleted after 90 days; on account deletion personal data is removed or anonymised, and moderation logs keep only the internal identifiers. |
-| BR-15 | An applicant's contact data is visible only to the poster of that Listing and to administrators. |
-| BR-16 | A Requirement's budget unit must equal the Listing's price unit to be eligible (R6). |
+| BR-01 | All location data and searches are restricted to Addis Ababa controlled neighborhoods. |
+| BR-02 | Listings become publicly visible only after Admin approval. |
+| BR-03 | Matching eligibility uses required conditions only. Preferred conditions affect explanation or ordering only. |
+| BR-04 | No duplicate MatchAlert for the same Housing Need and Listing pair. |
+| BR-05 | The Owner makes the final decision on inquiries. The system does not auto-select or rank by protected attributes. |
+| BR-06 | Poster type is Owner or Agent. An Agent must be Verified before their listings can be approved. |
+| BR-07 | Every listing has exactly one tier (Free default, Featured, or Premium) with a distinct badge. In Phase 1 only Admin changes tier; no payment. |
+| BR-08 | In default search with the same filters, order is Premium, then Featured, then Free; within a tier, most recently approved or updated first unless the user chooses another sort. |
+| BR-09 | Property type must be chosen from the seeded property type list. |
+| BR-10 | Verified users display a Verified badge. Unverified users are limited as in FR-SCAM-03. |
+| BR-11 | An Admin may suspend a listing or restrict an account after reports or policy violation. Every such action records the reason and is audit-logged. |
+| BR-12 | A single user account may hold both Seeker and Owner capabilities. |
+| BR-13 | No online payment, rent collection, or escrow in Phase 1. |
+| BR-14 | In-app notifications are the primary channel for MatchAlerts. |
+| BR-15 | Contact visibility follows FR-INQ-04. At most one inquiry per Seeker per listing. No inquiry on own listing. |
+| BR-16 | Three distinct user reports auto-suspend a listing pending Admin review. |
+| BR-17 | An incomplete Housing Need may be saved but does not generate MatchAlerts until minimum matching fields are present. |
+| BR-18 | Admin moderation changes only a listing’s status and tier. Listing content is changed only by its Owner. |
 
 ---
 
-## 8. Non-Functional Requirements
+## 9. Use Cases
 
-| ID | Category | Requirement |
-|---|---|---|
-| NFR-PERF-01 | Performance | Search results shall return within 2 seconds for a database of at least 1,000 Listings. |
-| NFR-PERF-02 | Performance | Pages shall be usable on slow mobile connections: listing pages load their main content in under 3 seconds on a typical 4G connection; list thumbnails are compressed. |
-| NFR-PERF-03 | Performance | Match alerts shall be created within 60 seconds of Listing approval, with up to 1,000 active Requirements. |
-| NFR-SEC-01 | Security | Passwords are hashed; tokens expire; refresh tokens are revocable. |
-| NFR-SEC-02 | Security | All input is validated server-side; the system is protected against the OWASP Top 10 risks that apply (injection, XSS, broken access control, etc.). |
-| NFR-SEC-03 | Security | All traffic uses HTTPS in deployment; secrets are stored in environment configuration, never in source control. |
-| NFR-SEC-04 | Security | Uploads are restricted by type and size; files are stored outside the code directory and served safely. |
-| NFR-SEC-05 | Security | Rate limiting is applied to login, OTP, registration, and Inquiry endpoints. |
-| NFR-PRIV-01 | Privacy | Only the data needed for each function is collected. Contact and Inquiry data are shown only to the roles in BR-15. |
-| NFR-PRIV-02 | Privacy | Users are told how their information is used before submitting an Inquiry. Retention follows BR-14. |
-| NFR-USA-01 | Usability | The interface is responsive from 360 px width and above. |
-| NFR-USA-02 | Usability | A new user can create a Requirement in under 3 minutes without help (verified in user testing). |
-| NFR-LOC-01 | Localization | Amharic and English are complete for all Must requirements; text does not overflow its containers in either language. |
-| NFR-REL-01 | Reliability | Failure of an optional service (SMS, email) shall not prevent core functions; in-app alerts always work. |
-| NFR-REL-02 | Reliability | Database changes are applied through versioned migrations; a seed script restores demo data. |
-| NFR-MNT-01 | Maintainability | Code follows the layered structure (controller, service, data access); business rules are in services and covered by unit tests. |
-| NFR-CMP-01 | Compatibility | Works on current versions of Chrome, Edge, Firefox, and Safari, and on Android and iOS mobile browsers. |
-| NFR-TST-01 | Testability | Every Must and Should requirement has at least one test case (unit, integration, or manual UAT) in the test plan. |
-
----
-
-## 9. External Interface Requirements
-
-- **User interface:** Responsive web UI with an always-visible language switcher, an accessible colour contrast, and clear form validation messages in both languages.
-- **API:** JSON REST API under `/api/v1`, standard HTTP status codes, pagination (`page`, `limit`), consistent error format with a translation key, and protected endpoints checking the JWT and role.
-- **SMS provider (optional):** accessed through an adapter interface so a provider can be added or replaced without changing business logic; test-OTP mode for development.
-- **Email provider (optional):** same adapter approach; disabled by default.
-- **File storage:** accessed through a storage service interface (local disk for development; cloud object storage if available).
-- **Maps:** not required. Location is selected from the Area hierarchy and Landmarks.
-
----
-
-## 10. Data Requirements
-
-### 10.1 Main entities
-User, Area, Landmark, Facility, Listing, ListingPhoto, ListingFacility, ListingBlockedDate, Requirement, RequirementArea, RequirementPropertyType, RequirementFacility, Match, Notification, Favorite, Inquiry, InquiryStatusEvent, RoommatePost, GroupRequest, Report, ModerationLog.
-
-### 10.2 Changes needed compared with the database prompt already prepared
-These requirements need the following additions or corrections to that schema. They should be applied before any module is built:
-
-1. **Listing:** add `priceUnit` (per_month, per_week, per_day, total) and optional `minDurationMonths`; `bedrooms` mandatory for residential types.
-2. **Inquiry:** replace the boolean `budgetConfirmed` with `budgetAmount` (decimal); add `consentAt` (timestamp); add `InquiryStatusEvent` for time-stamped status history.
-3. **Requirement:** add `name`, `stayType`, `priceUnit`, `moveInRequired` (boolean), optional `desiredDurationMonths`, `checkIn`, `checkOut`, `guests`; property types and Areas are many-to-many (join tables).
-4. **Match:** add `status` (active, inactive, no_longer_matches), `preferredMet`, `preferredTotal`, and the explanation JSON.
-5. **Notification:** store a message key plus parameters (JSON), not translated text.
-6. **New table Landmark** (names in both languages, Area).
-7. **User:** add `phoneVerifiedAt`.
-
----
-
-## 11. Acceptance Criteria and Traceability
-
-The proposal's MVP acceptance criteria are mapped to requirements below. A criterion is passed only when all mapped Must/Should requirements pass their tests.
-
-| # | Acceptance criterion (from Proposal §13) | Requirements |
-|---|---|---|
-| AC-01 | Users can register, log in, and access role-appropriate features. | FR-AUTH-01, 05, 09 |
-| AC-02 | Providers can create and manage Listings with photos, location, price, availability, and status. | FR-LST-01 to 05 |
-| AC-03 | Users can create, edit, pause, and delete multiple Requirements. | FR-REQ-01, 03 |
-| AC-04 | Requirements support purpose, property type, location, bedrooms, budget, move-in date/period, facilities. | FR-REQ-01, 02 |
-| AC-05 | Newly approved Listings are compared with active Requirements; matching users receive an in-app alert. | FR-MAT-01, 04; FR-NOT-01 |
-| AC-06 | Alerts open the Listing and explain why it matched; duplicate alerts are prevented. | FR-NOT-02; FR-MAT-05, 06 |
-| AC-07 | Owners review interested applicants and compare budget, move-in, occupancy, and duration. | FR-INQ-05, 07; Section 5 |
-| AC-08 | Owners update statuses and decide; the system does not auto-select or discriminate. | FR-INQ-06, 08; BR-05 |
-| AC-09 | Users can search daily, weekly, and monthly accommodation. | FR-STAY-01 to 05; FR-SRCH-01 |
-| AC-10 | Users can publish room posts and roommate requests; others can discover and contact them. | FR-ROOM-01 to 04; FR-INQ-11 |
-| AC-11 | Organizations submit Group Requests; administrators update status. | FR-GRP-01 to 03 |
-| AC-12 | Users save Listings and Posts; administrators moderate content. | FR-FAV-01; FR-MOD-01 to 05 |
-| AC-13 | Navigation, forms, and notifications are in Amharic and English. | FR-I18N-01 to 05; FR-NOT-03 |
-| AC-14 | Sensitive personal information is access-controlled. | FR-AUTH-09; BR-15; NFR-SEC, NFR-PRIV |
-
----
-
-## 12. Open Decisions and Assumptions
-
-These were decided by default so work can proceed. **Confirm or change each one.**
-
-| ID | Question | Default used in this SRS | If you choose differently |
+| ID | Use Case | Actor | Pri. |
 |---|---|---|---|
-| OD-01 | What does "verified" mean? | Phone confirmed by OTP only. No ID documents are collected. | If ID documents are collected: add secured storage, restricted admin access, retention rule, and consent text. |
-| OD-02 | Gender preference in roommate posts? | Not included in Phase 1 (legal and fairness risk). | If included: optional, clearly disclosed, shown as a stated preference only, and reviewed against applicable law. |
-| OD-03 | Calendar format? | Gregorian dates. | Ethiopian calendar display can be added as a Could item. |
-| OD-04 | Agent (broker) role? | Included with a visible "Agent" label. | If removed, update roles, FR-AUTH-01, FR-LST-07. |
-| OD-05 | Which edits trigger re-moderation? | As in BR-04. | Adjust BR-04 and FR-LST-06. |
-| OD-06 | Notification delivery? | Polling every 30 seconds. | Server-sent events or WebSockets if time allows. |
-| OD-07 | Default language? | Saved preference; fallback English. | Change fallback to Amharic if preferred. |
-| OD-08 | Team size and role split? | Not specified in the proposal; to be stated. | Needed for the work plan and the methodology section. |
-| OD-09 | Retention periods? | 12 months for Inquiry data, 90 days for read notifications. | Align with your supervisor and the applicable Ethiopian data protection rules. |
-| OD-10 | Photo storage location? | Local disk in development; cloud storage if available. | Decide before deployment. |
-| OD-11 | Maximum applicants in a comparison? | 5. | Adjust FR-INQ-07. |
-| OD-12 | Short-term date availability (FR-STAY-02/03)? | Blocked date ranges only; no booking. | Drop date filtering if time is short (Could item). |
+| UC-01 | Register and log in | Guest / User | Must |
+| UC-02 | Browse and search listings | Guest, User | Must |
+| UC-03 | Create and manage listing | Owner | Must |
+| UC-04 | Moderate listing and assign tier | Admin | Must |
+| UC-05 | Create and manage Housing Need | Seeker | Must |
+| UC-06 | Receive and open MatchAlert | Seeker | Must |
+| UC-07 | Send inquiry | Seeker | Must |
+| UC-08 | Compare and manage inquiries | Owner | Must |
+| UC-09 | Submit and review National ID verification | User, Admin | Must |
+| UC-10 | Report a listing | User, Admin | Must |
+| UC-11 | Roommate post | User | Should |
+| UC-12 | Switch language | All | Must |
 
 ---
 
-## Appendix A. Status Lifecycles
+## 10. System Workflows
 
-**Listing / Roommate Post**
+- **10.1 Listing approval and matching:** Owner submits a complete listing → status Pending → Admin approves (Agent must already be Verified) → listing becomes public → matching runs → MatchAlerts and notifications for eligible Housing Needs.
+- **10.2 Housing Need lifecycle:** Seeker creates or updates a Need → if complete, matching runs against approved listings → alerts for new pairs only → Seeker opens alerts and listings. Incomplete Needs stay saved without matching.
+- **10.3 Inquiry handling:** Seeker sends Inquiry (not on own listing; one per listing) → Owner notified → Owner sees masked contact until Shortlisted, Contacted, or Selected → Owner updates status.
+- **10.4 Report and suspend:** User reports listing with reason → at three distinct reporters, status becomes Suspended → Admin review → Admin restores or removes with reason logged.
+- **10.5 National ID verification:** User submits accepted document photos → Pending → Admin reviews → Approved or Rejected with reason → trust badge updated → photos deleted after the retention period.
+- **10.6 Tier assignment:** Listing created as Free → Admin may set Featured or Premium → badge updates immediately → search ordering reflects tier priority.
 
-| From | To | Who / Condition |
+---
+
+## 11. Security, Privacy and Authorization
+
+Authorization is enforced on the server. The user interface only hides unavailable actions. Seeker and Owner columns below are capabilities: a user with both may perform both sets of actions.
+
+| Action | Guest | Seeker | Owner | Admin |
+|---|---|---|---|---|
+| Browse public listings | Yes | Yes | Yes | Yes |
+| Save Housing Needs / receive alerts | No | Own | If also Seeker | No |
+| Send inquiry | No | Own | If also Seeker | No |
+| Create and manage listings | No | No | Own | No |
+| Compare inquiries on own listings | No | No | Own | No |
+| Report a listing | No | Yes | Yes | Yes |
+| Submit verification | No | Own | Own | No |
+| Review verification | No | No | No | Yes |
+| Assign tier / moderate / manage users | No | No | No | Yes |
+
+- **SR-01:** Users may access only their own Housing Needs, inquiries, and listings unless acting as Admin.
+- **SR-02:** HTTP 401 for unauthenticated access to protected resources; HTTP 403 for forbidden capabilities.
+- **SR-03:** Verification and moderation decisions are audit-logged.
+- **SR-04:** Secrets are never committed to source control.
+- **SR-05:** Requests for another user’s ID documents by non-owners who are not Admins return HTTP 403.
+- **SR-06:** National ID is collected only to support verification and trust indicators. It is not used to prove property ownership.
+
+---
+
+## 12. Acceptance Criteria
+
+Acceptance criteria are written as testable scenarios for the major Phase 1 behaviors.
+
+- **Authentication:** Given a new phone or email, when the user registers with a valid password, then the account is created and a JWT session can be established. Invalid credentials yield a generic error without revealing which field is wrong. An expired token is rejected with HTTP 401 and requires login again.
+- **Listing creation and approval:** Given an Owner, when they submit a complete listing (purpose, price type, bedrooms, at least one photo, neighborhood from the list), then status is Pending. When Admin approves, the listing appears in public search and matching runs. When Admin rejects with a reason, the Owner sees the reason and may edit and resubmit (status returns to Pending).
+- **Free tier:** Given a newly created listing, when no Admin action is taken, then the listing is Free and displays the standard (Free) presentation.
+- **Featured tier:** Given a Free listing, when an Admin sets tier to Featured, then the Featured badge is shown and, under the same filters, the listing appears above Free listings and below Premium listings. No payment is requested.
+- **Premium tier:** Given a listing, when an Admin sets tier to Premium, then the Premium badge is shown and the listing appears above Featured and Free listings under the same filters. No payment is requested.
+- **Same-tier ordering:** Given two Free listings, when both match the same search filters and no explicit sort is chosen, then the more recently approved (or updated) listing appears first.
+- **Matching:** Given an active, complete Housing Need and an approved listing that satisfies all required conditions, when matching runs, then exactly one MatchAlert exists for the pair and the Seeker receives an in-app notification with explanation. A non-matching listing produces no alert.
+- **Incomplete Housing Need:** Given a Housing Need missing minimum matching fields, when it is saved, then it is stored but matching does not run, and the UI indicates that matching is inactive.
+- **Inquiry rules:** Given a user’s own listing, when they attempt an inquiry, then the system rejects it. Given an existing inquiry on a listing, when the same Seeker submits another, then the system rejects it.
+- **Contact reveal:** Given a New inquiry, when the Owner views the inquiry list, then the inquirer’s phone and email are hidden. When the Owner sets status to Shortlisted, then phone and email become visible.
+- **Reports:** Given an approved listing, when three different users report it, then status becomes Suspended and the listing appears in the Admin review queue.
+- **Listing limits:** Given an unverified user with two active listings, when they attempt to publish a third, then the system rejects the action with a message that explains the limit.
+- **Agent verification gate:** Given an Agent who is not Verified, when an Admin opens their pending listing, then approval is blocked until verification is approved.
+- **ID privacy:** Given a submitted ID document, when another user who is not an Admin requests it, then the system returns HTTP 403.
+- **Language:** When the user switches to Amharic, then core navigation, validation messages, and the safety notice appear in Amharic.
+- **Authorization:** A Seeker calling an Owner-only endpoint receives HTTP 403. A protected endpoint without a JWT receives HTTP 401. Admin cannot edit listing content fields; only status and tier.
+
+---
+
+## 13. Methodology and Eight-Week Plan
+
+Development follows an Agile approach suitable for a single student: a product backlog prioritized by MoSCoW, short iterations, a working increment each week, and regular mentor review.  
+- **Definition of Ready:** a requirement has an ID, priority, clear statement, and acceptance idea.  
+- **Definition of Done:** implemented, basic test evidence exists, merged, and demoable. Translation keys for Amharic and English begin in week 2.
+
+| Week | Focus | Deliverable |
 |---|---|---|
-| (new) | pending | Poster submits |
-| pending | approved | Administrator |
-| pending | rejected | Administrator (reason required); poster may edit and resubmit |
-| approved | pending | Poster edits fields listed in BR-04 |
-| approved | inactive | Poster pauses, or administrator suspends |
-| inactive | approved | Poster reactivates (if previously approved and not suspended) |
-| approved | rented_sold | Poster; closes the Inquiry process |
-| any | removed | Administrator (with reason, logged) |
+| 1 | SRS freeze, backlog, architecture, ERD, seed data design | Approved core scope; solution skeleton; ERD draft |
+| 2 | Auth, JWT, user profile, capabilities, Admin seed; start translation keys | Register/login/JWT demo; language switch skeleton |
+| 3 | Listings CRUD, photos, Pending/Approved, tier field, safety notice, facility links | Owner creates listing; Admin approves; badge shown |
+| 4 | National ID verification (submit, Admin review, status, Agent gating, listing limits); search and filters | Verification demo; Agent blocked until Verified; search with seed data |
+| 5 | Housing Need CRUD, matching engine, MatchAlerts, notifications | MatchAlert demo with worked examples |
+| 6 | Inquiry flow, contact rules, comparison UI, favorites | End-to-end seeker to owner inquiry path |
+| 7 | Report and auto-suspend, bilingual polish, test evidence; Should items only if stable | Report/suspend demo; test evidence |
+| 8 | Bug fixes, deployment, documentation, defence preparation | Deployed MVP and final report materials |
 
-**Inquiry:** new → under review → shortlisted → contacted → selected / not selected. The poster may set any status; each change is time-stamped. After the Listing is `rented_sold`, Inquiries are read-only.
+*The plan is indicative and may be adjusted after mentor review. Must items are committed; Should and Could items are built only if time remains. The demonstration and report must state honestly what was implemented.*
 
-**Requirement:** active ⇄ paused; deleted.
+---
 
-**Group Request:** submitted → under review → providers contacted → options sent → closed.
+## 14. Constraints, Assumptions and Dependencies
 
-**Match:** active → inactive (Listing unavailable) or no_longer_matches (Listing edited); no_longer_matches → active (silently, see Section 4.5).
+### 14.1 Constraints
+- Eight-week academic delivery window for the Phase 1 MVP.
+- Single-student capacity; depth preferred over unfinished breadth.
+- No payment gateway in Phase 1.
+- Addis Ababa geographic restriction.
+- Manual or semi-manual National ID review by Admin in Phase 1.
 
-## Appendix B. Notification Types
+### 14.2 Assumptions
+- Users have a modern browser and basic network connectivity.
+- Owners provide reasonably accurate listing data.
+- Admins can moderate within academic timeframes.
+- A controlled neighborhood list for Addis Ababa will be seeded.
+- In-app notifications are acceptable as the primary alert channel for the MVP.
+- Accepted identity documents for verification are Ethiopian National ID, Kebele ID, passport, or driving licence (confirm with mentor).
 
-| Key | Recipient | Trigger |
-|---|---|---|
-| match.found | Seeker | New Match (FR-MAT-01/02/03) |
-| match.summary | Seeker | More than 5 new Matches at once |
-| inquiry.received | Poster | New Inquiry |
-| inquiry.status | Applicant | Status becomes contacted, selected, or not selected |
-| listing.approved / rejected / removed | Poster | Moderation action |
-| listing.closed | Applicants | Listing marked rented_sold |
-| group.status | Organization Rep. | Group Request status change |
+### 14.3 Dependencies
+- Availability of a host suitable for ASP.NET Core and SQL Server for evaluation.
+- Mentor availability for review checkpoints.
+- Seed data for neighborhoods, facilities, and sample listings.
+
+---
+
+## 15. References
+- IEEE Std 830-1998, *IEEE Recommended Practice for Software Requirements Specifications* (historical reference).
+- ISO/IEC/IEEE 29148:2018, *Systems and software engineering — Life cycle processes — Requirements engineering*.
+- Debre Berhan University, *Internship Report Format for the Software Engineering Program*.
+- *Addis Housing Project Proposal Version 4.0* (scoped to Addis Ababa).
+- Personal Data Protection rules applicable in Ethiopia (exact proclamation and obligations to be verified and cited in the final report).
+
+---
+
+## Appendix A – Revision Summary
+
+### v1.4 → v1.5 (this version)
+- **Seeded reference data:** FR-LIST-04 and BR-09 updated so property types are a fixed seeded list changed only by migration; no Admin screen. Section 2.5 and 14.2 updated accordingly.
+- **Token:** Authentication uses a JWT access token with a fixed 8-hour lifetime; no refresh token in Phase 1. FR-AUTH-02 states that an expired token returns HTTP 401 and requires login again.
+- **Admin powers:** FR-ADM-01 and FR-LIST-02 clarify that Admins approve/reject/suspend with reason, assign tiers, activate/deactivate users, and review verification/reports, but do not edit listing content. BR-18 added. Appendix B.2 resolved the open Admin-edit question.
+
+### Earlier revisions (summary)
+v1.4 clarified Free/Featured/Premium, strengthened Housing Need matching, improved testability and acceptance criteria, and separated Phase 1 from future enhancements. v1.3 applied mentor-driven corrections for anti-scam, National ID, inquiry contact rules, and plan structure. Roommate posts remain Should.
+
+---
+
+## Appendix B – Remaining Issues and Assumptions
+
+The following items need confirmation. They are not silently assumed as final decisions.
+
+### B.1 Items requiring confirmation
+- Accepted identity documents: Ethiopian National ID, Kebele ID, passport, and driving licence are proposed; confirm with mentor.
+- Listing limits for unverified users (2 active, 5 creates per day) and verified users (20 active) are proposed; confirm numbers.
+- Auto-suspend threshold of three distinct reporters is proposed; confirm.
+- Contact reveal at statuses Shortlisted, Contacted, or Selected is proposed; confirm the exact status set.
+- National ID photo retention of 30 days after decision is proposed; confirm against local practice and policy.
+- Performance targets (3-second search, 30-second matching against 1,000 Needs, 50 concurrent users) are proposed for the evaluation environment; confirm under available hardware.
+- Exact citation and obligations under Ethiopian personal-data protection rules require verification for the final report.
+
+### B.2 Unresolved business decisions
+- Whether nearby-neighborhood matching (adjacency) is in scope as Should or remains Could.
+- Whether roommate posts remain Should or are deferred entirely if schedule pressure increases.
+
+### B.3 Issues that could affect implementation
+- Quality of seed neighborhood and facility data will affect demo realism.
+- Manual verification workload for Admin must stay small for an academic MVP.
+- Amharic translation coverage must be planned early (week 2) so UI strings are not blocked late.
+- If Must scope slips, Should items (roommate, short-term, placement polish) must be cut first; the report must not claim unimplemented features.
+
+---
+
+**Document control:** Addis Housing Software Requirements Specification, Version 1.5. This revision applies three decisions only: seeded reference data, JWT access token with 8-hour lifetime and no refresh token, and clarified Admin powers (no content edit). All other content is carried forward from Version 1.4. Phase 1 remains an eight-week academic MVP for Addis Ababa only, with Angular, ASP.NET Core, EF Core, SQL Server, and JWT. No payments. Design diagrams and detailed implementation design are intentionally excluded and belong in a separate SDD.
+
+*— End of Software Requirements Specification —*  
+*Addis Housing (Addis Ababa Phase 1 MVP) | Version 1.5*

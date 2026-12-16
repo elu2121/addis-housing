@@ -58,3 +58,16 @@ Per [docs/SRS.md](SRS.md) (`FR-LIST-04`, `BR-01`, `BR-09`, Section 2.5) and [doc
 | 8 | Balcony | በረንዳ |
 | 9 | Elevator | ሊፍት |
 | 10 | Laundry Area | የልብስ ማጠቢያ ቦታ |
+
+
+## Additional areas (added by decision)
+
+These areas are included because Addis Ababa residents commonly list and
+search for housing there. Administrative boundary status is disputed or
+changing for some of them. Assumption for mentor confirmation.
+
+| Id | SubCity | NameEn | NameAm | Verified |
+|---|---|---|---|---|
+| 25 | Akaki Kaliti *(to verify)* | Koye Feche | ቆየ ፈጬ *(review)* | No |
+| 26 | Akaki Kaliti *(to verify)* | Tulu Dimtu | *(to add, review)* | No |
+| 27 | Akaki Kaliti *(to verify)* | Kilinto | *(to add, review)* | No |

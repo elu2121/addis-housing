@@ -46,4 +46,10 @@ public interface IListingsService
         Guid listingId,
         Guid photoId,
         CancellationToken cancellationToken = default);
+
+    Task<ServiceResult<bool>> ReportListingAsync(
+        Guid reporterId,
+        Guid listingId,
+        AddisHousing.Application.DTOs.Moderation.ReportListingRequest request,
+        CancellationToken cancellationToken = default);
 }

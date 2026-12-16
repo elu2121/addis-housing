@@ -139,4 +139,25 @@ public class ListingsController : ControllerBase
 
         return Ok(result.Data);
     }
+
+    [HttpPost("{id:guid}/report")]
+    [Authorize]
+    public async Task<IActionResult> Report(
+        Guid id,
+        [FromBody] AddisHousing.Application.DTOs.Moderation.ReportListingRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var reporterId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _listingsService.ReportListingAsync(reporterId, id, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return StatusCode(result.StatusCode);
+    }
 }

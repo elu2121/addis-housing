@@ -23,11 +23,13 @@ public class LocalPhotoStorage
     public const long MaxFileSizeBytes = 5 * 1024 * 1024; // 5 MB
 
     private readonly string _basePath;
+    private readonly string _verificationBasePath;
 
     public LocalPhotoStorage(IHostEnvironment environment)
     {
-        // Stored outside wwwroot (NFR-SEC-04)
+        // Stored outside wwwroot (NFR-SEC-04, NFR-SEC-03)
         _basePath = Path.Combine(environment.ContentRootPath, "AppData", "listing-photos");
+        _verificationBasePath = Path.Combine(environment.ContentRootPath, "AppData", "verification-photos");
     }
 
     public static string? ValidatePhotos(IReadOnlyList<PhotoUploadFile> photos)
@@ -69,9 +71,30 @@ public class LocalPhotoStorage
         return Path.Combine(listingId.ToString(), fileName);
     }
 
-    public (Stream? Stream, string? ContentType) OpenRead(string relativePath)
+    public (Stream? Stream, string? ContentType) OpenRead(string relativePath) =>
+        OpenReadFrom(_basePath, relativePath);
+
+    public async Task<string> SaveVerificationPhotoAsync(Guid submissionId, string side, PhotoUploadFile file, CancellationToken cancellationToken = default)
     {
-        var fullPath = Path.Combine(_basePath, relativePath);
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var dir = Path.Combine(_verificationBasePath, submissionId.ToString());
+        Directory.CreateDirectory(dir);
+
+        var fileName = $"{side}{ext}";
+        var fullPath = Path.Combine(dir, fileName);
+
+        await using var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None);
+        await file.Content.CopyToAsync(stream, cancellationToken);
+
+        return Path.Combine(submissionId.ToString(), fileName);
+    }
+
+    public (Stream? Stream, string? ContentType) OpenVerificationRead(string relativePath) =>
+        OpenReadFrom(_verificationBasePath, relativePath);
+
+    private static (Stream? Stream, string? ContentType) OpenReadFrom(string root, string relativePath)
+    {
+        var fullPath = Path.Combine(root, relativePath);
         if (!File.Exists(fullPath))
         {
             return (null, null);

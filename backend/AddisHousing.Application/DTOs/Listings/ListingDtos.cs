@@ -98,6 +98,8 @@ public class ListingDetailDto : ListingSummaryDto
     public string? RejectionReason { get; set; }
     public bool OwnerVerified { get; set; }
     public string? OwnerPhone { get; set; } // Masked for unauthenticated guests (FR-INQ-04)
+    public string SafetyNoticeEn { get; set; } = string.Empty;
+    public string SafetyNoticeAm { get; set; } = string.Empty;
     public List<string> PhotoUrls { get; set; } = [];
     public List<ReferenceItemDto> Facilities { get; set; } = [];
 }

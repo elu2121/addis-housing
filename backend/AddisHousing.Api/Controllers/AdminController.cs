@@ -1,0 +1,107 @@
+using System.Security.Claims;
+using AddisHousing.Application.DTOs.Moderation;
+using AddisHousing.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AddisHousing.Api.Controllers;
+
+[ApiController]
+[Route("api/admin")]
+[Authorize(Policy = "AdminOnly")]
+public class AdminController : ControllerBase
+{
+    private readonly IAdminModerationService _adminService;
+
+    public AdminController(IAdminModerationService adminService)
+    {
+        _adminService = adminService;
+    }
+
+    [HttpGet("dashboard")]
+    public async Task<IActionResult> GetDashboard(CancellationToken cancellationToken)
+    {
+        var result = await _adminService.GetDashboardAsync(cancellationToken);
+        return Ok(result.Data);
+    }
+
+    [HttpPost("verifications/{submissionId:guid}/review")]
+    public async Task<IActionResult> ReviewVerification(
+        Guid submissionId,
+        [FromBody] ReviewVerificationRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _adminService.ReviewVerificationAsync(adminId, submissionId, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return NoContent();
+    }
+
+    [HttpPost("listings/{listingId:guid}/moderate")]
+    public async Task<IActionResult> ModerateListing(
+        Guid listingId,
+        [FromBody] ModerateListingRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _adminService.ModerateListingAsync(adminId, listingId, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return NoContent();
+    }
+
+    [HttpPatch("listings/{listingId:guid}/tier")]
+    public async Task<IActionResult> AssignTier(
+        Guid listingId,
+        [FromBody] AssignTierRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _adminService.AssignListingTierAsync(adminId, listingId, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return NoContent();
+    }
+
+    [HttpPatch("users/{userId:guid}/active")]
+    public async Task<IActionResult> SetUserActive(
+        Guid userId,
+        [FromBody] SetUserActiveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _adminService.SetUserActiveAsync(adminId, userId, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return NoContent();
+    }
+}

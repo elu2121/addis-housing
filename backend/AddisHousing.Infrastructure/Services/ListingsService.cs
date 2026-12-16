@@ -65,6 +65,41 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", photoError);
         }
 
+        var owner = await _dbContext.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == ownerId, cancellationToken);
+        if (owner is null || !owner.IsActive)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(401, "Unauthorized", "Owner account not found or inactive.");
+        }
+
+        // FR-SCAM-03: Unverified users max 2 active listings and max 5 created per day; Verified users max 20 active.
+        var activeCount = await _dbContext.Listings.CountAsync(
+            x => x.OwnerId == ownerId && (x.Status == ListingStatus.Pending || x.Status == ListingStatus.Approved),
+            cancellationToken);
+
+        if (owner.VerificationStatus == VerificationStatus.Verified)
+        {
+            if (activeCount >= 20)
+            {
+                return ServiceResult<ListingDetailDto>.Fail(400, "Listing Limit Reached", "Verified users may have at most 20 active listings.");
+            }
+        }
+        else
+        {
+            if (activeCount >= 2)
+            {
+                return ServiceResult<ListingDetailDto>.Fail(400, "Listing Limit Reached", "Unverified users may have at most 2 active listings. Verify your National ID to increase your limit.");
+            }
+
+            var todayUtc = DateTime.UtcNow.Date;
+            var createdToday = await _dbContext.Listings.CountAsync(
+                x => x.OwnerId == ownerId && x.CreatedAtUtc >= todayUtc,
+                cancellationToken);
+            if (createdToday >= 5)
+            {
+                return ServiceResult<ListingDetailDto>.Fail(400, "Daily Limit Reached", "Unverified users may create at most 5 listings per day.");
+            }
+        }
+
         if (!await _dbContext.PropertyTypes.AnyAsync(x => x.Id == request.PropertyTypeId, cancellationToken))
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Invalid PropertyTypeId.");
@@ -341,6 +376,52 @@ public class ListingsService : IListingsService
         return _photoStorage.OpenRead(photo.StoragePath);
     }
 
+    public async Task<ServiceResult<bool>> ReportListingAsync(
+        Guid reporterId,
+        Guid listingId,
+        AddisHousing.Application.DTOs.Moderation.ReportListingRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        if (listing is null || listing.Status != ListingStatus.Approved)
+        {
+            return ServiceResult<bool>.Fail(404, "Not Found", "Approved listing not found.");
+        }
+
+        var alreadyReported = await _dbContext.ListingReports
+            .AnyAsync(x => x.ListingId == listingId && x.ReporterId == reporterId, cancellationToken);
+        if (alreadyReported)
+        {
+            return ServiceResult<bool>.Fail(409, "Conflict", "You have already reported this listing.");
+        }
+
+        _dbContext.ListingReports.Add(new ListingReport
+        {
+            Id = Guid.NewGuid(),
+            ListingId = listingId,
+            ReporterId = reporterId,
+            Reason = request.Reason,
+            Note = request.Note?.Trim(),
+            Status = ReportStatus.Open,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        // FR-SCAM-02 / BR-16: Auto-suspend at 3 distinct open reports.
+        var openReportCount = await _dbContext.ListingReports
+            .CountAsync(x => x.ListingId == listingId && x.Status == ReportStatus.Open, cancellationToken);
+
+        if (openReportCount >= 3 && listing.Status == ListingStatus.Approved)
+        {
+            listing.Status = ListingStatus.Suspended;
+            listing.UpdatedAtUtc = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        return ServiceResult<bool>.Ok(true, 201);
+    }
+
     private async Task<ServiceResult<ListingDetailDto>> GetOwnerDetailAsync(
         Guid ownerId,
         Guid listingId,
@@ -379,6 +460,8 @@ public class ListingsService : IListingsService
         ApprovedAtUtc = x.ApprovedAtUtc,
         OwnerVerified = x.Owner.VerificationStatus == VerificationStatus.Verified,
         OwnerPhone = includeOwnerPhone ? x.Owner.Phone : null,
+        SafetyNoticeEn = "View the property in person before paying anything. Addis Housing does not collect payments.",
+        SafetyNoticeAm = "ማንኛውንም ክፍያ ከመፈጸምዎ በፊት ቤቱን በአካል ይመልከቱ። አዲስ ሀውሲንግ ክፍያ አይሰበስብም።",
         PrimaryPhotoUrl = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").FirstOrDefault(),
         PhotoUrls = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").ToList(),
         Facilities = x.Facilities.Select(f => new ReferenceItemDto

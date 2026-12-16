@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216091010_AddListingsAndReferenceData";
+    public override string LastMigrationId => "20261216093345_AddVerificationReportsAndAuditLogs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.AuditLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<Guid>("ActorUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("TargetId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("TargetType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ActorUserId");
+
+                b.ToTable("AuditLogs");
+            });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Facility", b =>
             {
@@ -242,6 +280,47 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ListingId");
 
                 b.ToTable("ListingPhotos");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<Guid>("ReporterId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)")
+                    .HasDefaultValue("Open");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId");
+
+                b.HasIndex("ReporterId", "ListingId")
+                    .IsUnique();
+
+                b.ToTable("ListingReports");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Neighborhood", b =>
@@ -551,6 +630,72 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Users");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.VerificationSubmission", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("BackPhotoPath")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("DocumentType")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
+                b.Property<string>("FrontPhotoPath")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<DateTime?>("PhotosDeletedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<DateTime?>("ReviewedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("ReviewedByAdminId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)")
+                    .HasDefaultValue("Pending");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ReviewedByAdminId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("VerificationSubmissions");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.AuditLog", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "ActorUser")
+                    .WithMany()
+                    .HasForeignKey("ActorUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("ActorUser");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>
             {
                 b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Neighborhood")
@@ -606,6 +751,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Listing");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingReport", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.User", "Reporter")
+                    .WithMany()
+                    .HasForeignKey("ReporterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Listing");
+
+                b.Navigation("Reporter");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.VerificationSubmission", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "ReviewedByAdmin")
+                    .WithMany()
+                    .HasForeignKey("ReviewedByAdminId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("AddisHousing.Domain.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("ReviewedByAdmin");
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>

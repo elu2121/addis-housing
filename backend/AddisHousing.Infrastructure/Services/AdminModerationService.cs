@@ -1,0 +1,221 @@
+using AddisHousing.Application.DTOs.Moderation;
+using AddisHousing.Application.Interfaces;
+using AddisHousing.Domain.Entities;
+using AddisHousing.Domain.Enums;
+using AddisHousing.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace AddisHousing.Infrastructure.Services;
+
+public class AdminModerationService : IAdminModerationService
+{
+    private readonly AppDbContext _dbContext;
+
+    public AdminModerationService(AppDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+    public async Task<ServiceResult<AdminDashboardDto>> GetDashboardAsync(CancellationToken cancellationToken = default)
+    {
+        var dto = new AdminDashboardDto
+        {
+            PendingListingsCount = await _dbContext.Listings.CountAsync(x => x.Status == ListingStatus.Pending, cancellationToken),
+            SuspendedListingsCount = await _dbContext.Listings.CountAsync(x => x.Status == ListingStatus.Suspended, cancellationToken),
+            PendingVerificationsCount = await _dbContext.VerificationSubmissions.CountAsync(x => x.Status == VerificationStatus.Pending, cancellationToken),
+            OpenReportsCount = await _dbContext.ListingReports.CountAsync(x => x.Status == ReportStatus.Open, cancellationToken)
+        };
+
+        return ServiceResult<AdminDashboardDto>.Ok(dto);
+    }
+
+    public async Task<ServiceResult<bool>> ReviewVerificationAsync(
+        Guid adminId,
+        Guid submissionId,
+        ReviewVerificationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var submission = await _dbContext.VerificationSubmissions
+            .Include(x => x.User)
+            .FirstOrDefaultAsync(x => x.Id == submissionId, cancellationToken);
+
+        if (submission is null)
+        {
+            return ServiceResult<bool>.Fail(404, "Not Found", "Verification submission not found.");
+        }
+
+        if (!request.Approve && string.IsNullOrWhiteSpace(request.Reason))
+        {
+            return ServiceResult<bool>.Fail(400, "Validation Error", "Rejection reason is required.");
+        }
+
+        var now = DateTime.UtcNow;
+        submission.Status = request.Approve ? VerificationStatus.Verified : VerificationStatus.Rejected;
+        submission.RejectionReason = request.Approve ? null : request.Reason!.Trim();
+        submission.ReviewedByAdminId = adminId;
+        submission.ReviewedAtUtc = now;
+        submission.User.VerificationStatus = submission.Status;
+
+        _dbContext.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = request.Approve ? "ApproveVerification" : "RejectVerification",
+            TargetType = nameof(VerificationSubmission),
+            TargetId = submissionId.ToString(),
+            Reason = submission.RejectionReason,
+            CreatedAtUtc = now
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return ServiceResult<bool>.Ok(true);
+    }
+
+    public async Task<ServiceResult<bool>> ModerateListingAsync(
+        Guid adminId,
+        Guid listingId,
+        ModerateListingRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .Include(x => x.Owner)
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+
+        if (listing is null)
+        {
+            return ServiceResult<bool>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        var action = request.Action.Trim().ToLowerInvariant();
+        var now = DateTime.UtcNow;
+
+        switch (action)
+        {
+            case "approve":
+                // FR-VER-04 / BR-06: Agent must be Verified before any of their listings can be approved.
+                if (listing.PosterType == PosterType.Agent && listing.Owner.VerificationStatus != VerificationStatus.Verified)
+                {
+                    return ServiceResult<bool>.Fail(400, "Agent Verification Required", "An Agent must be Verified before their listings can be approved.");
+                }
+                listing.Status = ListingStatus.Approved;
+                listing.RejectionReason = null;
+                listing.ApprovedAtUtc = now;
+                break;
+
+            case "reject":
+                if (string.IsNullOrWhiteSpace(request.Reason))
+                {
+                    return ServiceResult<bool>.Fail(400, "Validation Error", "Rejection reason is required.");
+                }
+                listing.Status = ListingStatus.Rejected;
+                listing.RejectionReason = request.Reason.Trim();
+                await CloseOpenReportsAsync(listingId, cancellationToken);
+                break;
+
+            case "suspend":
+                if (string.IsNullOrWhiteSpace(request.Reason))
+                {
+                    return ServiceResult<bool>.Fail(400, "Validation Error", "Suspension reason is required.");
+                }
+                listing.Status = ListingStatus.Suspended;
+                listing.RejectionReason = request.Reason.Trim();
+                break;
+
+            case "restore":
+                listing.Status = ListingStatus.Approved;
+                listing.RejectionReason = null;
+                listing.ApprovedAtUtc ??= now;
+                await CloseOpenReportsAsync(listingId, cancellationToken);
+                break;
+
+            default:
+                return ServiceResult<bool>.Fail(400, "Validation Error", "Action must be Approve, Reject, Suspend, or Restore.");
+        }
+
+        listing.UpdatedAtUtc = now;
+
+        _dbContext.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = $"ModerateListing:{action}",
+            TargetType = nameof(Listing),
+            TargetId = listingId.ToString(),
+            Reason = request.Reason?.Trim(),
+            CreatedAtUtc = now
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return ServiceResult<bool>.Ok(true);
+    }
+
+    public async Task<ServiceResult<bool>> AssignListingTierAsync(
+        Guid adminId,
+        Guid listingId,
+        AssignTierRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        if (listing is null)
+        {
+            return ServiceResult<bool>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        listing.Tier = request.Tier;
+        listing.UpdatedAtUtc = DateTime.UtcNow;
+
+        _dbContext.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = $"AssignTier:{request.Tier}",
+            TargetType = nameof(Listing),
+            TargetId = listingId.ToString(),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return ServiceResult<bool>.Ok(true);
+    }
+
+    public async Task<ServiceResult<bool>> SetUserActiveAsync(
+        Guid adminId,
+        Guid targetUserId,
+        SetUserActiveRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _dbContext.Users.FirstOrDefaultAsync(x => x.Id == targetUserId, cancellationToken);
+        if (user is null)
+        {
+            return ServiceResult<bool>.Fail(404, "Not Found", "User not found.");
+        }
+
+        user.IsActive = request.IsActive;
+
+        _dbContext.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = request.IsActive ? "ActivateUser" : "DeactivateUser",
+            TargetType = nameof(User),
+            TargetId = targetUserId.ToString(),
+            Reason = request.Reason?.Trim(),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return ServiceResult<bool>.Ok(true);
+    }
+
+    private async Task CloseOpenReportsAsync(Guid listingId, CancellationToken cancellationToken)
+    {
+        var openReports = await _dbContext.ListingReports
+            .Where(x => x.ListingId == listingId && x.Status == ReportStatus.Open)
+            .ToListAsync(cancellationToken);
+
+        foreach (var report in openReports)
+        {
+            report.Status = ReportStatus.Closed;
+        }
+    }
+}

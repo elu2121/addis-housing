@@ -1,0 +1,194 @@
+using AddisHousing.Application.DTOs.Listings;
+using AddisHousing.Application.DTOs.Moderation;
+using AddisHousing.Application.Interfaces;
+using AddisHousing.Domain.Entities;
+using AddisHousing.Domain.Enums;
+using AddisHousing.Infrastructure.Persistence;
+using AddisHousing.Infrastructure.Services;
+using AddisHousing.Infrastructure.Storage;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+
+namespace AddisHousing.Tests;
+
+public class ModerationTests
+{
+    private sealed class FakeHostEnvironment : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Testing";
+        public string ApplicationName { get; set; } = "AddisHousing.Tests";
+        public string ContentRootPath { get; set; } = Path.Combine(Path.GetTempPath(), "AddisHousingModTests", Guid.NewGuid().ToString("N"));
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+
+    private static (AppDbContext Db, ListingsService Listings, VerificationService Verification, AdminModerationService Admin) CreateSut()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        var db = new AppDbContext(options);
+        db.Database.EnsureCreated();
+
+        var storage = new LocalPhotoStorage(new FakeHostEnvironment());
+        return (db, new ListingsService(db, storage), new VerificationService(db, storage), new AdminModerationService(db));
+    }
+
+    private static CreateListingRequest SampleListingRequest(PosterType posterType = PosterType.Owner) => new()
+    {
+        Title = "Test Listing",
+        Description = "Nice property",
+        Purpose = ListingPurpose.ForRent,
+        PropertyTypeId = 2,
+        NeighborhoodId = 1,
+        PriceEtb = 20000,
+        PriceType = PriceType.PerMonth,
+        Bedrooms = 2,
+        AvailableFrom = DateOnly.FromDateTime(DateTime.UtcNow),
+        PosterType = posterType
+    };
+
+    [Fact]
+    public async Task UnverifiedUser_Exceeding2ActiveListings_IsRejected()
+    {
+        var (db, listings, _, _) = CreateSut();
+        var ownerId = Guid.NewGuid();
+        db.Users.Add(new User
+        {
+            Id = ownerId,
+            FullName = "Unverified Owner",
+            IsOwner = true,
+            VerificationStatus = VerificationStatus.None,
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        for (var i = 0; i < 2; i++)
+        {
+            await using var s = new MemoryStream(new byte[] { 1, 2, 3 });
+            var ok = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s.Length, s)]);
+            Assert.True(ok.Succeeded);
+        }
+
+        await using var s3 = new MemoryStream(new byte[] { 1, 2, 3 });
+        var third = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s3.Length, s3)]);
+        Assert.False(third.Succeeded);
+        Assert.Equal(400, third.StatusCode);
+    }
+
+    [Fact]
+    public async Task AgentListingApproval_BlockedUntilAgentIsVerified()
+    {
+        var (db, listings, _, admin) = CreateSut();
+        var agentId = Guid.NewGuid();
+        var adminId = Guid.NewGuid();
+        db.Users.AddRange(
+            new User { Id = agentId, FullName = "Agent", IsOwner = true, VerificationStatus = VerificationStatus.None, IsActive = true, CreatedAtUtc = DateTime.UtcNow },
+            new User { Id = adminId, FullName = "Admin", IsAdmin = true, VerificationStatus = VerificationStatus.Verified, IsActive = true, CreatedAtUtc = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+
+        await using var s = new MemoryStream(new byte[] { 1, 2, 3 });
+        var created = await listings.CreateListingAsync(agentId, SampleListingRequest(PosterType.Agent), [new PhotoUploadFile("a.jpg", "image/jpeg", s.Length, s)]);
+        Assert.True(created.Succeeded);
+
+        var blocked = await admin.ModerateListingAsync(adminId, created.Data!.Id, new ModerateListingRequest { Action = "Approve" });
+        Assert.False(blocked.Succeeded);
+        Assert.Equal(400, blocked.StatusCode);
+    }
+
+    [Fact]
+    public async Task ThreeDistinctReports_AutoSuspendsApprovedListing()
+    {
+        var (db, listings, _, _) = CreateSut();
+        var ownerId = Guid.NewGuid();
+        var listingId = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+
+        db.Users.Add(new User { Id = ownerId, FullName = "Owner", IsOwner = true, IsActive = true, CreatedAtUtc = now });
+        db.Listings.Add(new Listing
+        {
+            Id = listingId,
+            OwnerId = ownerId,
+            PropertyTypeId = 2,
+            NeighborhoodId = 1,
+            Title = "Approved",
+            Description = "Desc",
+            Purpose = ListingPurpose.ForRent,
+            PriceEtb = 20000,
+            PriceType = PriceType.PerMonth,
+            Bedrooms = 2,
+            AvailableFrom = DateOnly.FromDateTime(now),
+            PosterType = PosterType.Owner,
+            Status = ListingStatus.Approved,
+            Tier = ListingTier.Free,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        });
+        await db.SaveChangesAsync();
+
+        for (var i = 0; i < 3; i++)
+        {
+            var r = await listings.ReportListingAsync(Guid.NewGuid(), listingId, new ReportListingRequest { Reason = ReportReason.SuspiciousPrice });
+            Assert.True(r.Succeeded);
+        }
+
+        var updated = await db.Listings.FindAsync(listingId);
+        Assert.Equal(ListingStatus.Suspended, updated!.Status);
+    }
+
+    [Fact]
+    public async Task VerificationPhotoAccess_Returns403ForNonOwnerNonAdmin_AndAuditLogsOwnerAccess()
+    {
+        var (db, _, verification, _) = CreateSut();
+        var ownerId = Guid.NewGuid();
+        var otherUserId = Guid.NewGuid();
+        db.Users.Add(new User { Id = ownerId, FullName = "Owner", IsOwner = true, IsActive = true, CreatedAtUtc = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+
+        await using var s = new MemoryStream(new byte[] { 1, 2, 3 });
+        var sub = await verification.SubmitAsync(
+            ownerId,
+            new SubmitVerificationRequest { DocumentType = VerificationDocumentType.NationalId },
+            new PhotoUploadFile("id.jpg", "image/jpeg", s.Length, s),
+            null);
+        Assert.True(sub.Succeeded);
+
+        var forbidden = await verification.GetDocumentPhotoAsync(sub.Data!.SubmissionId!.Value, "front", otherUserId, isAdmin: false);
+        Assert.False(forbidden.Succeeded);
+        Assert.Equal(403, forbidden.StatusCode);
+
+        var allowed = await verification.GetDocumentPhotoAsync(sub.Data.SubmissionId.Value, "front", ownerId, isAdmin: false);
+        Assert.True(allowed.Succeeded);
+        await allowed.Data.Stream.DisposeAsync();
+        Assert.Single(db.AuditLogs);
+    }
+
+    [Fact]
+    public async Task Admin_AssignTierAndModerate_AuditLogsActions()
+    {
+        var (db, listings, _, admin) = CreateSut();
+        var ownerId = Guid.NewGuid();
+        var adminId = Guid.NewGuid();
+        db.Users.AddRange(
+            new User { Id = ownerId, FullName = "Owner", IsOwner = true, VerificationStatus = VerificationStatus.Verified, IsActive = true, CreatedAtUtc = DateTime.UtcNow },
+            new User { Id = adminId, FullName = "Admin", IsAdmin = true, VerificationStatus = VerificationStatus.Verified, IsActive = true, CreatedAtUtc = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+
+        await using var s = new MemoryStream(new byte[] { 1, 2, 3 });
+        var created = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s.Length, s)]);
+        Assert.True(created.Succeeded);
+
+        var approved = await admin.ModerateListingAsync(adminId, created.Data!.Id, new ModerateListingRequest { Action = "Approve" });
+        Assert.True(approved.Succeeded);
+
+        var tiered = await admin.AssignListingTierAsync(adminId, created.Data.Id, new AssignTierRequest { Tier = ListingTier.Premium });
+        Assert.True(tiered.Succeeded);
+
+        var listing = await db.Listings.FindAsync(created.Data.Id);
+        Assert.Equal(ListingStatus.Approved, listing!.Status);
+        Assert.Equal(ListingTier.Premium, listing.Tier);
+        Assert.Equal(2, db.AuditLogs.Count());
+    }
+}

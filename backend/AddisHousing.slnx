@@ -3,4 +3,5 @@
   <Project Path="AddisHousing.Application/AddisHousing.Application.csproj" />
   <Project Path="AddisHousing.Domain/AddisHousing.Domain.csproj" />
   <Project Path="AddisHousing.Infrastructure/AddisHousing.Infrastructure.csproj" />
+  <Project Path="AddisHousing.Tests/AddisHousing.Tests.csproj" />
 </Solution>

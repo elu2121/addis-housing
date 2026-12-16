@@ -5,6 +5,8 @@ using AddisHousing.Application.Services;
 using AddisHousing.Infrastructure.Persistence;
 using AddisHousing.Infrastructure.Repositories;
 using AddisHousing.Infrastructure.Security;
+using AddisHousing.Infrastructure.Services;
+using AddisHousing.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -33,6 +35,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<LocalPhotoStorage>();
+builder.Services.AddScoped<IListingsService, ListingsService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

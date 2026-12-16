@@ -1,27 +1,33 @@
 /* Addis Housing Design System v1.0 */
 
 :root {
-  /* Raw Palette */
-  --ah-palette-forest: #315c4c;
-  --ah-palette-forest-dark: #24352d;
-  --ah-palette-sage: #74a892;
-  --ah-palette-cream: #f3f0e8;
-  --ah-palette-sand: #d6c5a5;
-  --ah-palette-obsidian: #121815;
+  /* Raw Palette — Architectural Neutral & Warm Terracotta */
+  --ah-palette-terracotta: #c05621;
+  --ah-palette-terracotta-dark: #9c4215;
+  --ah-palette-terracotta-amber: #e07a47;
+  --ah-palette-terracotta-amber-hover: #eb9366;
+  --ah-palette-alabaster: #faf9f6;
+  --ah-palette-sand: #f3ede4;
+  --ah-palette-charcoal: #182026;
+  --ah-palette-slate-muted: #5c6670;
+  --ah-palette-border-light: #e4e2dd;
+  --ah-palette-obsidian: #121417;
+  --ah-palette-surface-dark: #1b1f24;
+  --ah-palette-subtle-dark: #242930;
   --ah-palette-white: #ffffff;
-  --ah-palette-muted-light: #6b756e;
-  --ah-palette-muted-dark: #b5c0b8;
-  --ah-palette-border-dark: #405448;
+  --ah-palette-text-dark: #f3f4f6;
+  --ah-palette-muted-dark: #9ca3af;
+  --ah-palette-border-dark: #2e343d;
 
   /* Semantic Tokens — Light Theme (Default) */
-  --ah-primary: var(--ah-palette-forest);
-  --ah-primary-dark: var(--ah-palette-forest-dark);
+  --ah-primary: var(--ah-palette-terracotta);
+  --ah-primary-dark: var(--ah-palette-terracotta-dark);
   --ah-on-primary: var(--ah-palette-white);
-  --ah-bg: var(--ah-palette-cream);
+  --ah-bg: var(--ah-palette-alabaster);
   --ah-surface: var(--ah-palette-white);
-  --ah-text: var(--ah-palette-forest-dark);
-  --ah-text-muted: var(--ah-palette-muted-light);
-  --ah-border: var(--ah-palette-sand);
+  --ah-text: var(--ah-palette-charcoal);
+  --ah-text-muted: var(--ah-palette-slate-muted);
+  --ah-border: var(--ah-palette-border-light);
   --ah-accent: var(--ah-palette-sand);
 
   /* Semantic Status Colors (Light) */
@@ -62,15 +68,15 @@
 }
 
 [data-theme='dark'] {
-  --ah-primary: var(--ah-palette-sage);
-  --ah-primary-dark: var(--ah-palette-forest);
+  --ah-primary: var(--ah-palette-terracotta-amber);
+  --ah-primary-dark: var(--ah-palette-terracotta-amber-hover);
   --ah-on-primary: var(--ah-palette-obsidian);
   --ah-bg: var(--ah-palette-obsidian);
-  --ah-surface: var(--ah-palette-forest-dark);
-  --ah-text: var(--ah-palette-cream);
+  --ah-surface: var(--ah-palette-surface-dark);
+  --ah-text: var(--ah-palette-text-dark);
   --ah-text-muted: var(--ah-palette-muted-dark);
   --ah-border: var(--ah-palette-border-dark);
-  --ah-accent: var(--ah-palette-sand);
+  --ah-accent: var(--ah-palette-subtle-dark);
 
   /* Semantic Status Colors (Dark) */
   --ah-success: #6ee7b7;

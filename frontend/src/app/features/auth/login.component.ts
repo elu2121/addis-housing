@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -13,6 +13,9 @@ import { AuthService } from '../../core/services/auth.service';
       <h1>{{ 'AUTH.LOGIN_TITLE' | translate }}</h1>
       <p class="subtitle">{{ 'PAGES.LOGIN_DESC' | translate }}</p>
 
+      @if (resetSuccess()) {
+        <div class="alert-success">{{ 'AUTH.RESET_SUCCESS' | translate }}</div>
+      }
       @if (errorMsg()) {
         <div class="alert-error">{{ errorMsg() }}</div>
       }
@@ -28,6 +31,10 @@ import { AuthService } from '../../core/services/auth.service';
           <input class="ah-input" type="password" name="password" [(ngModel)]="password" required />
         </label>
 
+        <div class="forgot-row">
+          <a routerLink="/forgot-password">{{ 'AUTH.FORGOT_PASSWORD' | translate }}</a>
+        </div>
+
         <button class="ah-btn ah-btn-primary" type="submit" [disabled]="loading()">
           {{ (loading() ? 'COMMON.LOADING' : 'NAV.LOGIN') | translate }}
         </button>
@@ -42,8 +49,14 @@ import { AuthService } from '../../core/services/auth.service';
   styles: [`
     .auth-card { max-width: 440px; margin: var(--ah-space-6) auto; }
     .subtitle { color: var(--ah-text-muted); margin-bottom: var(--ah-space-4); }
-    .auth-form { display: flex; flex-direction: column; gap: var(--ah-space-4); }
+    .auth-form { display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-weight: 500; }
+    .forgot-row { text-align: right; font-size: 0.875rem; }
+    .forgot-row a { color: var(--ah-primary); font-weight: 500; text-decoration: none; }
+    .alert-success {
+      background: var(--ah-success-bg); color: var(--ah-success);
+      padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4);
+    }
     .alert-error {
       background: var(--ah-error-bg); color: var(--ah-error);
       padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4);
@@ -52,14 +65,20 @@ import { AuthService } from '../../core/services/auth.service';
     .switch-link a { color: var(--ah-primary); font-weight: 600; }
   `]
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   identifier = '';
   password = '';
   readonly loading = signal(false);
   readonly errorMsg = signal('');
+  readonly resetSuccess = signal(false);
+
+  ngOnInit(): void {
+    this.resetSuccess.set(this.route.snapshot.queryParamMap.get('reset') === '1');
+  }
 
   submit(): void {
     this.errorMsg.set('');

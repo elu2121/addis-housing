@@ -88,6 +88,18 @@ export class AuthService {
     return this.http.post<void>(`${API_CONFIG.baseUrl}/api/auth/change-password`, request);
   }
 
+  forgotPassword(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${API_CONFIG.baseUrl}/api/auth/forgot-password`, { email });
+  }
+
+  resetPassword(email: string, otp: string, newPassword: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${API_CONFIG.baseUrl}/api/auth/reset-password`, {
+      email,
+      otp,
+      newPassword
+    });
+  }
+
   setLanguage(lang: 'en' | 'am'): void {
     this.langSignal.set(lang);
     localStorage.setItem(LANG_KEY, lang);

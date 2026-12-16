@@ -37,6 +37,8 @@ builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<LocalPhotoStorage>();
 builder.Services.AddScoped<IListingsService, ListingsService>();
+builder.Services.AddScoped<IInquiryService, InquiryService>();
+builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IMatchingService, MatchingService>();
 builder.Services.AddScoped<IHousingNeedService, HousingNeedService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();

@@ -1,1 +1,210 @@
-/* You can add global styles to this file, and also import other style files */
+/* Addis Housing Design System v1.0 */
+
+:root {
+  /* Raw Palette */
+  --ah-palette-forest: #315c4c;
+  --ah-palette-forest-dark: #24352d;
+  --ah-palette-sage: #74a892;
+  --ah-palette-cream: #f3f0e8;
+  --ah-palette-sand: #d6c5a5;
+  --ah-palette-obsidian: #121815;
+  --ah-palette-white: #ffffff;
+  --ah-palette-muted-light: #6b756e;
+  --ah-palette-muted-dark: #b5c0b8;
+  --ah-palette-border-dark: #405448;
+
+  /* Semantic Tokens — Light Theme (Default) */
+  --ah-primary: var(--ah-palette-forest);
+  --ah-primary-dark: var(--ah-palette-forest-dark);
+  --ah-on-primary: var(--ah-palette-white);
+  --ah-bg: var(--ah-palette-cream);
+  --ah-surface: var(--ah-palette-white);
+  --ah-text: var(--ah-palette-forest-dark);
+  --ah-text-muted: var(--ah-palette-muted-light);
+  --ah-border: var(--ah-palette-sand);
+  --ah-accent: var(--ah-palette-sand);
+
+  /* Semantic Status Colors (Light) */
+  --ah-success: #1f6f4a;
+  --ah-success-bg: #e6f4ed;
+  --ah-warning: #8a5300;
+  --ah-warning-bg: #fef3c7;
+  --ah-error: #b42318;
+  --ah-error-bg: #fee4e2;
+  --ah-info: #1d4ed8;
+  --ah-info-bg: #dbeafe;
+
+  /* Typography */
+  --ah-font-heading: 'Manrope', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+  --ah-font-body: 'Inter', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+  --ah-font-amharic: 'Noto Sans Ethiopic', 'Inter', system-ui, sans-serif;
+
+  /* Spacing Scale */
+  --ah-space-1: 4px;
+  --ah-space-2: 8px;
+  --ah-space-3: 12px;
+  --ah-space-4: 16px;
+  --ah-space-5: 24px;
+  --ah-space-6: 32px;
+  --ah-space-7: 48px;
+
+  /* Radius Scale */
+  --ah-radius-sm: 6px;
+  --ah-radius-md: 10px;
+  --ah-radius-lg: 16px;
+  --ah-radius-xl: 24px;
+
+  /* Shadows & Layout */
+  --ah-shadow-sm: 0 1px 3px rgba(36, 53, 45, 0.08);
+  --ah-shadow-md: 0 4px 12px rgba(36, 53, 45, 0.1);
+  --ah-container-max: 1200px;
+  --ah-focus-ring: 0 0 0 3px rgba(49, 92, 76, 0.35);
+}
+
+[data-theme='dark'] {
+  --ah-primary: var(--ah-palette-sage);
+  --ah-primary-dark: var(--ah-palette-forest);
+  --ah-on-primary: var(--ah-palette-obsidian);
+  --ah-bg: var(--ah-palette-obsidian);
+  --ah-surface: var(--ah-palette-forest-dark);
+  --ah-text: var(--ah-palette-cream);
+  --ah-text-muted: var(--ah-palette-muted-dark);
+  --ah-border: var(--ah-palette-border-dark);
+  --ah-accent: var(--ah-palette-sand);
+
+  /* Semantic Status Colors (Dark) */
+  --ah-success: #6ee7b7;
+  --ah-success-bg: #133829;
+  --ah-warning: #fcd34d;
+  --ah-warning-bg: #3b2a08;
+  --ah-error: #fca5a5;
+  --ah-error-bg: #451616;
+  --ah-info: #93c5fd;
+  --ah-info-bg: #172a4a;
+
+  --ah-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --ah-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --ah-focus-ring: 0 0 0 3px rgba(116, 168, 146, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ah-bg);
+  color: var(--ah-text);
+  font-family: var(--ah-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--ah-font-heading);
+  color: var(--ah-text);
+  margin: 0 0 var(--ah-space-3);
+  line-height: 1.25;
+}
+
+h1 { font-size: 2rem; }     /* 32px */
+h2 { font-size: 1.5rem; }   /* 24px */
+h3 { font-size: 1.125rem; } /* 18px */
+
+:lang(am) {
+  font-family: var(--ah-font-amharic);
+  line-height: 1.65;
+}
+
+:lang(am) h1,
+:lang(am) h2,
+:lang(am) h3 {
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ah-focus-ring);
+}
+
+/* Reusable Layout & Components */
+.ah-container {
+  max-width: var(--ah-container-max);
+  margin: 0 auto;
+  padding: var(--ah-space-4);
+}
+
+.ah-card {
+  background: var(--ah-surface);
+  border: 1px solid var(--ah-border);
+  border-radius: var(--ah-radius-md);
+  box-shadow: var(--ah-shadow-sm);
+  padding: var(--ah-space-5);
+}
+
+.ah-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ah-space-2);
+  padding: var(--ah-space-2) var(--ah-space-4);
+  min-height: 40px;
+  border-radius: var(--ah-radius-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ah-btn-primary {
+  background: var(--ah-primary);
+  color: var(--ah-on-primary);
+}
+
+.ah-btn-primary:hover {
+  background: var(--ah-primary-dark);
+  color: var(--ah-palette-white);
+}
+
+.ah-btn-outline {
+  background: transparent;
+  color: var(--ah-text);
+  border-color: var(--ah-border);
+}
+
+.ah-input {
+  width: 100%;
+  min-height: 42px;
+  padding: var(--ah-space-2) var(--ah-space-3);
+  border-radius: var(--ah-radius-sm);
+  border: 1px solid var(--ah-border);
+  background: var(--ah-surface);
+  color: var(--ah-text);
+  font: inherit;
+}
+
+.ah-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--ah-space-2);
+  border-radius: var(--ah-radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

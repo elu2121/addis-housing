@@ -17,6 +17,12 @@
     "EN": "EN",
     "AM": "አማ"
   },
+  "THEME": {
+    "LABEL": "Theme",
+    "LIGHT": "Light",
+    "DARK": "Dark",
+    "SYSTEM": "System"
+  },
   "PAGES": {
     "HOME_TITLE": "Browse Addis Ababa Listings",
     "HOME_DESC": "Search and filter approved housing listings in Addis Ababa.",

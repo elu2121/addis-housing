@@ -1,0 +1,103 @@
+using System.ComponentModel.DataAnnotations;
+using AddisHousing.Domain.Enums;
+
+namespace AddisHousing.Application.DTOs.Listings;
+
+public class ReferenceItemDto
+{
+    public int Id { get; set; }
+    public string NameEn { get; set; } = string.Empty;
+    public string NameAm { get; set; } = string.Empty;
+    public string? SubCity { get; set; }
+}
+
+public class CreateListingRequest
+{
+    [Required]
+    [MaxLength(200)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(4000)]
+    public string Description { get; set; } = string.Empty;
+
+    [Required]
+    public ListingPurpose Purpose { get; set; }
+
+    [Required]
+    public int PropertyTypeId { get; set; }
+
+    [Required]
+    public int NeighborhoodId { get; set; }
+
+    [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
+    public decimal PriceEtb { get; set; }
+
+    [Required]
+    public PriceType PriceType { get; set; }
+
+    [Range(0, 50)]
+    public int Bedrooms { get; set; }
+
+    [Required]
+    public DateOnly AvailableFrom { get; set; }
+
+    public DateOnly? AvailableUntil { get; set; }
+
+    [Required]
+    public PosterType PosterType { get; set; }
+
+    public List<int> FacilityIds { get; set; } = [];
+}
+
+public class UpdateListingRequest : CreateListingRequest
+{
+}
+
+public class UpdateListingStatusRequest
+{
+    [Required]
+    public ListingStatus Status { get; set; }
+}
+
+public class ListingSearchQuery
+{
+    public ListingPurpose? Purpose { get; set; }
+    public int? PropertyTypeId { get; set; }
+    public int? NeighborhoodId { get; set; }
+    public decimal? MinPriceEtb { get; set; }
+    public decimal? MaxPriceEtb { get; set; }
+    public int? MinBedrooms { get; set; }
+    public ListingTier? Tier { get; set; }
+    public List<int>? FacilityIds { get; set; }
+    public string? SortBy { get; set; } // default: tier priority then newest; "price_asc" | "price_desc"
+}
+
+public class ListingSummaryDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Purpose { get; set; } = string.Empty;
+    public string PropertyType { get; set; } = string.Empty;
+    public string Neighborhood { get; set; } = string.Empty;
+    public decimal PriceEtb { get; set; }
+    public string PriceType { get; set; } = string.Empty;
+    public int Bedrooms { get; set; }
+    public string Tier { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string PosterType { get; set; } = string.Empty;
+    public string? PrimaryPhotoUrl { get; set; }
+    public DateTime? ApprovedAtUtc { get; set; }
+}
+
+public class ListingDetailDto : ListingSummaryDto
+{
+    public string Description { get; set; } = string.Empty;
+    public DateOnly AvailableFrom { get; set; }
+    public DateOnly? AvailableUntil { get; set; }
+    public string? RejectionReason { get; set; }
+    public bool OwnerVerified { get; set; }
+    public string? OwnerPhone { get; set; } // Masked for unauthenticated guests (FR-INQ-04)
+    public List<string> PhotoUrls { get; set; } = [];
+    public List<ReferenceItemDto> Facilities { get; set; } = [];
+}

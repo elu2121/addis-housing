@@ -1,0 +1,391 @@
+using AddisHousing.Application.DTOs.Listings;
+using AddisHousing.Application.Interfaces;
+using AddisHousing.Domain.Entities;
+using AddisHousing.Domain.Enums;
+using AddisHousing.Infrastructure.Persistence;
+using AddisHousing.Infrastructure.Storage;
+using Microsoft.EntityFrameworkCore;
+
+namespace AddisHousing.Infrastructure.Services;
+
+public class ListingsService : IListingsService
+{
+    private readonly AppDbContext _dbContext;
+    private readonly LocalPhotoStorage _photoStorage;
+
+    public ListingsService(AppDbContext dbContext, LocalPhotoStorage photoStorage)
+    {
+        _dbContext = dbContext;
+        _photoStorage = photoStorage;
+    }
+
+    public async Task<ServiceResult<List<ReferenceItemDto>>> GetPropertyTypesAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.PropertyTypes
+            .AsNoTracking()
+            .OrderBy(x => x.Id)
+            .Select(x => new ReferenceItemDto { Id = x.Id, NameEn = x.NameEn, NameAm = x.NameAm })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<ReferenceItemDto>>.Ok(items);
+    }
+
+    public async Task<ServiceResult<List<ReferenceItemDto>>> GetNeighborhoodsAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.Neighborhoods
+            .AsNoTracking()
+            .Where(x => x.IsActive)
+            .OrderBy(x => x.Id)
+            .Select(x => new ReferenceItemDto { Id = x.Id, NameEn = x.NameEn, NameAm = x.NameAm, SubCity = x.SubCity })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<ReferenceItemDto>>.Ok(items);
+    }
+
+    public async Task<ServiceResult<List<ReferenceItemDto>>> GetFacilitiesAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.Facilities
+            .AsNoTracking()
+            .OrderBy(x => x.Id)
+            .Select(x => new ReferenceItemDto { Id = x.Id, NameEn = x.NameEn, NameAm = x.NameAm })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<ReferenceItemDto>>.Ok(items);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> CreateListingAsync(
+        Guid ownerId,
+        CreateListingRequest request,
+        IReadOnlyList<PhotoUploadFile> photos,
+        CancellationToken cancellationToken = default)
+    {
+        var photoError = LocalPhotoStorage.ValidatePhotos(photos);
+        if (photoError is not null)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", photoError);
+        }
+
+        if (!await _dbContext.PropertyTypes.AnyAsync(x => x.Id == request.PropertyTypeId, cancellationToken))
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Invalid PropertyTypeId.");
+        }
+
+        if (!await _dbContext.Neighborhoods.AnyAsync(x => x.Id == request.NeighborhoodId && x.IsActive, cancellationToken))
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Invalid NeighborhoodId.");
+        }
+
+        var distinctFacilityIds = request.FacilityIds.Distinct().ToList();
+        if (distinctFacilityIds.Count > 0)
+        {
+            var validCount = await _dbContext.Facilities.CountAsync(x => distinctFacilityIds.Contains(x.Id), cancellationToken);
+            if (validCount != distinctFacilityIds.Count)
+            {
+                return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "One or more FacilityIds are invalid.");
+            }
+        }
+
+        var listingId = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+
+        var listing = new Listing
+        {
+            Id = listingId,
+            OwnerId = ownerId,
+            PropertyTypeId = request.PropertyTypeId,
+            NeighborhoodId = request.NeighborhoodId,
+            Title = request.Title.Trim(),
+            Description = request.Description.Trim(),
+            Purpose = request.Purpose,
+            PriceEtb = request.PriceEtb,
+            PriceType = request.PriceType,
+            Bedrooms = request.Bedrooms,
+            AvailableFrom = request.AvailableFrom,
+            AvailableUntil = request.AvailableUntil,
+            PosterType = request.PosterType,
+            Status = ListingStatus.Pending,
+            Tier = ListingTier.Free,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        };
+
+        for (var i = 0; i < photos.Count; i++)
+        {
+            var photoId = Guid.NewGuid();
+            var relativePath = await _photoStorage.SavePhotoAsync(listingId, photoId, photos[i], cancellationToken);
+            listing.Photos.Add(new ListingPhoto
+            {
+                Id = photoId,
+                ListingId = listingId,
+                StoragePath = relativePath,
+                DisplayOrder = i + 1
+            });
+        }
+
+        foreach (var facilityId in distinctFacilityIds)
+        {
+            listing.Facilities.Add(new ListingFacility
+            {
+                ListingId = listingId,
+                FacilityId = facilityId
+            });
+        }
+
+        _dbContext.Listings.Add(listing);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return await GetOwnerDetailAsync(ownerId, listingId, 201, cancellationToken);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> UpdateListingAsync(
+        Guid ownerId,
+        Guid listingId,
+        UpdateListingRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .Include(x => x.Facilities)
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+
+        if (listing is null)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        if (listing.OwnerId != ownerId)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+        }
+
+        listing.Title = request.Title.Trim();
+        listing.Description = request.Description.Trim();
+        listing.Purpose = request.Purpose;
+        listing.PropertyTypeId = request.PropertyTypeId;
+        listing.NeighborhoodId = request.NeighborhoodId;
+        listing.PriceEtb = request.PriceEtb;
+        listing.PriceType = request.PriceType;
+        listing.Bedrooms = request.Bedrooms;
+        listing.AvailableFrom = request.AvailableFrom;
+        listing.AvailableUntil = request.AvailableUntil;
+        listing.PosterType = request.PosterType;
+        listing.UpdatedAtUtc = DateTime.UtcNow;
+
+        listing.Facilities.Clear();
+        foreach (var facilityId in request.FacilityIds.Distinct())
+        {
+            listing.Facilities.Add(new ListingFacility { ListingId = listing.Id, FacilityId = facilityId });
+        }
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> ResubmitListingAsync(
+        Guid ownerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        if (listing is null)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        if (listing.OwnerId != ownerId)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+        }
+
+        if (listing.Status != ListingStatus.Rejected)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Only rejected listings can be resubmitted.");
+        }
+
+        listing.Status = ListingStatus.Pending;
+        listing.RejectionReason = null;
+        listing.UpdatedAtUtc = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> SetLifecycleStatusAsync(
+        Guid ownerId,
+        Guid listingId,
+        UpdateListingStatusRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        if (listing is null)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        if (listing.OwnerId != ownerId)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+        }
+
+        if (request.Status is not (ListingStatus.Rented or ListingStatus.Sold or ListingStatus.Inactive or ListingStatus.Approved))
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Owners may only set status to Rented, Sold, Inactive, or reactivate to Approved.");
+        }
+
+        if (request.Status == ListingStatus.Approved && listing.Status != ListingStatus.Inactive)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Only paused (Inactive) listings can be reactivated directly.");
+        }
+
+        listing.Status = request.Status;
+        listing.UpdatedAtUtc = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
+    }
+
+    public async Task<ServiceResult<List<ListingSummaryDto>>> SearchApprovedAsync(
+        ListingSearchQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var q = _dbContext.Listings
+            .AsNoTracking()
+            .Include(x => x.PropertyType)
+            .Include(x => x.Neighborhood)
+            .Include(x => x.Photos)
+            .Where(x => x.Status == ListingStatus.Approved);
+
+        if (query.Purpose.HasValue) q = q.Where(x => x.Purpose == query.Purpose.Value);
+        if (query.PropertyTypeId.HasValue) q = q.Where(x => x.PropertyTypeId == query.PropertyTypeId.Value);
+        if (query.NeighborhoodId.HasValue) q = q.Where(x => x.NeighborhoodId == query.NeighborhoodId.Value);
+        if (query.MinPriceEtb.HasValue) q = q.Where(x => x.PriceEtb >= query.MinPriceEtb.Value);
+        if (query.MaxPriceEtb.HasValue) q = q.Where(x => x.PriceEtb <= query.MaxPriceEtb.Value);
+        if (query.MinBedrooms.HasValue) q = q.Where(x => x.Bedrooms >= query.MinBedrooms.Value);
+        if (query.Tier.HasValue) q = q.Where(x => x.Tier == query.Tier.Value);
+
+        if (query.FacilityIds is { Count: > 0 })
+        {
+            foreach (var fid in query.FacilityIds.Distinct())
+            {
+                var facilityId = fid;
+                q = q.Where(x => x.Facilities.Any(f => f.FacilityId == facilityId));
+            }
+        }
+
+        // Default ordering (FR-TIER-04): Premium -> Featured -> Free, then newest approved/updated first.
+        var items = await q.ToListAsync(cancellationToken);
+
+        IEnumerable<Listing> ordered = query.SortBy?.ToLowerInvariant() switch
+        {
+            "price_asc" => items.OrderBy(x => x.PriceEtb),
+            "price_desc" => items.OrderByDescending(x => x.PriceEtb),
+            _ => items.OrderByDescending(x => (int)x.Tier)
+                      .ThenByDescending(x => x.ApprovedAtUtc ?? x.UpdatedAtUtc)
+        };
+
+        var result = ordered.Select(x => new ListingSummaryDto
+        {
+            Id = x.Id,
+            Title = x.Title,
+            Purpose = x.Purpose.ToString(),
+            PropertyType = x.PropertyType.NameEn,
+            Neighborhood = x.Neighborhood.NameEn,
+            PriceEtb = x.PriceEtb,
+            PriceType = x.PriceType.ToString(),
+            Bedrooms = x.Bedrooms,
+            Tier = x.Tier.ToString(),
+            Status = x.Status.ToString(),
+            PosterType = x.PosterType.ToString(),
+            PrimaryPhotoUrl = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").FirstOrDefault(),
+            ApprovedAtUtc = x.ApprovedAtUtc
+        }).ToList();
+
+        return ServiceResult<List<ListingSummaryDto>>.Ok(result);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> GetApprovedDetailAsync(
+        Guid listingId,
+        bool isAuthenticated,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .AsNoTracking()
+            .Include(x => x.Owner)
+            .Include(x => x.PropertyType)
+            .Include(x => x.Neighborhood)
+            .Include(x => x.Photos)
+            .Include(x => x.Facilities).ThenInclude(f => f.Facility)
+            .FirstOrDefaultAsync(x => x.Id == listingId && x.Status == ListingStatus.Approved, cancellationToken);
+
+        if (listing is null)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        return ServiceResult<ListingDetailDto>.Ok(MapDetail(listing, includeOwnerPhone: isAuthenticated));
+    }
+
+    public async Task<(Stream? Stream, string? ContentType)> GetPhotoAsync(
+        Guid listingId,
+        Guid photoId,
+        CancellationToken cancellationToken = default)
+    {
+        var photo = await _dbContext.ListingPhotos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ListingId == listingId && x.Id == photoId, cancellationToken);
+
+        if (photo is null)
+        {
+            return (null, null);
+        }
+
+        return _photoStorage.OpenRead(photo.StoragePath);
+    }
+
+    private async Task<ServiceResult<ListingDetailDto>> GetOwnerDetailAsync(
+        Guid ownerId,
+        Guid listingId,
+        int statusCode,
+        CancellationToken cancellationToken)
+    {
+        var listing = await _dbContext.Listings
+            .AsNoTracking()
+            .Include(x => x.Owner)
+            .Include(x => x.PropertyType)
+            .Include(x => x.Neighborhood)
+            .Include(x => x.Photos)
+            .Include(x => x.Facilities).ThenInclude(f => f.Facility)
+            .FirstAsync(x => x.Id == listingId && x.OwnerId == ownerId, cancellationToken);
+
+        return ServiceResult<ListingDetailDto>.Ok(MapDetail(listing, includeOwnerPhone: true), statusCode);
+    }
+
+    private static ListingDetailDto MapDetail(Listing x, bool includeOwnerPhone) => new()
+    {
+        Id = x.Id,
+        Title = x.Title,
+        Description = x.Description,
+        Purpose = x.Purpose.ToString(),
+        PropertyType = x.PropertyType.NameEn,
+        Neighborhood = x.Neighborhood.NameEn,
+        PriceEtb = x.PriceEtb,
+        PriceType = x.PriceType.ToString(),
+        Bedrooms = x.Bedrooms,
+        AvailableFrom = x.AvailableFrom,
+        AvailableUntil = x.AvailableUntil,
+        Tier = x.Tier.ToString(),
+        Status = x.Status.ToString(),
+        PosterType = x.PosterType.ToString(),
+        RejectionReason = x.RejectionReason,
+        ApprovedAtUtc = x.ApprovedAtUtc,
+        OwnerVerified = x.Owner.VerificationStatus == VerificationStatus.Verified,
+        OwnerPhone = includeOwnerPhone ? x.Owner.Phone : null,
+        PrimaryPhotoUrl = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").FirstOrDefault(),
+        PhotoUrls = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").ToList(),
+        Facilities = x.Facilities.Select(f => new ReferenceItemDto
+        {
+            Id = f.FacilityId,
+            NameEn = f.Facility.NameEn,
+            NameAm = f.Facility.NameAm
+        }).ToList()
+    };
+}

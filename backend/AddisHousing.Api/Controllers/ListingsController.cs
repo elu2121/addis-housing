@@ -1,0 +1,142 @@
+using System.Security.Claims;
+using AddisHousing.Application.DTOs.Listings;
+using AddisHousing.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AddisHousing.Api.Controllers;
+
+[ApiController]
+[Route("api/listings")]
+public class ListingsController : ControllerBase
+{
+    private readonly IListingsService _listingsService;
+
+    public ListingsController(IListingsService listingsService)
+    {
+        _listingsService = listingsService;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Search([FromQuery] ListingSearchQuery query, CancellationToken cancellationToken)
+    {
+        var result = await _listingsService.SearchApprovedAsync(query, cancellationToken);
+        return Ok(result.Data);
+    }
+
+    [HttpGet("{id:guid}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetDetail(Guid id, CancellationToken cancellationToken)
+    {
+        var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+        var result = await _listingsService.GetApprovedDetailAsync(id, isAuthenticated, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return Ok(result.Data);
+    }
+
+    [HttpGet("{id:guid}/photos/{photoId:guid}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPhoto(Guid id, Guid photoId, CancellationToken cancellationToken)
+    {
+        var (stream, contentType) = await _listingsService.GetPhotoAsync(id, photoId, cancellationToken);
+        if (stream is null || contentType is null)
+        {
+            return NotFound();
+        }
+
+        return File(stream, contentType);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> Create(
+        [FromForm] CreateListingRequest request,
+        [FromForm] List<IFormFile> photos,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var uploadFiles = photos.Select(f =>
+            new PhotoUploadFile(f.FileName, f.ContentType, f.Length, f.OpenReadStream())).ToList();
+
+        try
+        {
+            var result = await _listingsService.CreateListingAsync(ownerId, request, uploadFiles, cancellationToken);
+            if (!result.Succeeded)
+            {
+                return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+            }
+
+            return StatusCode(result.StatusCode, result.Data);
+        }
+        finally
+        {
+            foreach (var file in uploadFiles)
+            {
+                await file.Content.DisposeAsync();
+            }
+        }
+    }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateListingRequest request, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _listingsService.UpdateListingAsync(ownerId, id, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return Ok(result.Data);
+    }
+
+    [HttpPost("{id:guid}/resubmit")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> Resubmit(Guid id, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _listingsService.ResubmitListingAsync(ownerId, id, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return Ok(result.Data);
+    }
+
+    [HttpPatch("{id:guid}/status")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> SetStatus(Guid id, [FromBody] UpdateListingStatusRequest request, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _listingsService.SetLifecycleStatusAsync(ownerId, id, request, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return Ok(result.Data);
+    }
+}

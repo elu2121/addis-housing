@@ -63,7 +63,18 @@
     "HAVE_ACCOUNT": "መለያ አለዎት?",
     "CHANGE_PASSWORD": "የይለፍ ቃል ቀይር",
     "CURRENT_PASSWORD": "የአሁኑ የይለፍ ቃል",
-    "NEW_PASSWORD": "አዲስ የይለፍ ቃል"
+    "NEW_PASSWORD": "አዲስ የይለፍ ቃል",
+    "PASSWORD_HINT": "ቢያንስ 8 ቁምፊዎች፣ አንድ ፊደል እና አንድ ቁጥር ያካትቱ።",
+    "CONGRATS_TITLE": "እንኳን ወደ አዲስ ሀውሲንግ በደህና መጡ!",
+    "CONGRATS_DESC": "መለያዎ ተፈጥሯል እና የእንኳን ደህና መጡ ኢሜይል ወደ ኢሜይል አድራሻዎ ተልኳል።",
+    "FORGOT_PASSWORD": "የይለፍ ቃል ረሱ?",
+    "FORGOT_DESC": "ባለ 6-አሃዝ OTP ኮድ ለመቀበል ኢሜይልዎን ያስገቡ።",
+    "SEND_OTP": "OTP ላክ",
+    "RESET_TITLE": "የይለፍ ቃል ዳግም ያስጀምሩ",
+    "RESET_DESC": "ወደ ኢሜይልዎ የተላከውን ባለ 6-አሃዝ OTP እና አዲስ የይለፍ ቃል ያስገቡ።",
+    "OTP_CODE": "ባለ 6-አሃዝ OTP",
+    "RESET_BTN": "የይለፍ ቃል ዳግም አስጀምር",
+    "RESET_SUCCESS": "የይለፍ ቃልዎ በተሳካ ሁኔታ ተቀይሯል። አሁን መግባት ይችላሉ።"
   },
   "LISTINGS": {
     "PURPOSE": "ዓላማ",
@@ -160,5 +171,20 @@
     "ASSIGN_TIER": "የዝርዝር ደረጃ ይመድቡ",
     "REVIEW_VERIFICATION": "ማረጋገጫ ይገምግሙ",
     "USER_STATUS": "የተጠቃሚ መለያ ሁኔታ"
+  },
+  "LANDING": {
+    "HERO_TITLE": "በአዲስ አበባ የሚቀጥለውን ቤትዎን ያግኙ",
+    "HERO_SUB": "የተደራጁ ዝርዝሮች፣ በራስ-ሰር የሚዛመዱ የቤት ፍላጎቶች እና የተረጋገጡ ባለቤቶች።",
+    "BROWSE_LISTINGS": "ዝርዝሮችን ይመልከቱ",
+    "TRUST_1_TITLE": "የተረጋገጡ ባለቤቶች እና ወኪሎች",
+    "TRUST_1_DESC": "የብሔራዊ መታወቂያ ማረጋገጫ እና የጸረ-ማጭበርበር ቁጥጥር።",
+    "TRUST_2_TITLE": "ቀጥተኛ የጥያቄ ንጽጽር",
+    "TRUST_2_DESC": "ጥያቄዎችን ጎን ለጎን ያወዳድሩ።",
+    "TRUST_3_TITLE": "በአማርኛ እና በእንግሊዝኛ ፍለጋ",
+    "TRUST_3_DESC": "በአዲስ አበባ ሰፈሮች እና አገልግሎቶች ይፈልጉ።",
+    "NEIGHBORHOODS_TITLE": "ታዋቂ የአዲስ አበባ ሰፈሮች",
+    "EXPLORE": "ይመልከቱ",
+    "FEATURED_LISTINGS": "ተለይተው የቀረቡ ዝርዝሮች",
+    "VIEW_ALL": "ሁሉንም ይመልከቱ"
   }
 }

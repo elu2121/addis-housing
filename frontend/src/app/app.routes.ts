@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
+import { ForgotPasswordComponent } from './features/auth/forgot-password.component';
 import { LoginComponent } from './features/auth/login.component';
 import { ProfileComponent } from './features/auth/profile.component';
 import { RegisterComponent } from './features/auth/register.component';
+import { ResetPasswordComponent } from './features/auth/reset-password.component';
+import { LandingComponent } from './features/landing/landing.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
 import { VerificationComponent } from './features/verification/verification.component';
@@ -18,11 +21,13 @@ import { SeekerInquiriesComponent } from './features/seeker/seeker-inquiries.com
 import { PlaceholderPageComponent } from './shared/components/placeholder-page.component';
 
 export const routes: Routes = [
-  { path: '', component: ListingSearchComponent },
+  { path: '', component: LandingComponent },
   { path: 'listings', component: ListingSearchComponent },
   { path: 'listings/:id', component: ListingDetailComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'profile', canActivate: [authGuard], component: ProfileComponent },
   { path: 'verification', canActivate: [authGuard], component: VerificationComponent },
   { path: 'notifications', canActivate: [authGuard], component: NotificationsComponent },

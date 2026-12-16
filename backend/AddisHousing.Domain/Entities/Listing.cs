@@ -1,0 +1,52 @@
+using AddisHousing.Domain.Enums;
+
+namespace AddisHousing.Domain.Entities;
+
+public class Listing
+{
+    public Guid Id { get; set; }
+    public Guid OwnerId { get; set; }
+    public User Owner { get; set; } = null!;
+
+    public int PropertyTypeId { get; set; }
+    public PropertyType PropertyType { get; set; } = null!;
+
+    public int NeighborhoodId { get; set; }
+    public Neighborhood Neighborhood { get; set; } = null!;
+
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public ListingPurpose Purpose { get; set; }
+    public decimal PriceEtb { get; set; }
+    public PriceType PriceType { get; set; }
+    public int Bedrooms { get; set; }
+    public DateOnly AvailableFrom { get; set; }
+    public DateOnly? AvailableUntil { get; set; }
+    public PosterType PosterType { get; set; }
+    public ListingStatus Status { get; set; } = ListingStatus.Pending;
+    public ListingTier Tier { get; set; } = ListingTier.Free;
+    public string? RejectionReason { get; set; }
+    public DateTime? ApprovedAtUtc { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime UpdatedAtUtc { get; set; }
+
+    public ICollection<ListingPhoto> Photos { get; set; } = new List<ListingPhoto>();
+    public ICollection<ListingFacility> Facilities { get; set; } = new List<ListingFacility>();
+}
+
+public class ListingPhoto
+{
+    public Guid Id { get; set; }
+    public Guid ListingId { get; set; }
+    public Listing Listing { get; set; } = null!;
+    public string StoragePath { get; set; } = string.Empty;
+    public int DisplayOrder { get; set; }
+}
+
+public class ListingFacility
+{
+    public Guid ListingId { get; set; }
+    public Listing Listing { get; set; } = null!;
+    public int FacilityId { get; set; }
+    public Facility Facility { get; set; } = null!;
+}

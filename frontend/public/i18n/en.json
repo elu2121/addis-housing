@@ -140,5 +140,25 @@
     "INQUIRIES": "Inquiries",
     "INQUIRIES_COMPARE": "Compare Inquiries",
     "CONTACT_HIDDEN": "Contact details hidden until Shortlisted, Contacted, or Selected."
+  },
+  "VERIFICATION": {
+    "NAV": "Verification",
+    "TITLE": "Identity Verification",
+    "DESC": "Submit an accepted identity document for Admin review.",
+    "STATUS": "Current Status",
+    "REJECTION_REASON": "Rejection Reason",
+    "DOC_TYPE": "Document Type",
+    "FRONT_PHOTO": "Front Photo (JPEG/PNG/WebP, max 5 MB)",
+    "BACK_PHOTO": "Back Photo (optional)"
+  },
+  "ADMIN": {
+    "PENDING_LISTINGS": "Pending Listings",
+    "SUSPENDED_LISTINGS": "Suspended Listings",
+    "PENDING_VERIFICATIONS": "Pending Verifications",
+    "OPEN_REPORTS": "Open Reports",
+    "MODERATE_LISTING": "Moderate Listing",
+    "ASSIGN_TIER": "Assign Listing Tier",
+    "REVIEW_VERIFICATION": "Review Verification",
+    "USER_STATUS": "User Account Status"
   }
 }

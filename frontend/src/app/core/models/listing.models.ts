@@ -1,0 +1,60 @@
+export interface ReferenceItem {
+  id: number;
+  nameEn: string;
+  nameAm: string;
+  subCity?: string | null;
+}
+
+export interface ListingSummary {
+  id: string;
+  title: string;
+  purpose: string;
+  propertyType: string;
+  neighborhood: string;
+  priceEtb: number;
+  priceType: string;
+  bedrooms: number;
+  tier: string;
+  status: string;
+  posterType: string;
+  primaryPhotoUrl?: string | null;
+  approvedAtUtc?: string | null;
+}
+
+export interface ListingDetail extends ListingSummary {
+  description: string;
+  availableFrom: string;
+  availableUntil?: string | null;
+  rejectionReason?: string | null;
+  ownerVerified: boolean;
+  ownerPhone?: string | null;
+  safetyNoticeEn: string;
+  safetyNoticeAm: string;
+  photoUrls: string[];
+  facilities: ReferenceItem[];
+}
+
+export interface ListingSearchParams {
+  purpose?: string;
+  propertyTypeId?: number;
+  neighborhoodId?: number;
+  minPriceEtb?: number;
+  maxPriceEtb?: number;
+  minBedrooms?: number;
+  facilityIds?: number[];
+  sortBy?: string;
+}
+
+export interface CreateInquiryPayload {
+  listingId: string;
+  intendedMoveInDate: string;
+  budgetConfirmed: boolean;
+  occupantsCount: number;
+  intendedDuration: string;
+  message?: string;
+}
+
+export interface ReportListingPayload {
+  reason: string;
+  note?: string;
+}

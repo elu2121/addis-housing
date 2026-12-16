@@ -38,5 +38,67 @@
     "OWNER_DESC": "የንብረት ዝርዝሮችዎን ይፍጠሩ እና ያስተዳድሩ።",
     "ADMIN_TITLE": "የአስተዳዳሪ ቁጥጥር",
     "ADMIN_DESC": "በመጠባበቅ ላይ ያሉ ዝርዝሮችን፣ ማረጋገጫዎችን እና ሪፖርቶችን ይገምግሙ።"
+  },
+  "COMMON": {
+    "ALL": "ሁሉም",
+    "LOADING": "በመጫን ላይ...",
+    "SAVE": "አስቀምጥ",
+    "RESET": "ዳግም አስጀምር",
+    "SUBMIT": "አስገባ"
+  },
+  "AUTH": {
+    "LOGIN_TITLE": "ግባ",
+    "REGISTER_TITLE": "መለያ ይፍጠሩ",
+    "IDENTIFIER": "ኢሜይል ወይም ስልክ",
+    "FULL_NAME": "ሙሉ ስም",
+    "EMAIL": "ኢሜይል",
+    "PHONE": "ስልክ ቁጥር",
+    "PASSWORD": "የይለፍ ቃል",
+    "PREFERRED_LANG": "የተመረጠ ቋንቋ",
+    "ROLE_SEEKER": "ቤት እፈልጋለሁ (ፈላጊ)",
+    "ROLE_OWNER": "ቤት አከራያለሁ / እሸጣለሁ (ባለቤት)",
+    "NO_ACCOUNT": "መለያ የለዎትም?",
+    "HAVE_ACCOUNT": "መለያ አለዎት?",
+    "CHANGE_PASSWORD": "የይለፍ ቃል ቀይር",
+    "CURRENT_PASSWORD": "የአሁኑ የይለፍ ቃል",
+    "NEW_PASSWORD": "አዲስ የይለፍ ቃል"
+  },
+  "LISTINGS": {
+    "PURPOSE": "ዓላማ",
+    "FOR_RENT": "ለኪራይ",
+    "FOR_SALE": "ለሽያጭ",
+    "PROPERTY_TYPE": "የንብረት ዓይነት",
+    "NEIGHBORHOOD": "ሰፈር",
+    "MIN_BEDROOMS": "ዝቅተኛ መኝታ ክፍል",
+    "MIN_PRICE": "ዝቅተኛ ዋጋ (ETB)",
+    "MAX_PRICE": "ከፍተኛ ዋጋ (ETB)",
+    "FACILITIES": "አገልግሎቶች",
+    "SEARCH": "ፈልግ",
+    "NO_RESULTS": "ምንም የተፈቀደ ዝርዝር አልተገኘም።",
+    "NO_PHOTO": "ፎቶ የለም",
+    "BEDS": "መኝታ",
+    "DESCRIPTION": "ዝርዝር መግለጫ",
+    "VERIFIED": "የተረጋገጠ",
+    "NOT_VERIFIED": "ያልተረጋገጠ",
+    "SAFETY_TITLE": "የደህንነት ማሳሰቢያ",
+    "CONTACT_OWNER": "የባለቤት ስልክ",
+    "LOGIN_FOR_CONTACT": "የባለቤቱን ስልክ ለማየት ይግቡ",
+    "FAVORITE": "ተወዳጅ አድርግ",
+    "UNFAVORITE": "ከተወዳጅ አስወግድ",
+    "REPORT": "ዝርዝሩን ሪፖርት አድርግ",
+    "REPORT_TITLE": "ይህን ዝርዝር ሪፖርት ያድርጉ"
+  },
+  "TIER": {
+    "FREE": "ነጻ",
+    "FEATURED": "ተለይቶ የቀረበ",
+    "PREMIUM": "ፕሪሚየም"
+  },
+  "INQUIRY": {
+    "TITLE": "ጥያቄ ላክ",
+    "MOVE_IN_DATE": "የሚገቡበት ቀን",
+    "OCCUPANTS": "የሰዎች ብዛት",
+    "DURATION": "የቆይታ ጊዜ",
+    "BUDGET_CONFIRMED": "በጀቴ ከዚህ ዝርዝር ጋር እንደሚስማማ አረጋግጣለሁ",
+    "SUBMIT": "ጥያቄ ላክ"
   }
 }

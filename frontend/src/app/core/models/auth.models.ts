@@ -39,3 +39,8 @@ export interface UpdateProfileRequest {
   isSeeker: boolean;
   isOwner: boolean;
 }
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}

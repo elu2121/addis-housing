@@ -1,0 +1,230 @@
+import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ListingDetail } from '../../core/models/listing.models';
+import { AuthService } from '../../core/services/auth.service';
+import { ListingService } from '../../core/services/listing.service';
+
+@Component({
+  selector: 'app-listing-detail',
+  standalone: true,
+  imports: [FormsModule, RouterLink, TranslatePipe],
+  template: `
+    @if (loading()) {
+      <p class="status-msg">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (listing(); as item) {
+      <div class="detail-layout">
+        <section class="ah-card main-col">
+          <div class="detail-top">
+            <span class="ah-badge tier-badge" [attr.data-tier]="item.tier">
+              {{ ('TIER.' + item.tier.toUpperCase()) | translate }}
+            </span>
+            <span class="ah-badge">{{ item.posterType }}</span>
+            <span class="ah-badge" [class.verified]="item.ownerVerified">
+              {{ (item.ownerVerified ? 'LISTINGS.VERIFIED' : 'LISTINGS.NOT_VERIFIED') | translate }}
+            </span>
+          </div>
+
+          <h1>{{ item.title }}</h1>
+          <p class="meta">{{ item.neighborhood }} · {{ item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}</p>
+          <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span>/ {{ item.priceType }}</span></p>
+
+          @if (item.photoUrls.length > 0) {
+            <div class="gallery">
+              @for (url of item.photoUrls; track url) {
+                <img [src]="listingService.photoUrl(url)" [alt]="item.title" />
+              }
+            </div>
+          }
+
+          <h2>{{ 'LISTINGS.DESCRIPTION' | translate }}</h2>
+          <p class="desc">{{ item.description }}</p>
+
+          @if (item.facilities.length > 0) {
+            <h2>{{ 'LISTINGS.FACILITIES' | translate }}</h2>
+            <div class="fac-list">
+              @for (f of item.facilities; track f.id) {
+                <span class="ah-badge fac-item">{{ auth.currentLang() === 'am' ? f.nameAm : f.nameEn }}</span>
+              }
+            </div>
+          }
+
+          <div class="safety-notice">
+            <strong>{{ 'LISTINGS.SAFETY_TITLE' | translate }}:</strong>
+            {{ auth.currentLang() === 'am' ? item.safetyNoticeAm : item.safetyNoticeEn }}
+          </div>
+        </section>
+
+        <aside class="side-col">
+          <div class="ah-card side-card">
+            <h3>{{ 'LISTINGS.CONTACT_OWNER' | translate }}</h3>
+            @if (auth.isAuthenticated()) {
+              <p class="phone">{{ item.ownerPhone || '—' }}</p>
+            } @else {
+              <p class="muted">{{ 'LISTINGS.LOGIN_FOR_CONTACT' | translate }}</p>
+              <a class="ah-btn ah-btn-primary" routerLink="/login">{{ 'NAV.LOGIN' | translate }}</a>
+            }
+
+            @if (auth.isAuthenticated()) {
+              <div class="action-row">
+                <button class="ah-btn ah-btn-outline" type="button" (click)="toggleFavorite()">
+                  {{ (isFavorited() ? 'LISTINGS.UNFAVORITE' : 'LISTINGS.FAVORITE') | translate }}
+                </button>
+                <button class="ah-btn ah-btn-outline" type="button" (click)="showReport.set(!showReport())">
+                  {{ 'LISTINGS.REPORT' | translate }}
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (showReport()) {
+            <form class="ah-card side-card" (ngSubmit)="submitReport()">
+              <h3>{{ 'LISTINGS.REPORT_TITLE' | translate }}</h3>
+              @if (reportMsg()) { <p class="ok-msg">{{ reportMsg() }}</p> }
+              @if (reportErr()) { <p class="err-msg">{{ reportErr() }}</p> }
+              <select class="ah-input" name="reportReason" [(ngModel)]="reportReason">
+                <option value="SuspiciousPrice">Suspicious price</option>
+                <option value="FakeOrStolenPhotos">Fake or stolen photos</option>
+                <option value="AlreadyRented">Already rented</option>
+                <option value="AsksForMoneyBeforeViewing">Asks for money before viewing</option>
+                <option value="Other">Other</option>
+              </select>
+              <textarea class="ah-input" name="reportNote" [(ngModel)]="reportNote" rows="2" placeholder="Optional note"></textarea>
+              <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SUBMIT' | translate }}</button>
+            </form>
+          }
+
+          @if (auth.isSeeker()) {
+            <form class="ah-card side-card" (ngSubmit)="submitInquiry()">
+              <h3>{{ 'INQUIRY.TITLE' | translate }}</h3>
+              @if (inqMsg()) { <p class="ok-msg">{{ inqMsg() }}</p> }
+              @if (inqErr()) { <p class="err-msg">{{ inqErr() }}</p> }
+
+              <label class="field">
+                <span>{{ 'INQUIRY.MOVE_IN_DATE' | translate }}</span>
+                <input class="ah-input" type="date" name="moveInDate" [(ngModel)]="moveInDate" required />
+              </label>
+
+              <label class="field">
+                <span>{{ 'INQUIRY.OCCUPANTS' | translate }}</span>
+                <input class="ah-input" type="number" min="1" name="occupantsCount" [(ngModel)]="occupantsCount" required />
+              </label>
+
+              <label class="field">
+                <span>{{ 'INQUIRY.DURATION' | translate }}</span>
+                <input class="ah-input" type="text" name="intendedDuration" [(ngModel)]="intendedDuration" required />
+              </label>
+
+              <label class="check">
+                <input type="checkbox" name="budgetConfirmed" [(ngModel)]="budgetConfirmed" />
+                <span>{{ 'INQUIRY.BUDGET_CONFIRMED' | translate }}</span>
+              </label>
+
+              <textarea class="ah-input" name="inqMessage" [(ngModel)]="inqMessage" rows="3"></textarea>
+              <button class="ah-btn ah-btn-primary" type="submit">{{ 'INQUIRY.SUBMIT' | translate }}</button>
+            </form>
+          }
+        </aside>
+      </div>
+    }
+  `,
+  styles: [`
+    .detail-layout { display: grid; grid-template-columns: 2fr 1fr; gap: var(--ah-space-5); margin: var(--ah-space-5) 0; }
+    .detail-top { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; margin-bottom: var(--ah-space-3); }
+    .verified { background: var(--ah-success-bg); color: var(--ah-success); }
+    .meta { color: var(--ah-text-muted); }
+    .price { font-size: 1.5rem; font-weight: 700; color: var(--ah-primary); }
+    .price span { font-size: 0.9rem; font-weight: 400; color: var(--ah-text-muted); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--ah-space-2); margin: var(--ah-space-4) 0; }
+    .gallery img { width: 100%; height: 150px; object-fit: cover; border-radius: var(--ah-radius-sm); }
+    .desc { white-space: pre-line; margin-bottom: var(--ah-space-4); }
+    .fac-list { display: flex; flex-wrap: wrap; gap: var(--ah-space-2); margin-bottom: var(--ah-space-4); }
+    .fac-item { background: var(--ah-bg); border: 1px solid var(--ah-border); }
+    .safety-notice { background: var(--ah-warning-bg); color: var(--ah-warning); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-top: var(--ah-space-4); }
+    .side-col { display: flex; flex-direction: column; gap: var(--ah-space-4); }
+    .side-card { display: flex; flex-direction: column; gap: var(--ah-space-3); }
+    .action-row { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
+    .check { display: inline-flex; align-items: center; gap: var(--ah-space-2); }
+    .ok-msg { color: var(--ah-success); margin: 0; }
+    .err-msg { color: var(--ah-error); margin: 0; }
+    .muted { color: var(--ah-text-muted); margin: 0; }
+    .phone { font-size: 1.125rem; font-weight: 700; margin: 0; }
+    @media (max-width: 900px) { .detail-layout { grid-template-columns: 1fr; } }
+  `]
+})
+export class ListingDetailComponent implements OnInit {
+  readonly id = input.required<string>();
+
+  protected readonly auth = inject(AuthService);
+  protected readonly listingService = inject(ListingService);
+
+  readonly listing = signal<ListingDetail | null>(null);
+  readonly loading = signal(true);
+  readonly isFavorited = signal(false);
+  readonly showReport = signal(false);
+
+  reportReason = 'SuspiciousPrice';
+  reportNote = '';
+  readonly reportMsg = signal('');
+  readonly reportErr = signal('');
+
+  moveInDate = '';
+  occupantsCount = 1;
+  intendedDuration = '6 months';
+  budgetConfirmed = true;
+  inqMessage = '';
+  readonly inqMsg = signal('');
+  readonly inqErr = signal('');
+
+  ngOnInit(): void {
+    this.listingService.getListingDetail(this.id()).subscribe({
+      next: (data) => {
+        this.listing.set(data);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false)
+    });
+
+    if (this.auth.isAuthenticated()) {
+      this.listingService.getFavorites().subscribe({
+        next: (favs) => this.isFavorited.set(favs.some((f) => f.id === this.id()))
+      });
+    }
+  }
+
+  toggleFavorite(): void {
+    const id = this.id();
+    if (this.isFavorited()) {
+      this.listingService.removeFavorite(id).subscribe({ next: () => this.isFavorited.set(false) });
+    } else {
+      this.listingService.addFavorite(id).subscribe({ next: () => this.isFavorited.set(true) });
+    }
+  }
+
+  submitReport(): void {
+    this.reportMsg.set('');
+    this.reportErr.set('');
+    this.listingService.reportListing(this.id(), { reason: this.reportReason, note: this.reportNote || undefined }).subscribe({
+      next: () => this.reportMsg.set('Report submitted.'),
+      error: (err) => this.reportErr.set(err?.error?.detail || 'Could not submit report.')
+    });
+  }
+
+  submitInquiry(): void {
+    this.inqMsg.set('');
+    this.inqErr.set('');
+    this.listingService.submitInquiry({
+      listingId: this.id(),
+      intendedMoveInDate: this.moveInDate,
+      budgetConfirmed: this.budgetConfirmed,
+      occupantsCount: this.occupantsCount,
+      intendedDuration: this.intendedDuration,
+      message: this.inqMessage || undefined
+    }).subscribe({
+      next: () => this.inqMsg.set('Inquiry sent.'),
+      error: (err) => this.inqErr.set(err?.error?.detail || 'Could not send inquiry.')
+    });
+  }
+}

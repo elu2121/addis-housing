@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216073251_AddUsers";
+    public override string LastMigrationId => "20261216091010_AddListingsAndReferenceData";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,462 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Facility", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("NameAm")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("NameEn")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NameEn")
+                    .IsUnique();
+
+                b.ToTable("Facilities");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        NameAm = "የውሃ ታንከር",
+                        NameEn = "Water Tank"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        NameAm = "የመኪና ማቆሚያ",
+                        NameEn = "Parking"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        NameAm = "ጀነሬተር",
+                        NameEn = "Backup Generator"
+                    },
+                    new
+                    {
+                        Id = 4,
+                        NameAm = "ዋይፋይ / ኢንተርኔት",
+                        NameEn = "Wi-Fi / Internet"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        NameAm = "የ24 ሰዓት ጥበቃ",
+                        NameEn = "24/7 Security"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        NameAm = "የቤት እቃ ያለው",
+                        NameEn = "Furnished"
+                    },
+                    new
+                    {
+                        Id = 7,
+                        NameAm = "ማብሰያ ክፍል",
+                        NameEn = "Kitchen"
+                    },
+                    new
+                    {
+                        Id = 8,
+                        NameAm = "በረንዳ",
+                        NameEn = "Balcony"
+                    },
+                    new
+                    {
+                        Id = 9,
+                        NameAm = "ሊፍት",
+                        NameEn = "Elevator"
+                    },
+                    new
+                    {
+                        Id = 10,
+                        NameAm = "የልብስ ማጠቢያ ቦታ",
+                        NameEn = "Laundry Area"
+                    });
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("ApprovedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateOnly>("AvailableFrom")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("AvailableUntil")
+                    .HasColumnType("date");
+
+                b.Property<int>("Bedrooms")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<int>("NeighborhoodId")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("PosterType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<decimal>("PriceEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("PriceType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<int>("PropertyTypeId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Purpose")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)")
+                    .HasDefaultValue("Pending");
+
+                b.Property<string>("Tier")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)")
+                    .HasDefaultValue("Free");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NeighborhoodId");
+
+                b.HasIndex("OwnerId");
+
+                b.HasIndex("PropertyTypeId");
+
+                b.ToTable("Listings");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingFacility", b =>
+            {
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("FacilityId")
+                    .HasColumnType("int");
+
+                b.HasKey("ListingId", "FacilityId");
+
+                b.HasIndex("FacilityId");
+
+                b.ToTable("ListingFacilities");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPhoto", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("StoragePath")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId");
+
+                b.ToTable("ListingPhotos");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Neighborhood", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<string>("NameAm")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("NameEn")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("SubCity")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Neighborhoods");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        IsActive = true,
+                        NameAm = "ቦሌ",
+                        NameEn = "Bole",
+                        SubCity = "Bole"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        IsActive = true,
+                        NameAm = "ሲኤምሲ",
+                        NameEn = "CMC",
+                        SubCity = "Bole"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        IsActive = true,
+                        NameAm = "አያት",
+                        NameEn = "Ayat",
+                        SubCity = "Bole"
+                    },
+                    new
+                    {
+                        Id = 4,
+                        IsActive = true,
+                        NameAm = "መገናኛ",
+                        NameEn = "Megenagna",
+                        SubCity = "Yeka"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        IsActive = true,
+                        NameAm = "ካዛንቺስ",
+                        NameEn = "Kazanchis",
+                        SubCity = "Kirkos"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        IsActive = true,
+                        NameAm = "ፒያሳ",
+                        NameEn = "Piassa",
+                        SubCity = "Arada"
+                    },
+                    new
+                    {
+                        Id = 7,
+                        IsActive = true,
+                        NameAm = "መርካቶ",
+                        NameEn = "Merkato",
+                        SubCity = "Addis Ketema"
+                    },
+                    new
+                    {
+                        Id = 8,
+                        IsActive = true,
+                        NameAm = "ሜክሲኮ",
+                        NameEn = "Mexico",
+                        SubCity = "Lideta"
+                    },
+                    new
+                    {
+                        Id = 9,
+                        IsActive = true,
+                        NameAm = "ሳርቤት",
+                        NameEn = "Sarbet",
+                        SubCity = "Nifas Silk-Lafto"
+                    },
+                    new
+                    {
+                        Id = 10,
+                        IsActive = true,
+                        NameAm = "ለቡ",
+                        NameEn = "Lebu",
+                        SubCity = "Nifas Silk-Lafto"
+                    },
+                    new
+                    {
+                        Id = 11,
+                        IsActive = true,
+                        NameAm = "ሳሪስ",
+                        NameEn = "Saris",
+                        SubCity = "Nifas Silk-Lafto"
+                    },
+                    new
+                    {
+                        Id = 12,
+                        IsActive = true,
+                        NameAm = "ኦልድ ኤርፖርት",
+                        NameEn = "Old Airport",
+                        SubCity = "Nifas Silk-Lafto"
+                    },
+                    new
+                    {
+                        Id = 13,
+                        IsActive = true,
+                        NameAm = "ሰሚት",
+                        NameEn = "Summit",
+                        SubCity = "Lemi Kura"
+                    });
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.PropertyType", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("NameAm")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("NameEn")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NameEn")
+                    .IsUnique();
+
+                b.ToTable("PropertyTypes");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        NameAm = "ቤት",
+                        NameEn = "House"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        NameAm = "አፓርታማ",
+                        NameEn = "Apartment"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        NameAm = "ኮንዶሚኒየም",
+                        NameEn = "Condominium"
+                    },
+                    new
+                    {
+                        Id = 4,
+                        NameAm = "ስቱዲዮ",
+                        NameEn = "Studio"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        NameAm = "የግል ክፍል",
+                        NameEn = "Private Room"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        NameAm = "የጋራ ክፍል",
+                        NameEn = "Shared Room"
+                    },
+                    new
+                    {
+                        Id = 7,
+                        NameAm = "ቢሮ",
+                        NameEn = "Office"
+                    },
+                    new
+                    {
+                        Id = 8,
+                        NameAm = "ሱቅ",
+                        NameEn = "Shop"
+                    },
+                    new
+                    {
+                        Id = 9,
+                        NameAm = "መጋዘን",
+                        NameEn = "Warehouse"
+                    },
+                    new
+                    {
+                        Id = 10,
+                        NameAm = "የዝግጅት አዳራሽ",
+                        NameEn = "Event Hall"
+                    },
+                    new
+                    {
+                        Id = 11,
+                        NameAm = "የአጭር ጊዜ / አገልግሎት ያለው",
+                        NameEn = "Short-term/Serviced"
+                    },
+                    new
+                    {
+                        Id = 12,
+                        NameAm = "ሌላ",
+                        NameEn = "Other"
+                    });
+            });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.User", b =>
             {
@@ -93,6 +549,70 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[Phone] IS NOT NULL");
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Neighborhood")
+                    .WithMany()
+                    .HasForeignKey("NeighborhoodId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.User", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.PropertyType", "PropertyType")
+                    .WithMany()
+                    .HasForeignKey("PropertyTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Neighborhood");
+
+                b.Navigation("Owner");
+
+                b.Navigation("PropertyType");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingFacility", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Facility", "Facility")
+                    .WithMany()
+                    .HasForeignKey("FacilityId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany("Facilities")
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Facility");
+
+                b.Navigation("Listing");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPhoto", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany("Photos")
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Listing");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>
+            {
+                b.Navigation("Facilities");
+
+                b.Navigation("Photos");
             });
 #pragma warning restore 612, 618
     }

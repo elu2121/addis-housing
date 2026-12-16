@@ -5,6 +5,14 @@ import { ProfileComponent } from './features/auth/profile.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
+import { NotificationsComponent } from './features/notifications/notifications.component';
+import { OwnerInquiriesComponent } from './features/owner/owner-inquiries.component';
+import { OwnerListingEditorComponent } from './features/owner/owner-listing-editor.component';
+import { OwnerListingsComponent } from './features/owner/owner-listings.component';
+import { HousingNeedsComponent } from './features/seeker/housing-needs.component';
+import { MatchAlertsComponent } from './features/seeker/match-alerts.component';
+import { SeekerFavoritesComponent } from './features/seeker/seeker-favorites.component';
+import { SeekerInquiriesComponent } from './features/seeker/seeker-inquiries.component';
 import { PlaceholderPageComponent } from './shared/components/placeholder-page.component';
 
 export const routes: Routes = [
@@ -14,18 +22,15 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile', canActivate: [authGuard], component: ProfileComponent },
-  {
-    path: 'housing-needs',
-    canActivate: [seekerGuard],
-    component: PlaceholderPageComponent,
-    data: { titleKey: 'PAGES.NEEDS_TITLE', descKey: 'PAGES.NEEDS_DESC' }
-  },
-  {
-    path: 'owner/listings',
-    canActivate: [ownerGuard],
-    component: PlaceholderPageComponent,
-    data: { titleKey: 'PAGES.OWNER_TITLE', descKey: 'PAGES.OWNER_DESC' }
-  },
+  { path: 'notifications', canActivate: [authGuard], component: NotificationsComponent },
+  { path: 'seeker/needs', canActivate: [seekerGuard], component: HousingNeedsComponent },
+  { path: 'seeker/matches', canActivate: [seekerGuard], component: MatchAlertsComponent },
+  { path: 'seeker/inquiries', canActivate: [seekerGuard], component: SeekerInquiriesComponent },
+  { path: 'seeker/favorites', canActivate: [seekerGuard], component: SeekerFavoritesComponent },
+  { path: 'owner/listings', canActivate: [ownerGuard], component: OwnerListingsComponent },
+  { path: 'owner/listings/new', canActivate: [ownerGuard], component: OwnerListingEditorComponent },
+  { path: 'owner/listings/:id/edit', canActivate: [ownerGuard], component: OwnerListingEditorComponent },
+  { path: 'owner/listings/:id/inquiries', canActivate: [ownerGuard], component: OwnerInquiriesComponent },
   {
     path: 'admin',
     canActivate: [adminGuard],

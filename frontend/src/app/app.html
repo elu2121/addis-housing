@@ -17,8 +17,17 @@
       </a>
 
       @if (auth.isSeeker()) {
-        <a routerLink="/housing-needs" routerLinkActive="active" (click)="closeMenu()">
+        <a routerLink="/seeker/needs" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.HOUSING_NEEDS' | translate }}
+        </a>
+        <a routerLink="/seeker/matches" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'SEEKER.MATCH_ALERTS_TITLE' | translate }}
+        </a>
+        <a routerLink="/seeker/inquiries" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'SEEKER.MY_INQUIRIES' | translate }}
+        </a>
+        <a routerLink="/seeker/favorites" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'SEEKER.FAVORITES' | translate }}
         </a>
       }
 
@@ -35,6 +44,12 @@
       }
 
       @if (auth.isAuthenticated()) {
+        <a routerLink="/notifications" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NOTIF.TITLE' | translate }}
+          @if (notif.unreadCount() > 0) {
+            <span class="ah-badge notif-badge">{{ notif.unreadCount() }}</span>
+          }
+        </a>
         <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.PROFILE' | translate }}
         </a>

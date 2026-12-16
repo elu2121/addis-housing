@@ -44,7 +44,9 @@
     "LOADING": "Loading...",
     "SAVE": "Save",
     "RESET": "Reset",
-    "SUBMIT": "Submit"
+    "SUBMIT": "Submit",
+    "EDIT": "Edit",
+    "DELETE": "Delete"
   },
   "AUTH": {
     "LOGIN_TITLE": "Log In",
@@ -100,5 +102,43 @@
     "DURATION": "Intended Duration",
     "BUDGET_CONFIRMED": "I confirm my budget matches this listing",
     "SUBMIT": "Send Inquiry"
+  },
+  "SEEKER": {
+    "NEW_NEED": "New Housing Need",
+    "EDIT_NEED": "Edit Housing Need",
+    "REQUIRED": "Required",
+    "PREFERRED": "Preferred",
+    "ACTIVE": "Active",
+    "PAUSED": "Paused",
+    "PAUSE": "Pause",
+    "RESUME": "Resume",
+    "INCOMPLETE": "Incomplete (matching inactive)",
+    "MATCH_ALERTS_TITLE": "Match Alerts",
+    "MATCH_FOUND": "New Match Found",
+    "NO_MATCHES": "No match alerts yet.",
+    "VIEW_LISTING": "View Listing",
+    "MY_INQUIRIES": "My Inquiries",
+    "NO_INQUIRIES": "No inquiries yet.",
+    "FAVORITES": "Favorites",
+    "NO_FAVORITES": "No saved favorites yet."
+  },
+  "NOTIF": {
+    "TITLE": "Notifications",
+    "EMPTY": "No notifications yet.",
+    "MARK_READ": "Mark Read",
+    "MARK_ALL_READ": "Mark All Read"
+  },
+  "OWNER": {
+    "NEW_LISTING": "New Listing",
+    "EDIT_LISTING": "Edit Listing",
+    "TITLE": "Title",
+    "PRICE_ETB": "Price (ETB)",
+    "PRICE_TYPE": "Price Type",
+    "AVAILABLE_FROM": "Available From",
+    "POSTER_TYPE": "Poster Type",
+    "PHOTOS": "Photos (1-10, JPEG/PNG/WebP)",
+    "INQUIRIES": "Inquiries",
+    "INQUIRIES_COMPARE": "Compare Inquiries",
+    "CONTACT_HIDDEN": "Contact details hidden until Shortlisted, Contacted, or Selected."
   }
 }

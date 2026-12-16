@@ -44,7 +44,9 @@
     "LOADING": "በመጫን ላይ...",
     "SAVE": "አስቀምጥ",
     "RESET": "ዳግም አስጀምር",
-    "SUBMIT": "አስገባ"
+    "SUBMIT": "አስገባ",
+    "EDIT": "አርትዕ",
+    "DELETE": "ሰርዝ"
   },
   "AUTH": {
     "LOGIN_TITLE": "ግባ",
@@ -100,5 +102,43 @@
     "DURATION": "የቆይታ ጊዜ",
     "BUDGET_CONFIRMED": "በጀቴ ከዚህ ዝርዝር ጋር እንደሚስማማ አረጋግጣለሁ",
     "SUBMIT": "ጥያቄ ላክ"
+  },
+  "SEEKER": {
+    "NEW_NEED": "አዲስ የቤት ፍላጎት",
+    "EDIT_NEED": "የቤት ፍላጎት አርትዕ",
+    "REQUIRED": "አስፈላጊ",
+    "PREFERRED": "ተመራጭ",
+    "ACTIVE": "ንቁ",
+    "PAUSED": "የቆመ",
+    "PAUSE": "አቁም",
+    "RESUME": "ቀጥል",
+    "INCOMPLETE": "ያልተሟላ (ማዛመድ አይሰራም)",
+    "MATCH_ALERTS_TITLE": "የተዛመዱ ማንቂያዎች",
+    "MATCH_FOUND": "አዲስ ተዛማጅ ተገኝቷል",
+    "NO_MATCHES": "እስካሁን ምንም ተዛማጅ የለም።",
+    "VIEW_LISTING": "ዝርዝሩን ይመልከቱ",
+    "MY_INQUIRIES": "የእኔ ጥያቄዎች",
+    "NO_INQUIRIES": "እስካሁን ምንም ጥያቄ የለም።",
+    "FAVORITES": "ተወዳጆች",
+    "NO_FAVORITES": "ምንም የተቀመጠ ተወዳጅ የለም።"
+  },
+  "NOTIF": {
+    "TITLE": "ማሳወቂያዎች",
+    "EMPTY": "ምንም ማሳወቂያ የለም።",
+    "MARK_READ": "እንደተነበበ ምልክት አድርግ",
+    "MARK_ALL_READ": "ሁሉንም እንደተነበበ ምልክት አድርግ"
+  },
+  "OWNER": {
+    "NEW_LISTING": "አዲስ ዝርዝር",
+    "EDIT_LISTING": "ዝርዝር አርትዕ",
+    "TITLE": "ርዕስ",
+    "PRICE_ETB": "ዋጋ (ETB)",
+    "PRICE_TYPE": "የዋጋ ዓይነት",
+    "AVAILABLE_FROM": "የሚገኝበት ቀን",
+    "POSTER_TYPE": "የለጣፊ ዓይነት",
+    "PHOTOS": "ፎቶዎች (1-10, JPEG/PNG/WebP)",
+    "INQUIRIES": "ጥያቄዎች",
+    "INQUIRIES_COMPARE": "ጥያቄዎችን ያወዳድሩ",
+    "CONTACT_HIDDEN": "የእውቂያ ዝርዝሮች Shortlisted፣ Contacted ወይም Selected እስኪሆኑ ድረስ ተደብቀዋል።"
   }
 }

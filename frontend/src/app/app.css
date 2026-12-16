@@ -76,6 +76,12 @@
   gap: var(--ah-space-2);
 }
 
+.notif-badge {
+  background: var(--ah-primary);
+  color: var(--ah-on-primary);
+  margin-left: var(--ah-space-1);
+}
+
 .pill-switch {
   display: inline-flex;
   border: 1px solid var(--ah-border);

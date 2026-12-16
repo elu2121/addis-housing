@@ -10,6 +10,12 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<User> Users => Set<User>();
+    public DbSet<PropertyType> PropertyTypes => Set<PropertyType>();
+    public DbSet<Neighborhood> Neighborhoods => Set<Neighborhood>();
+    public DbSet<Facility> Facilities => Set<Facility>();
+    public DbSet<Listing> Listings => Set<Listing>();
+    public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
+    public DbSet<ListingFacility> ListingFacilities => Set<ListingFacility>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

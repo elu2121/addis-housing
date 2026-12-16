@@ -1,0 +1,36 @@
+{
+  "APP": {
+    "NAME": "Addis Housing",
+    "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
+  },
+  "NAV": {
+    "HOME": "Listings",
+    "HOUSING_NEEDS": "Housing Needs",
+    "MY_LISTINGS": "My Listings",
+    "ADMIN": "Admin",
+    "LOGIN": "Log In",
+    "REGISTER": "Register",
+    "PROFILE": "Profile",
+    "LOGOUT": "Log Out"
+  },
+  "LANG": {
+    "EN": "EN",
+    "AM": "አማ"
+  },
+  "PAGES": {
+    "HOME_TITLE": "Browse Addis Ababa Listings",
+    "HOME_DESC": "Search and filter approved housing listings in Addis Ababa.",
+    "LOGIN_TITLE": "Log In",
+    "LOGIN_DESC": "Sign in to manage listings, Housing Needs, or inquiries.",
+    "REGISTER_TITLE": "Create Account",
+    "REGISTER_DESC": "Register as a Seeker, Owner, or both.",
+    "PROFILE_TITLE": "My Profile",
+    "PROFILE_DESC": "Manage your account details and preferred language.",
+    "NEEDS_TITLE": "My Housing Needs",
+    "NEEDS_DESC": "Save your housing criteria and receive match alerts.",
+    "OWNER_TITLE": "Owner Dashboard",
+    "OWNER_DESC": "Create and manage your property listings.",
+    "ADMIN_TITLE": "Admin Moderation",
+    "ADMIN_DESC": "Review pending listings, verifications, and reports."
+  }
+}

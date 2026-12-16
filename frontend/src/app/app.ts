@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from './core/services/auth.service';
+import { NotificationService } from './core/services/notification.service';
 import { ThemePreference, ThemeService } from './core/services/theme.service';
 
 @Component({
@@ -12,8 +13,15 @@ import { ThemePreference, ThemeService } from './core/services/theme.service';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly notif = inject(NotificationService);
   protected readonly theme = inject(ThemeService);
   protected readonly menuOpen = signal(false);
+
+  constructor() {
+    if (this.auth.isAuthenticated()) {
+      this.notif.load().subscribe({ error: () => {} });
+    }
+  }
 
   toggleMenu(): void {
     this.menuOpen.update((v) => !v);

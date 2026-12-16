@@ -37,6 +37,7 @@ export class AuthService {
   initLanguage(): Promise<void> {
     const saved = this.loadStoredLanguage();
     this.langSignal.set(saved);
+    document.documentElement.lang = saved;
     return firstValueFrom(this.translate.use(saved)).then(() => undefined);
   }
 
@@ -85,6 +86,7 @@ export class AuthService {
   setLanguage(lang: 'en' | 'am'): void {
     this.langSignal.set(lang);
     localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.lang = lang;
     this.translate.use(lang);
 
     const user = this.userSignal();

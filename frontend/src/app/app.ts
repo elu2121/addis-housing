@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from './core/services/auth.service';
+import { ThemePreference, ThemeService } from './core/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +12,7 @@ import { AuthService } from './core/services/auth.service';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
   protected readonly menuOpen = signal(false);
 
   toggleMenu(): void {
@@ -23,6 +25,10 @@ export class App {
 
   switchLanguage(lang: 'en' | 'am'): void {
     this.auth.setLanguage(lang);
+  }
+
+  switchTheme(pref: ThemePreference): void {
+    this.theme.setPreference(pref);
   }
 
   logout(): void {

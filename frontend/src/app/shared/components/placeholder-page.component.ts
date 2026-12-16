@@ -6,22 +6,20 @@ import { TranslatePipe } from '@ngx-translate/core';
   standalone: true,
   imports: [TranslatePipe],
   template: `
-    <section class="placeholder-card">
+    <section class="ah-card placeholder-card">
       <h1>{{ titleKey | translate }}</h1>
-      <p>{{ descKey | translate }}</p>
+      <p class="subtitle">{{ descKey | translate }}</p>
     </section>
   `,
   styles: [`
     .placeholder-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 1.5rem;
       max-width: 720px;
-      margin: 2rem auto;
+      margin: var(--ah-space-6) auto;
     }
-    h1 { margin: 0 0 0.5rem; font-size: 1.5rem; color: #0f172a; }
-    p { margin: 0; color: #475569; }
+    .subtitle {
+      margin: 0;
+      color: var(--ah-text-muted);
+    }
   `]
 })
 export class PlaceholderPageComponent {

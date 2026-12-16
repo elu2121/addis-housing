@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216171836_AddInquiriesAndFavorites";
+    public override string LastMigrationId => "20261216210858_AddPasswordResetOtps";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -704,6 +704,39 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Notifications");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.PasswordResetOtp", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("FailedAttempts")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsUsed")
+                    .HasColumnType("bit");
+
+                b.Property<string>("OtpHash")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("PasswordResetOtps");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.PropertyType", b =>
             {
                 var id = b.Property<int>("Id")
@@ -1140,6 +1173,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Notification", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.PasswordResetOtp", b =>
             {
                 b.HasOne("AddisHousing.Domain.Entities.User", "User")
                     .WithMany()

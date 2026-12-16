@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using AddisHousing.Application.Interfaces;
 using AddisHousing.Application.Services;
+using AddisHousing.Infrastructure.Email;
 using AddisHousing.Infrastructure.Persistence;
 using AddisHousing.Infrastructure.Repositories;
 using AddisHousing.Infrastructure.Security;
@@ -32,6 +33,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IPasswordResetOtpRepository, PasswordResetOtpRepository>();
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();

@@ -16,6 +16,9 @@ public class AppDbContext : DbContext
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
     public DbSet<ListingFacility> ListingFacilities => Set<ListingFacility>();
+    public DbSet<VerificationSubmission> VerificationSubmissions => Set<VerificationSubmission>();
+    public DbSet<ListingReport> ListingReports => Set<ListingReport>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

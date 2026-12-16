@@ -5,6 +5,7 @@ import { Observable, firstValueFrom, tap } from 'rxjs';
 import { API_CONFIG } from '../config/api.config';
 import {
   AuthResponse,
+  ChangePasswordRequest,
   LoginRequest,
   RegisterRequest,
   UpdateProfileRequest,
@@ -81,6 +82,10 @@ export class AuthService {
     return this.http
       .put<UserProfile>(`${API_CONFIG.baseUrl}/api/users/me`, request)
       .pipe(tap((user) => this.updateStoredUser(user)));
+  }
+
+  changePassword(request: ChangePasswordRequest): Observable<void> {
+    return this.http.post<void>(`${API_CONFIG.baseUrl}/api/auth/change-password`, request);
   }
 
   setLanguage(lang: 'en' | 'am'): void {

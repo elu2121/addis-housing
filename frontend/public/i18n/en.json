@@ -38,5 +38,67 @@
     "OWNER_DESC": "Create and manage your property listings.",
     "ADMIN_TITLE": "Admin Moderation",
     "ADMIN_DESC": "Review pending listings, verifications, and reports."
+  },
+  "COMMON": {
+    "ALL": "All",
+    "LOADING": "Loading...",
+    "SAVE": "Save",
+    "RESET": "Reset",
+    "SUBMIT": "Submit"
+  },
+  "AUTH": {
+    "LOGIN_TITLE": "Log In",
+    "REGISTER_TITLE": "Create Account",
+    "IDENTIFIER": "Email or Phone",
+    "FULL_NAME": "Full Name",
+    "EMAIL": "Email (optional if phone provided)",
+    "PHONE": "Phone (optional if email provided)",
+    "PASSWORD": "Password",
+    "PREFERRED_LANG": "Preferred Language",
+    "ROLE_SEEKER": "I am looking for housing (Seeker)",
+    "ROLE_OWNER": "I list properties (Owner / Agent)",
+    "NO_ACCOUNT": "Don't have an account?",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "CHANGE_PASSWORD": "Change Password",
+    "CURRENT_PASSWORD": "Current Password",
+    "NEW_PASSWORD": "New Password"
+  },
+  "LISTINGS": {
+    "PURPOSE": "Purpose",
+    "FOR_RENT": "For Rent",
+    "FOR_SALE": "For Sale",
+    "PROPERTY_TYPE": "Property Type",
+    "NEIGHBORHOOD": "Neighborhood",
+    "MIN_BEDROOMS": "Min Bedrooms",
+    "MIN_PRICE": "Min Price (ETB)",
+    "MAX_PRICE": "Max Price (ETB)",
+    "FACILITIES": "Facilities",
+    "SEARCH": "Search",
+    "NO_RESULTS": "No approved listings match your filters.",
+    "NO_PHOTO": "No photo",
+    "BEDS": "beds",
+    "DESCRIPTION": "Description",
+    "VERIFIED": "Verified",
+    "NOT_VERIFIED": "Not Verified",
+    "SAFETY_TITLE": "Safety Notice",
+    "CONTACT_OWNER": "Owner Contact",
+    "LOGIN_FOR_CONTACT": "Log in to see contact details",
+    "FAVORITE": "Save Favorite",
+    "UNFAVORITE": "Remove Favorite",
+    "REPORT": "Report Listing",
+    "REPORT_TITLE": "Report This Listing"
+  },
+  "TIER": {
+    "FREE": "Free",
+    "FEATURED": "Featured",
+    "PREMIUM": "Premium"
+  },
+  "INQUIRY": {
+    "TITLE": "Send Inquiry",
+    "MOVE_IN_DATE": "Intended Move-In Date",
+    "OCCUPANTS": "Number of Occupants",
+    "DURATION": "Intended Duration",
+    "BUDGET_CONFIRMED": "I confirm my budget matches this listing",
+    "SUBMIT": "Send Inquiry"
   }
 }

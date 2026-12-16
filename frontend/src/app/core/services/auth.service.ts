@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, firstValueFrom, tap } from 'rxjs';
 import { API_CONFIG } from '../config/api.config';
 import {
   AuthResponse,
@@ -32,7 +32,12 @@ export class AuthService {
 
   constructor() {
     this.translate.setFallbackLang('en');
-    this.translate.use(this.langSignal());
+  }
+
+  initLanguage(): Promise<void> {
+    const saved = this.loadStoredLanguage();
+    this.langSignal.set(saved);
+    return firstValueFrom(this.translate.use(saved)).then(() => undefined);
   }
 
   getToken(): string | null {

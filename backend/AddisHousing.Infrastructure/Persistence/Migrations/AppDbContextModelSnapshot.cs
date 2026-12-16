@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216093345_AddVerificationReportsAndAuditLogs";
+    public override string LastMigrationId => "20261216102238_AddHousingNeedsMatchingAndNotifications";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -151,6 +151,103 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         NameAm = "የልብስ ማጠቢያ ቦታ",
                         NameEn = "Laundry Area"
                     });
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeed", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("IsCompleteForMatching")
+                    .HasColumnType("bit");
+
+                b.Property<decimal?>("MaxBudgetEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int?>("MinBedrooms")
+                    .HasColumnType("int");
+
+                b.Property<decimal?>("MinBudgetEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateOnly?>("MoveInFrom")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("MoveInUntil")
+                    .HasColumnType("date");
+
+                b.Property<string>("Purpose")
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<Guid>("SeekerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SeekerId");
+
+                b.ToTable("HousingNeeds");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeedFacility", b =>
+            {
+                b.Property<Guid>("HousingNeedId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("FacilityId")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsRequired")
+                    .HasColumnType("bit");
+
+                b.HasKey("HousingNeedId", "FacilityId");
+
+                b.HasIndex("FacilityId");
+
+                b.ToTable("HousingNeedFacilities");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeedNeighborhood", b =>
+            {
+                b.Property<Guid>("HousingNeedId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("NeighborhoodId")
+                    .HasColumnType("int");
+
+                b.HasKey("HousingNeedId", "NeighborhoodId");
+
+                b.HasIndex("NeighborhoodId");
+
+                b.ToTable("HousingNeedNeighborhoods");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeedPropertyType", b =>
+            {
+                b.Property<Guid>("HousingNeedId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("PropertyTypeId")
+                    .HasColumnType("int");
+
+                b.HasKey("HousingNeedId", "PropertyTypeId");
+
+                b.HasIndex("PropertyTypeId");
+
+                b.ToTable("HousingNeedPropertyTypes");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>
@@ -323,6 +420,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ListingReports");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.MatchAlert", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("HousingNeedId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("IsRead")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ParametersJson")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId");
+
+                b.HasIndex("HousingNeedId", "ListingId")
+                    .IsUnique();
+
+                b.ToTable("MatchAlerts");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.Neighborhood", b =>
             {
                 var id = b.Property<int>("Id")
@@ -460,6 +595,42 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         NameEn = "Summit",
                         SubCity = "Lemi Kura"
                     });
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Notification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsRead")
+                    .HasColumnType("bit");
+
+                b.Property<string>("LinkUrl")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<string>("ParametersJson")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Notifications");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.PropertyType", b =>
@@ -696,6 +867,74 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ActorUser");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeed", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "Seeker")
+                    .WithMany()
+                    .HasForeignKey("SeekerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Seeker");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeedFacility", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Facility", "Facility")
+                    .WithMany()
+                    .HasForeignKey("FacilityId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.HousingNeed", "HousingNeed")
+                    .WithMany("Facilities")
+                    .HasForeignKey("HousingNeedId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Facility");
+
+                b.Navigation("HousingNeed");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeedNeighborhood", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.HousingNeed", "HousingNeed")
+                    .WithMany("Neighborhoods")
+                    .HasForeignKey("HousingNeedId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Neighborhood")
+                    .WithMany()
+                    .HasForeignKey("NeighborhoodId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("HousingNeed");
+
+                b.Navigation("Neighborhood");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeedPropertyType", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.HousingNeed", "HousingNeed")
+                    .WithMany("PropertyTypes")
+                    .HasForeignKey("HousingNeedId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.PropertyType", "PropertyType")
+                    .WithMany()
+                    .HasForeignKey("PropertyTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("HousingNeed");
+
+                b.Navigation("PropertyType");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>
             {
                 b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Neighborhood")
@@ -772,6 +1011,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Reporter");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.MatchAlert", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.HousingNeed", "HousingNeed")
+                    .WithMany()
+                    .HasForeignKey("HousingNeedId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("HousingNeed");
+
+                b.Navigation("Listing");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.Notification", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.VerificationSubmission", b =>
             {
                 b.HasOne("AddisHousing.Domain.Entities.User", "ReviewedByAdmin")
@@ -788,6 +1057,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ReviewedByAdmin");
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeed", b =>
+            {
+                b.Navigation("Facilities");
+
+                b.Navigation("Neighborhoods");
+
+                b.Navigation("PropertyTypes");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Listing", b =>

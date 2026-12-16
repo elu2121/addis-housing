@@ -16,6 +16,12 @@ public class AppDbContext : DbContext
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
     public DbSet<ListingFacility> ListingFacilities => Set<ListingFacility>();
+    public DbSet<HousingNeed> HousingNeeds => Set<HousingNeed>();
+    public DbSet<HousingNeedPropertyType> HousingNeedPropertyTypes => Set<HousingNeedPropertyType>();
+    public DbSet<HousingNeedNeighborhood> HousingNeedNeighborhoods => Set<HousingNeedNeighborhood>();
+    public DbSet<HousingNeedFacility> HousingNeedFacilities => Set<HousingNeedFacility>();
+    public DbSet<MatchAlert> MatchAlerts => Set<MatchAlert>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<VerificationSubmission> VerificationSubmissions => Set<VerificationSubmission>();
     public DbSet<ListingReport> ListingReports => Set<ListingReport>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
+import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { LoginComponent } from './features/auth/login.component';
 import { ProfileComponent } from './features/auth/profile.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
+import { VerificationComponent } from './features/verification/verification.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
 import { OwnerInquiriesComponent } from './features/owner/owner-inquiries.component';
 import { OwnerListingEditorComponent } from './features/owner/owner-listing-editor.component';
@@ -22,6 +24,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile', canActivate: [authGuard], component: ProfileComponent },
+  { path: 'verification', canActivate: [authGuard], component: VerificationComponent },
   { path: 'notifications', canActivate: [authGuard], component: NotificationsComponent },
   { path: 'seeker/needs', canActivate: [seekerGuard], component: HousingNeedsComponent },
   { path: 'seeker/matches', canActivate: [seekerGuard], component: MatchAlertsComponent },
@@ -34,8 +37,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [adminGuard],
-    component: PlaceholderPageComponent,
-    data: { titleKey: 'PAGES.ADMIN_TITLE', descKey: 'PAGES.ADMIN_DESC' }
+    component: AdminDashboardComponent
   },
   { path: '**', redirectTo: '' }
 ];

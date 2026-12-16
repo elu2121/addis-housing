@@ -50,6 +50,9 @@
             <span class="ah-badge notif-badge">{{ notif.unreadCount() }}</span>
           }
         </a>
+        <a routerLink="/verification" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'VERIFICATION.NAV' | translate }}
+        </a>
         <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.PROFILE' | translate }}
         </a>

@@ -140,5 +140,25 @@
     "INQUIRIES": "ጥያቄዎች",
     "INQUIRIES_COMPARE": "ጥያቄዎችን ያወዳድሩ",
     "CONTACT_HIDDEN": "የእውቂያ ዝርዝሮች Shortlisted፣ Contacted ወይም Selected እስኪሆኑ ድረስ ተደብቀዋል።"
+  },
+  "VERIFICATION": {
+    "NAV": "ማረጋገጫ",
+    "TITLE": "የማንነት ማረጋገጫ",
+    "DESC": "ለአስተዳዳሪ ግምገማ ተቀባይነት ያለው የማንነት ሰነድ ያስገቡ።",
+    "STATUS": "የአሁኑ ሁኔታ",
+    "REJECTION_REASON": "ውድቅ የተደረገበት ምክንያት",
+    "DOC_TYPE": "የሰነድ ዓይነት",
+    "FRONT_PHOTO": "የፊት ፎቶ (JPEG/PNG/WebP, እስከ 5 MB)",
+    "BACK_PHOTO": "የጀርባ ፎቶ (አማራጭ)"
+  },
+  "ADMIN": {
+    "PENDING_LISTINGS": "በመጠባበቅ ላይ ያሉ ዝርዝሮች",
+    "SUSPENDED_LISTINGS": "የታገዱ ዝርዝሮች",
+    "PENDING_VERIFICATIONS": "በመጠባበቅ ላይ ያሉ ማረጋገጫዎች",
+    "OPEN_REPORTS": "ክፍት ሪፖርቶች",
+    "MODERATE_LISTING": "ዝርዝር ይቆጣጠሩ",
+    "ASSIGN_TIER": "የዝርዝር ደረጃ ይመድቡ",
+    "REVIEW_VERIFICATION": "ማረጋገጫ ይገምግሙ",
+    "USER_STATUS": "የተጠቃሚ መለያ ሁኔታ"
   }
 }

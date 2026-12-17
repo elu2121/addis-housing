@@ -23,8 +23,8 @@ public class MailKitEmailService : IEmailService
         var smtpHost = _configuration["Email:SmtpHost"];
         if (string.IsNullOrWhiteSpace(smtpHost))
         {
-            // Never log OTP or secret values; log only recipient and subject in dev mode.
-            _logger.LogInformation("SMTP not configured. Simulated email to {Recipient} | Subject: {Subject}", toEmail, subject);
+            // Never log email addresses, OTPs, or secret values.
+            _logger.LogInformation("SMTP not configured. Simulated email skipped | Subject: {Subject}", subject);
             return;
         }
 

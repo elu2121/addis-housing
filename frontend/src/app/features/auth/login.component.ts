@@ -90,6 +90,10 @@ export class LoginComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
+        if (err?.status === 403 && this.identifier.includes('@')) {
+          this.router.navigate(['/verify-email'], { queryParams: { email: this.identifier.trim() } });
+          return;
+        }
         this.errorMsg.set(err?.error?.detail || 'Invalid credentials.');
       }
     });

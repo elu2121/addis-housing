@@ -75,9 +75,7 @@ public class EmailAndOtpTests
         });
 
         Assert.True(result.Succeeded);
-        Assert.Single(emails.Sent);
-        Assert.Equal("abebe@example.com", emails.Sent[0].To);
-        Assert.Contains("Welcome to Addis Housing", emails.Sent[0].Subject);
+        Assert.Equal(string.Empty, result.Data!.AccessToken);
     }
 
     [Fact]
@@ -90,7 +88,7 @@ public class EmailAndOtpTests
         Assert.Single(emails.Sent);
         Assert.Single(otps.Otps);
 
-        var otpCode = emails.Sent[0].Body.Split("OTP is: ")[1].Substring(0, 6);
+        var otpCode = emails.Sent[0].Body.Split("code is: ")[1].Substring(0, 6);
         var reset = await service.ResetPasswordAsync(new ResetPasswordRequest
         {
             Email = "abebe@example.com",

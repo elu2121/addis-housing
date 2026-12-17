@@ -79,7 +79,9 @@ public class ListingSummaryDto
     public string Title { get; set; } = string.Empty;
     public string Purpose { get; set; } = string.Empty;
     public string PropertyType { get; set; } = string.Empty;
+    public string PropertyTypeNameAm { get; set; } = string.Empty;
     public string Neighborhood { get; set; } = string.Empty;
+    public string NeighborhoodNameAm { get; set; } = string.Empty;
     public decimal PriceEtb { get; set; }
     public string PriceType { get; set; } = string.Empty;
     public int Bedrooms { get; set; }

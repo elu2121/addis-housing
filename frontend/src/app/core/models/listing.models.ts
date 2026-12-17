@@ -10,7 +10,9 @@ export interface ListingSummary {
   title: string;
   purpose: string;
   propertyType: string;
+  propertyTypeNameAm?: string;
   neighborhood: string;
+  neighborhoodNameAm?: string;
   priceEtb: number;
   priceType: string;
   bedrooms: number;

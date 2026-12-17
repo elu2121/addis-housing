@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216210858_AddPasswordResetOtps";
+    public override string LastMigrationId => "20261217200929_AddEmailVerificationAndOtp";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -63,6 +63,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ActorUserId");
 
                 b.ToTable("AuditLogs");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.EmailOtp", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("FailedAttempts")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsUsed")
+                    .HasColumnType("bit");
+
+                b.Property<string>("OtpHash")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<string>("Purpose")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("EmailOtps");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Facility", b =>
@@ -863,6 +901,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsAdmin")
                     .HasColumnType("bit");
 
+                b.Property<bool>("IsEmailVerified")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
+
                 b.Property<bool>("IsOwner")
                     .HasColumnType("bit");
 
@@ -969,6 +1012,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("ActorUser");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.EmailOtp", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.Favorite", b =>

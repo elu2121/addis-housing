@@ -37,6 +37,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(5)
             .HasDefaultValue("en");
 
+        builder.Property(u => u.IsEmailVerified)
+            .HasDefaultValue(true);
+
         builder.Property(u => u.IsActive)
             .HasDefaultValue(true);
 

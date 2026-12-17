@@ -10,25 +10,30 @@ namespace AddisHousing.Application.Services;
 public class AuthService : IAuthService
 {
     private const string InvalidCredentialsMessage = "Invalid credentials.";
+    private const string EmailVerificationPurpose = "EmailVerification";
+    private const string PasswordResetPurpose = "PasswordReset";
 
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasherService _passwordHasher;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IEmailService? _emailService;
-    private readonly IPasswordResetOtpRepository? _otpRepository;
+    private readonly IEmailOtpRepository? _emailOtpRepository;
+    private readonly IPasswordResetOtpRepository? _legacyOtpRepository;
 
     public AuthService(
         IUserRepository userRepository,
         IPasswordHasherService passwordHasher,
         IJwtTokenGenerator jwtTokenGenerator,
         IEmailService? emailService = null,
-        IPasswordResetOtpRepository? otpRepository = null)
+        IPasswordResetOtpRepository? legacyOtpRepository = null,
+        IEmailOtpRepository? emailOtpRepository = null)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _jwtTokenGenerator = jwtTokenGenerator;
         _emailService = emailService;
-        _otpRepository = otpRepository;
+        _legacyOtpRepository = legacyOtpRepository;
+        _emailOtpRepository = emailOtpRepository;
     }
 
     public async Task<ServiceResult<AuthResponse>> RegisterAsync(
@@ -39,29 +44,19 @@ public class AuthService : IAuthService
         var phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
 
         if (email is null && phone is null)
-        {
             return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "At least one of Email or Phone is required.");
-        }
 
         if (!request.IsSeeker && !request.IsOwner)
-        {
             return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "At least one capability (Seeker or Owner) must be selected.");
-        }
 
         if (!IsValidPassword(request.Password))
-        {
             return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Password must be at least 8 characters and contain at least one letter and one number.");
-        }
 
         if (email is not null && await _userRepository.ExistsByEmailAsync(email, cancellationToken))
-        {
             return ServiceResult<AuthResponse>.Fail(409, "Conflict", "Email is already in use.");
-        }
 
         if (phone is not null && await _userRepository.ExistsByPhoneAsync(phone, cancellationToken))
-        {
             return ServiceResult<AuthResponse>.Fail(409, "Conflict", "Phone number is already in use.");
-        }
 
         var user = new User
         {
@@ -74,6 +69,7 @@ public class AuthService : IAuthService
             IsAdmin = false,
             VerificationStatus = VerificationStatus.None,
             PreferredLanguage = request.PreferredLanguage,
+            IsEmailVerified = email is null,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -83,15 +79,15 @@ public class AuthService : IAuthService
         await _userRepository.AddAsync(user, cancellationToken);
         await _userRepository.SaveChangesAsync(cancellationToken);
 
-        if (_emailService is not null && user.Email is not null)
+        if (email is not null)
         {
-            var subject = "Welcome to Addis Housing | እንኳን ወደ አዲስ ሀውሲንግ በደህና መጡ";
-            var body =
-                $"Hello {user.FullName},\n\n" +
-                "Congratulations! Your Addis Housing account has been created.\n\n" +
-                $"ሰላም {user.FullName}፣\n" +
-                "እንኳን ደስ አለዎት! የአዲስ ሀውሲንግ መለያዎ በተሳካ ሁኔታ ተፈጥሯል።";
-            await _emailService.SendEmailAsync(user.Email, subject, body, cancellationToken);
+            await IssueAndSendOtpAsync(user, EmailVerificationPurpose, cancellationToken);
+            return ServiceResult<AuthResponse>.Ok(new AuthResponse
+            {
+                AccessToken = string.Empty,
+                ExpiresAtUtc = DateTime.UtcNow,
+                User = MapToProfile(user)
+            }, 201);
         }
 
         var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
@@ -112,16 +108,14 @@ public class AuthService : IAuthService
             ? await _userRepository.GetByEmailAsync(identifier.ToLowerInvariant(), cancellationToken)
             : await _userRepository.GetByPhoneAsync(identifier, cancellationToken);
 
-        // Return the same generic error for unknown user, deactivated user, or wrong password.
         if (user is null || !user.IsActive)
-        {
             return ServiceResult<AuthResponse>.Fail(401, "Unauthorized", InvalidCredentialsMessage);
-        }
 
         if (!_passwordHasher.VerifyPassword(user, user.PasswordHash, request.Password))
-        {
             return ServiceResult<AuthResponse>.Fail(401, "Unauthorized", InvalidCredentialsMessage);
-        }
+
+        if (user.Email is not null && !user.IsEmailVerified)
+            return ServiceResult<AuthResponse>.Fail(403, "Email Not Verified", "Please verify your email address before logging in.");
 
         var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
         return ServiceResult<AuthResponse>.Ok(new AuthResponse
@@ -139,19 +133,13 @@ public class AuthService : IAuthService
     {
         var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
         if (user is null || !user.IsActive)
-        {
             return ServiceResult<bool>.Fail(401, "Unauthorized", "User not found or inactive.");
-        }
 
         if (!_passwordHasher.VerifyPassword(user, user.PasswordHash, request.CurrentPassword))
-        {
             return ServiceResult<bool>.Fail(400, "Validation Error", "Current password is incorrect.");
-        }
 
         if (!IsValidPassword(request.NewPassword))
-        {
             return ServiceResult<bool>.Fail(400, "Validation Error", "New password must be at least 8 characters and contain at least one letter and one number.");
-        }
 
         user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
         await _userRepository.SaveChangesAsync(cancellationToken);
@@ -165,9 +153,7 @@ public class AuthService : IAuthService
     {
         var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
         if (user is null || !user.IsActive)
-        {
             return ServiceResult<UserProfileResponse>.Fail(404, "Not Found", "User not found.");
-        }
 
         return ServiceResult<UserProfileResponse>.Ok(MapToProfile(user));
     }
@@ -178,15 +164,11 @@ public class AuthService : IAuthService
         CancellationToken cancellationToken = default)
     {
         if (!request.IsSeeker && !request.IsOwner)
-        {
             return ServiceResult<UserProfileResponse>.Fail(400, "Validation Error", "At least one capability (Seeker or Owner) must remain active.");
-        }
 
         var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
         if (user is null || !user.IsActive)
-        {
             return ServiceResult<UserProfileResponse>.Fail(404, "Not Found", "User not found.");
-        }
 
         user.FullName = request.FullName.Trim();
         user.PreferredLanguage = request.PreferredLanguage;
@@ -197,6 +179,71 @@ public class AuthService : IAuthService
         return ServiceResult<UserProfileResponse>.Ok(MapToProfile(user));
     }
 
+    public async Task<ServiceResult<AuthResponse>> VerifyEmailAsync(
+        VerifyEmailRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (_emailOtpRepository is null)
+            return ServiceResult<AuthResponse>.Fail(500, "Configuration Error", "OTP repository is not configured.");
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
+        if (user is null || !user.IsActive)
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+
+        var otpRecord = await _emailOtpRepository.GetLatestActiveAsync(user.Id, EmailVerificationPurpose, cancellationToken);
+        if (otpRecord is null || otpRecord.IsUsed || otpRecord.ExpiresAtUtc < DateTime.UtcNow)
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+
+        if (otpRecord.FailedAttempts >= 5)
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Maximum OTP attempts exceeded.");
+
+        if (!string.Equals(otpRecord.OtpHash, HashOtp(request.Otp.Trim()), StringComparison.Ordinal))
+        {
+            otpRecord.FailedAttempts++;
+            await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+        }
+
+        otpRecord.IsUsed = true;
+        user.IsEmailVerified = true;
+        await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+        await _userRepository.SaveChangesAsync(cancellationToken);
+
+        if (_emailService is not null)
+        {
+            var isAm = string.Equals(user.PreferredLanguage, "am", StringComparison.OrdinalIgnoreCase);
+            var subject = isAm ? "እንኳን ወደ አዲስ ሀውሲንግ በደህና መጡ!" : "Welcome to Addis Housing!";
+            var body = isAm
+                ? $"ሰላም {user.FullName}፣\n\nእንኳን ደስ አለዎት! ኢሜይልዎ ተረጋግጧል እና የአዲስ ሀውሲንግ መለያዎ ዝግጁ ነው።"
+                : $"Hello {user.FullName},\n\nCongratulations! Your email is verified and your Addis Housing account is ready.";
+            await _emailService.SendEmailAsync(email, subject, body, cancellationToken);
+        }
+
+        var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
+        return ServiceResult<AuthResponse>.Ok(new AuthResponse
+        {
+            AccessToken = token,
+            ExpiresAtUtc = expiresAtUtc,
+            User = MapToProfile(user)
+        });
+    }
+
+    public async Task<ServiceResult<bool>> ResendVerificationOtpAsync(
+        ResendVerificationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
+
+        if (user is not null && user.IsActive && !user.IsEmailVerified)
+        {
+            await IssueAndSendOtpAsync(user, EmailVerificationPurpose, cancellationToken);
+        }
+
+        return ServiceResult<bool>.Ok(true);
+    }
+
     public async Task<ServiceResult<bool>> ForgotPasswordAsync(
         ForgotPasswordRequest request,
         CancellationToken cancellationToken = default)
@@ -204,34 +251,30 @@ public class AuthService : IAuthService
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
 
-        if (user is not null && user.IsActive && _otpRepository is not null)
+        if (user is not null && user.IsActive)
         {
-            var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
-            var entity = new PasswordResetOtp
+            if (_emailOtpRepository is not null)
             {
-                Id = Guid.NewGuid(),
-                UserId = user.Id,
-                OtpHash = HashOtp(otp),
-                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10),
-                IsUsed = false,
-                FailedAttempts = 0,
-                CreatedAtUtc = DateTime.UtcNow
-            };
-
-            await _otpRepository.AddAsync(entity, cancellationToken);
-            await _otpRepository.SaveChangesAsync(cancellationToken);
-
-            if (_emailService is not null)
+                await IssueAndSendOtpAsync(user, PasswordResetPurpose, cancellationToken);
+            }
+            else if (_legacyOtpRepository is not null)
             {
-                var subject = "Addis Housing Password Reset OTP | የይለፍ ቃል ዳግም ማስጀመሪያ ኮድ";
-                var body =
-                    $"Your password reset OTP is: {otp}\nThis code expires in 10 minutes.\n\n" +
-                    $"የይለፍ ቃል ዳግም ማስጀመሪያ ኮድዎ፡ {otp}\nይህ ኮድ በ10 ደቂቃ ውስጥ ያልቃል።";
-                await _emailService.SendEmailAsync(email, subject, body, cancellationToken);
+                var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+                await _legacyOtpRepository.AddAsync(new PasswordResetOtp
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = user.Id,
+                    OtpHash = HashOtp(otp),
+                    ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10),
+                    IsUsed = false,
+                    FailedAttempts = 0,
+                    CreatedAtUtc = DateTime.UtcNow
+                }, cancellationToken);
+                await _legacyOtpRepository.SaveChangesAsync(cancellationToken);
+                await SendOtpEmailAsync(user, PasswordResetPurpose, otp, cancellationToken);
             }
         }
 
-        // Always return generic 200 OK without leaking whether the email exists.
         return ServiceResult<bool>.Ok(true);
     }
 
@@ -239,9 +282,6 @@ public class AuthService : IAuthService
         ResetPasswordRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (_otpRepository is null)
-            return ServiceResult<bool>.Fail(500, "Configuration Error", "OTP repository is not configured.");
-
         if (!IsValidPassword(request.NewPassword))
             return ServiceResult<bool>.Fail(400, "Validation Error", "New password must be at least 8 characters and contain at least one letter and one number.");
 
@@ -250,27 +290,83 @@ public class AuthService : IAuthService
         if (user is null || !user.IsActive)
             return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
 
-        var otpRecord = await _otpRepository.GetLatestActiveByUserIdAsync(user.Id, cancellationToken);
-        if (otpRecord is null || otpRecord.IsUsed || otpRecord.ExpiresAtUtc < DateTime.UtcNow)
-            return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
-
-        if (otpRecord.FailedAttempts >= 5)
-            return ServiceResult<bool>.Fail(400, "Validation Error", "Maximum OTP attempts exceeded.");
-
-        if (!string.Equals(otpRecord.OtpHash, HashOtp(request.Otp.Trim()), StringComparison.Ordinal))
+        if (_emailOtpRepository is not null)
         {
-            otpRecord.FailedAttempts++;
-            await _otpRepository.SaveChangesAsync(cancellationToken);
-            return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+            var otpRecord = await _emailOtpRepository.GetLatestActiveAsync(user.Id, PasswordResetPurpose, cancellationToken);
+            if (otpRecord is null || otpRecord.IsUsed || otpRecord.ExpiresAtUtc < DateTime.UtcNow)
+                return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+            if (otpRecord.FailedAttempts >= 5)
+                return ServiceResult<bool>.Fail(400, "Validation Error", "Maximum OTP attempts exceeded.");
+            if (!string.Equals(otpRecord.OtpHash, HashOtp(request.Otp.Trim()), StringComparison.Ordinal))
+            {
+                otpRecord.FailedAttempts++;
+                await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+                return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+            }
+            otpRecord.IsUsed = true;
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
+            await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+            await _userRepository.SaveChangesAsync(cancellationToken);
+            return ServiceResult<bool>.Ok(true);
         }
 
-        otpRecord.IsUsed = true;
+        if (_legacyOtpRepository is null)
+            return ServiceResult<bool>.Fail(500, "Configuration Error", "OTP repository is not configured.");
+
+        var legacy = await _legacyOtpRepository.GetLatestActiveByUserIdAsync(user.Id, cancellationToken);
+        if (legacy is null || legacy.IsUsed || legacy.ExpiresAtUtc < DateTime.UtcNow)
+            return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+        if (legacy.FailedAttempts >= 5)
+            return ServiceResult<bool>.Fail(400, "Validation Error", "Maximum OTP attempts exceeded.");
+        if (!string.Equals(legacy.OtpHash, HashOtp(request.Otp.Trim()), StringComparison.Ordinal))
+        {
+            legacy.FailedAttempts++;
+            await _legacyOtpRepository.SaveChangesAsync(cancellationToken);
+            return ServiceResult<bool>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+        }
+        legacy.IsUsed = true;
         user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
-
-        await _otpRepository.SaveChangesAsync(cancellationToken);
+        await _legacyOtpRepository.SaveChangesAsync(cancellationToken);
         await _userRepository.SaveChangesAsync(cancellationToken);
-
         return ServiceResult<bool>.Ok(true);
+    }
+
+    private async Task IssueAndSendOtpAsync(User user, string purpose, CancellationToken cancellationToken)
+    {
+        if (_emailOtpRepository is null || user.Email is null)
+            return;
+
+        var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        await _emailOtpRepository.AddAsync(new EmailOtp
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Purpose = purpose,
+            OtpHash = HashOtp(otp),
+            ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10),
+            IsUsed = false,
+            FailedAttempts = 0,
+            CreatedAtUtc = DateTime.UtcNow
+        }, cancellationToken);
+        await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+
+        await SendOtpEmailAsync(user, purpose, otp, cancellationToken);
+    }
+
+    private async Task SendOtpEmailAsync(User user, string purpose, string otp, CancellationToken cancellationToken)
+    {
+        if (_emailService is null || user.Email is null)
+            return;
+
+        var isAm = string.Equals(user.PreferredLanguage, "am", StringComparison.OrdinalIgnoreCase);
+        var isReset = purpose == PasswordResetPurpose;
+        var subject = isReset
+            ? (isAm ? "የይለፍ ቃል ዳግም ማስጀመሪያ ኮድ" : "Addis Housing Password Reset Code")
+            : (isAm ? "የኢሜይል ማረጋገጫ ኮድ" : "Addis Housing Email Verification Code");
+        var body = isAm
+            ? $"የማረጋገጫ ኮድዎ፡ {otp}\nይህ ኮድ በ10 ደቂቃ ውስጥ ያልቃል።"
+            : $"Your verification code is: {otp}\nThis code expires in 10 minutes.";
+        await _emailService.SendEmailAsync(user.Email, subject, body, cancellationToken);
     }
 
     private static string HashOtp(string otp)
@@ -282,9 +378,7 @@ public class AuthService : IAuthService
     private static bool IsValidPassword(string password)
     {
         if (string.IsNullOrEmpty(password) || password.Length < 8)
-        {
             return false;
-        }
 
         return password.Any(char.IsLetter) && password.Any(char.IsDigit);
     }

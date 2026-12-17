@@ -27,7 +27,7 @@ import { ListingService } from '../../core/services/listing.service';
           </div>
 
           <h1>{{ item.title }}</h1>
-          <p class="meta">{{ item.neighborhood }} · {{ item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}</p>
+          <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}</p>
           <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span>/ {{ item.priceType }}</span></p>
 
           @if (item.photoUrls.length > 0) {

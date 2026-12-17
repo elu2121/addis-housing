@@ -14,6 +14,7 @@ public class User
     public bool IsAdmin { get; set; }
     public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.None;
     public string PreferredLanguage { get; set; } = "en";
+    public bool IsEmailVerified { get; set; } = true;
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAtUtc { get; set; }
 }

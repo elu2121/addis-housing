@@ -74,7 +74,11 @@
     "RESET_DESC": "Enter the 6-digit OTP sent to your email and choose a new password.",
     "OTP_CODE": "6-Digit OTP",
     "RESET_BTN": "Reset Password",
-    "RESET_SUCCESS": "Your password has been reset. You can now log in."
+    "RESET_SUCCESS": "Your password has been reset. You can now log in.",
+    "VERIFY_EMAIL_TITLE": "Verify Your Email",
+    "VERIFY_EMAIL_DESC": "Enter the 6-digit verification code sent to your email.",
+    "VERIFY_BTN": "Verify Email",
+    "RESEND_CODE": "Resend Code"
   },
   "LISTINGS": {
     "PURPOSE": "Purpose",

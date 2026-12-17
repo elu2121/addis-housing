@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<User> Users => Set<User>();
+    public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
     public DbSet<PasswordResetOtp> PasswordResetOtps => Set<PasswordResetOtp>();
     public DbSet<PropertyType> PropertyTypes => Set<PropertyType>();
     public DbSet<Neighborhood> Neighborhoods => Set<Neighborhood>();

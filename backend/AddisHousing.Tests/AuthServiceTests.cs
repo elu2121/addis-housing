@@ -70,7 +70,7 @@ public class AuthServiceTests
         Assert.True(result.Succeeded);
         Assert.Equal(201, result.StatusCode);
         Assert.NotNull(result.Data);
-        Assert.Equal("fake-jwt-token", result.Data!.AccessToken);
+        Assert.Equal(string.Empty, result.Data!.AccessToken);
         Assert.Single(repo.Users);
     }
 

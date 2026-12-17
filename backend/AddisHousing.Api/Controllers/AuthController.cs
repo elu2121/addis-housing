@@ -83,6 +83,27 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("verify-email")]
+    [AllowAnonymous]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _authService.VerifyEmailAsync(request, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+        return Ok(result.Data);
+    }
+
+    [HttpPost("resend-verification")]
+    [AllowAnonymous]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationRequest request, CancellationToken cancellationToken)
+    {
+        await _authService.ResendVerificationOtpAsync(request, cancellationToken);
+        return Ok(new { message = "If an unverified account with that email exists, a verification code has been sent." });
+    }
+
     [HttpPost("forgot-password")]
     [AllowAnonymous]
     [EnableRateLimiting("AuthRateLimit")]

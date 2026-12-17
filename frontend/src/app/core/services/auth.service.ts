@@ -49,7 +49,25 @@ export class AuthService {
   register(request: RegisterRequest): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${API_CONFIG.baseUrl}/api/auth/register`, request)
-      .pipe(tap((res) => this.setSession(res)));
+      .pipe(tap((res) => {
+        if (res.accessToken) {
+          this.setSession(res);
+        }
+      }));
+  }
+
+  verifyEmail(email: string, otp: string): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${API_CONFIG.baseUrl}/api/auth/verify-email`, { email, otp })
+      .pipe(tap((res) => {
+        if (res.accessToken) {
+          this.setSession(res);
+        }
+      }));
+  }
+
+  resendVerification(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${API_CONFIG.baseUrl}/api/auth/resend-verification`, { email });
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {

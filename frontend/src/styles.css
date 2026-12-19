@@ -1,32 +1,32 @@
 /* Addis Housing Design System v1.0 */
 
 :root {
-  /* Raw Palette — Architectural Neutral & Warm Terracotta */
-  --ah-palette-terracotta: #c05621;
-  --ah-palette-terracotta-dark: #9c4215;
-  --ah-palette-terracotta-amber: #e07a47;
-  --ah-palette-terracotta-amber-hover: #eb9366;
-  --ah-palette-alabaster: #faf9f6;
+  /* Raw Palette — Luxury Real Estate */
+  --ah-palette-bronze: #a67c37;
+  --ah-palette-bronze-hover: #8c6629;
+  --ah-palette-gold: #d4af6a;
+  --ah-palette-gold-hover: #e2c385;
+  --ah-palette-alabaster: #faf8f5;
   --ah-palette-sand: #f3ede4;
-  --ah-palette-charcoal: #182026;
-  --ah-palette-slate-muted: #5c6670;
-  --ah-palette-border-light: #e4e2dd;
-  --ah-palette-obsidian: #121417;
-  --ah-palette-surface-dark: #1b1f24;
-  --ah-palette-subtle-dark: #242930;
+  --ah-palette-obsidian-text: #141a21;
+  --ah-palette-stone-muted: #5a626a;
+  --ah-palette-border-light: #e5e0d5;
+  --ah-palette-midnight: #0e1116;
+  --ah-palette-surface-dark: #161b22;
+  --ah-palette-subtle-dark: #1f2630;
   --ah-palette-white: #ffffff;
-  --ah-palette-text-dark: #f3f4f6;
-  --ah-palette-muted-dark: #9ca3af;
-  --ah-palette-border-dark: #2e343d;
+  --ah-palette-ivory: #f5f2ec;
+  --ah-palette-silver: #a6adb5;
+  --ah-palette-border-dark: #262d36;
 
   /* Semantic Tokens — Light Theme (Default) */
-  --ah-primary: var(--ah-palette-terracotta);
-  --ah-primary-dark: var(--ah-palette-terracotta-dark);
+  --ah-primary: var(--ah-palette-bronze);
+  --ah-primary-dark: var(--ah-palette-bronze-hover);
   --ah-on-primary: var(--ah-palette-white);
   --ah-bg: var(--ah-palette-alabaster);
   --ah-surface: var(--ah-palette-white);
-  --ah-text: var(--ah-palette-charcoal);
-  --ah-text-muted: var(--ah-palette-slate-muted);
+  --ah-text: var(--ah-palette-obsidian-text);
+  --ah-text-muted: var(--ah-palette-stone-muted);
   --ah-border: var(--ah-palette-border-light);
   --ah-accent: var(--ah-palette-sand);
 
@@ -41,7 +41,7 @@
   --ah-info-bg: #dbeafe;
 
   /* Typography */
-  --ah-font-heading: 'Manrope', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+  --ah-font-heading: 'Cormorant Garamond', 'Noto Sans Ethiopic', Georgia, serif;
   --ah-font-body: 'Inter', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
   --ah-font-amharic: 'Noto Sans Ethiopic', 'Inter', system-ui, sans-serif;
 
@@ -68,13 +68,13 @@
 }
 
 [data-theme='dark'] {
-  --ah-primary: var(--ah-palette-terracotta-amber);
-  --ah-primary-dark: var(--ah-palette-terracotta-amber-hover);
-  --ah-on-primary: var(--ah-palette-obsidian);
-  --ah-bg: var(--ah-palette-obsidian);
+  --ah-primary: var(--ah-palette-gold);
+  --ah-primary-dark: var(--ah-palette-gold-hover);
+  --ah-on-primary: var(--ah-palette-midnight);
+  --ah-bg: var(--ah-palette-midnight);
   --ah-surface: var(--ah-palette-surface-dark);
-  --ah-text: var(--ah-palette-text-dark);
-  --ah-text-muted: var(--ah-palette-muted-dark);
+  --ah-text: var(--ah-palette-ivory);
+  --ah-text-muted: var(--ah-palette-silver);
   --ah-border: var(--ah-palette-border-dark);
   --ah-accent: var(--ah-palette-subtle-dark);
 

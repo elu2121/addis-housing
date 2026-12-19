@@ -72,18 +72,20 @@ import { ListingService } from '../../core/services/listing.service';
     }
   `,
   styles: [`
-    .hero { margin: var(--ah-space-5) 0; padding: var(--ah-space-7) var(--ah-space-6); background: var(--ah-accent); }
+    .hero { margin: var(--ah-space-6) 0; padding: var(--ah-space-7) var(--ah-space-6); background: var(--ah-accent); border: 1px solid var(--ah-border); box-shadow: var(--ah-shadow-md); }
     .hero-content { max-width: 720px; display: flex; flex-direction: column; gap: var(--ah-space-3); }
-    .hero-badge { align-self: flex-start; background: var(--ah-surface); color: var(--ah-primary); border: 1px solid var(--ah-border); }
-    .hero-sub { color: var(--ah-text-muted); font-size: 1.0625rem; margin: 0; }
-    .hero-ctas { display: flex; gap: var(--ah-space-3); flex-wrap: wrap; margin-top: var(--ah-space-2); }
+    .hero-badge { align-self: flex-start; background: var(--ah-surface); color: var(--ah-primary); border: 1px solid var(--ah-border); letter-spacing: 0.04em; text-transform: uppercase; }
+    .hero h1 { font-size: 2.5rem; letter-spacing: -0.01em; }
+    .hero-sub { color: var(--ah-text-muted); font-size: 1.0625rem; margin: 0; line-height: 1.6; }
+    .hero-ctas { display: flex; gap: var(--ah-space-3); flex-wrap: wrap; margin-top: var(--ah-space-3); }
     .highlights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--ah-space-4); margin-bottom: var(--ah-space-6); }
     .highlight-card p { margin: 0; color: var(--ah-text-muted); font-size: 0.9375rem; }
     .section-block { margin-bottom: var(--ah-space-6); }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--ah-space-3); }
     .section-head a { color: var(--ah-primary); font-weight: 600; text-decoration: none; }
     .hoods-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ah-space-3); }
-    .hood-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: var(--ah-space-1); padding: var(--ah-space-4); }
+    .hood-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: var(--ah-space-1); padding: var(--ah-space-4); transition: box-shadow 0.15s ease, border-color 0.15s ease; }
+    .hood-card:hover { box-shadow: var(--ah-shadow-md); border-color: var(--ah-primary); }
     .hood-card span { color: var(--ah-primary); font-size: 0.8125rem; font-weight: 600; }
     .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--ah-space-4); }
     .preview-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: var(--ah-space-2); }

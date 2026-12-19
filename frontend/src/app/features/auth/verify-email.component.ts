@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,8 +31,8 @@ import { AuthService } from '../../core/services/auth.service';
           {{ (loading() ? 'COMMON.LOADING' : 'AUTH.VERIFY_BTN') | translate }}
         </button>
 
-        <button class="ah-btn ah-btn-outline" type="button" (click)="resend()" [disabled]="loading()">
-          {{ 'AUTH.RESEND_CODE' | translate }}
+        <button class="ah-btn ah-btn-outline" type="button" (click)="resend()" [disabled]="loading() || cooldown() > 0">
+          {{ 'AUTH.RESEND_CODE' | translate }} @if (cooldown() > 0) { ({{ cooldown() }}s) }
         </button>
       </form>
 
@@ -50,19 +50,25 @@ import { AuthService } from '../../core/services/auth.service';
     .switch-link a { color: var(--ah-primary); font-weight: 600; }
   `]
 })
-export class VerifyEmailComponent implements OnInit {
+export class VerifyEmailComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private timerId: ReturnType<typeof setInterval> | null = null;
 
   email = '';
   otp = '';
   readonly loading = signal(false);
+  readonly cooldown = signal(0);
   readonly msg = signal('');
   readonly err = signal('');
 
   ngOnInit(): void {
     this.email = this.route.snapshot.queryParamMap.get('email') ?? '';
+  }
+
+  ngOnDestroy(): void {
+    if (this.timerId) clearInterval(this.timerId);
   }
 
   submit(): void {
@@ -82,11 +88,30 @@ export class VerifyEmailComponent implements OnInit {
   }
 
   resend(): void {
+    if (this.cooldown() > 0) return;
     this.msg.set('');
     this.err.set('');
     this.auth.resendVerification(this.email.trim()).subscribe({
-      next: () => this.msg.set('Verification code sent.'),
+      next: () => {
+        this.msg.set('Verification code sent.');
+        this.startCooldown();
+      },
       error: (e) => this.err.set(e?.error?.detail || 'Could not resend code.')
     });
+  }
+
+  private startCooldown(): void {
+    this.cooldown.set(60);
+    if (this.timerId) clearInterval(this.timerId);
+    this.timerId = setInterval(() => {
+      this.cooldown.update((v) => {
+        if (v <= 1 && this.timerId) {
+          clearInterval(this.timerId);
+          this.timerId = null;
+          return 0;
+        }
+        return v - 1;
+      });
+    }, 1000);
   }
 }

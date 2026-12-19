@@ -129,4 +129,52 @@ public class EmailVerificationOtpTests
         Assert.Equal(2, otps.Otps.Count);
         Assert.Equal(2, emails.Sent.Count);
     }
+
+    [Fact]
+    public async Task VerifyEmail_OtpReuseIsRejected()
+    {
+        var (service, _, _, emails) = CreateSut();
+        await service.RegisterAsync(new RegisterRequest
+        {
+            FullName = "Abebe",
+            Email = "abebe@example.com",
+            Password = "Password1",
+            PreferredLanguage = "en",
+            IsSeeker = true
+        });
+
+        var otpCode = emails.Sent[0].Body.Split("code is: ")[1].Substring(0, 6);
+        var first = await service.VerifyEmailAsync(new VerifyEmailRequest { Email = "abebe@example.com", Otp = otpCode });
+        Assert.True(first.Succeeded);
+
+        var reuse = await service.VerifyEmailAsync(new VerifyEmailRequest { Email = "abebe@example.com", Otp = otpCode });
+        Assert.False(reuse.Succeeded);
+        Assert.Equal(400, reuse.StatusCode);
+    }
+
+    private sealed class ThrowingEmailService : IEmailService
+    {
+        public Task SendEmailAsync(string toEmail, string subject, string body, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("SMTP unavailable");
+    }
+
+    [Fact]
+    public async Task RegisterWithEmail_WhenSmtpFails_DoesNotCrash()
+    {
+        var users = new FakeUserRepository();
+        var otps = new FakeEmailOtpRepository();
+        var service = new AuthService(users, new FakePasswordHasher(), new FakeJwtTokenGenerator(), new ThrowingEmailService(), null, otps);
+
+        var reg = await service.RegisterAsync(new RegisterRequest
+        {
+            FullName = "Abebe",
+            Email = "abebe@example.com",
+            Password = "Password1",
+            PreferredLanguage = "en",
+            IsSeeker = true
+        });
+
+        Assert.True(reg.Succeeded);
+        Assert.Single(users.Users);
+    }
 }

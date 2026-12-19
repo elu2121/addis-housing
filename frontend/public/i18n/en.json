@@ -14,8 +14,8 @@
     "LOGOUT": "Log Out"
   },
   "LANG": {
-    "EN": "EN",
-    "AM": "አማ"
+    "EN": "English",
+    "AM": "አማርኛ"
   },
   "THEME": {
     "LABEL": "Theme",
@@ -177,15 +177,15 @@
     "USER_STATUS": "User Account Status"
   },
   "LANDING": {
-    "HERO_TITLE": "Find Your Next Home in Addis Ababa",
-    "HERO_SUB": "Structured listings, saved Housing Needs with automatic match alerts, and verified owners & agents.",
+    "HERO_TITLE": "Find a Place to Call Home",
+    "HERO_SUB": "Discover houses, apartments, and rental spaces across Addis Ababa. Find the right place with a simpler and more transparent housing experience.",
     "BROWSE_LISTINGS": "Browse Listings",
-    "TRUST_1_TITLE": "Verified Owners & Agents",
-    "TRUST_1_DESC": "National ID verification and anti-scam reporting keep listings trustworthy.",
-    "TRUST_2_TITLE": "Direct Inquiry Comparison",
-    "TRUST_2_DESC": "Compare inquiries side by side with clear contact-visibility rules.",
-    "TRUST_3_TITLE": "Bilingual Addis Ababa Search",
-    "TRUST_3_DESC": "Search neighborhoods, facilities, and prices in English or Amharic.",
+    "TRUST_1_TITLE": "Verified Listings",
+    "TRUST_1_DESC": "Explore listings with a verification and review process designed to improve trust.",
+    "TRUST_2_TITLE": "Find Your Right Place",
+    "TRUST_2_DESC": "Search for housing that matches your preferred location and needs.",
+    "TRUST_3_TITLE": "Simple and Transparent",
+    "TRUST_3_DESC": "Connect with property owners and explore housing options with greater confidence.",
     "NEIGHBORHOODS_TITLE": "Popular Addis Ababa Neighborhoods",
     "EXPLORE": "Explore",
     "FEATURED_LISTINGS": "Featured Listings",

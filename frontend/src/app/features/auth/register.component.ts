@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -102,6 +102,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class RegisterComponent {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   fullName = '';
   email = '';
@@ -143,8 +144,12 @@ export class RegisterComponent {
       isSeeker: this.isSeeker,
       isOwner: this.isOwner
     }).subscribe({
-      next: () => {
+      next: (res) => {
         this.loading.set(false);
+        if (cleanEmail && !res.accessToken) {
+          this.router.navigate(['/verify-email'], { queryParams: { email: cleanEmail } });
+          return;
+        }
         this.registeredEmail.set(cleanEmail || cleanPhone);
       },
       error: (err) => {

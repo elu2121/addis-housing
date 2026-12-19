@@ -205,19 +205,20 @@ public class AuthService : IAuthService
             return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
         }
 
+        var wasAlreadyVerified = user.IsEmailVerified;
         otpRecord.IsUsed = true;
         user.IsEmailVerified = true;
         await _emailOtpRepository.SaveChangesAsync(cancellationToken);
         await _userRepository.SaveChangesAsync(cancellationToken);
 
-        if (_emailService is not null)
+        if (!wasAlreadyVerified && _emailService is not null)
         {
             var isAm = string.Equals(user.PreferredLanguage, "am", StringComparison.OrdinalIgnoreCase);
             var subject = isAm ? "እንኳን ወደ አዲስ ሀውሲንግ በደህና መጡ!" : "Welcome to Addis Housing!";
             var body = isAm
-                ? $"ሰላም {user.FullName}፣\n\nእንኳን ደስ አለዎት! ኢሜይልዎ ተረጋግጧል እና የአዲስ ሀውሲንግ መለያዎ ዝግጁ ነው።"
-                : $"Hello {user.FullName},\n\nCongratulations! Your email is verified and your Addis Housing account is ready.";
-            await _emailService.SendEmailAsync(email, subject, body, cancellationToken);
+                ? $"ሰላም {user.FullName}፣\n\nእንኳን ደስ አለዎት! ኢሜይልዎ በተሳካ ሁኔታ ተረጋግጧል።\nአዲስ ሀውሲንግ በአዲስ አበባ ቤቶችን እና አፓርታማዎችን በቀላሉ የሚያገኙበት መድረክ ነው።\n\nወደ መድረኩ ይግቡ: http://localhost:4200"
+                : $"Hello {user.FullName},\n\nCongratulations! Your email is verified and your Addis Housing account is ready.\nAddis Housing helps you discover houses, apartments, and rental spaces across Addis Ababa.\n\nOpen Addis Housing: http://localhost:4200";
+            await TrySendEmailAsync(email, subject, body, cancellationToken);
         }
 
         var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
@@ -307,6 +308,7 @@ public class AuthService : IAuthService
             user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
             await _emailOtpRepository.SaveChangesAsync(cancellationToken);
             await _userRepository.SaveChangesAsync(cancellationToken);
+            await SendPasswordChangedEmailAsync(user, cancellationToken);
             return ServiceResult<bool>.Ok(true);
         }
 
@@ -366,7 +368,31 @@ public class AuthService : IAuthService
         var body = isAm
             ? $"የማረጋገጫ ኮድዎ፡ {otp}\nይህ ኮድ በ10 ደቂቃ ውስጥ ያልቃል።"
             : $"Your verification code is: {otp}\nThis code expires in 10 minutes.";
-        await _emailService.SendEmailAsync(user.Email, subject, body, cancellationToken);
+        await TrySendEmailAsync(user.Email, subject, body, cancellationToken);
+    }
+
+    private async Task SendPasswordChangedEmailAsync(User user, CancellationToken cancellationToken)
+    {
+        if (user.Email is null) return;
+        var isAm = string.Equals(user.PreferredLanguage, "am", StringComparison.OrdinalIgnoreCase);
+        var subject = isAm ? "የይለፍ ቃልዎ ተቀይሯል — አዲስ ሀውሲንግ" : "Your Password Was Changed — Addis Housing";
+        var body = isAm
+            ? $"ሰላም {user.FullName}፣\n\nየአዲስ ሀውሲንግ መለያዎ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል።"
+            : $"Hello {user.FullName},\n\nYour Addis Housing account password has been changed successfully.";
+        await TrySendEmailAsync(user.Email, subject, body, cancellationToken);
+    }
+
+    private async Task TrySendEmailAsync(string toEmail, string subject, string body, CancellationToken cancellationToken)
+    {
+        if (_emailService is null) return;
+        try
+        {
+            await _emailService.SendEmailAsync(toEmail, subject, body, cancellationToken);
+        }
+        catch
+        {
+            // Swallow SMTP failures so auth flows remain resilient without leaking details.
+        }
     }
 
     private static string HashOtp(string otp)

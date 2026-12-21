@@ -148,7 +148,8 @@ public class ListingAvailabilityBackgroundService : BackgroundService
         string bodyText,
         CancellationToken cancellationToken)
     {
-        if (emailService is null || string.IsNullOrWhiteSpace(owner.Email))
+        if (emailService is null || string.IsNullOrWhiteSpace(owner.Email)
+            || owner.Email.EndsWith("@demo.example", StringComparison.OrdinalIgnoreCase))
             return;
 
         try

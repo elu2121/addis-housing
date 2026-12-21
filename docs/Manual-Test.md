@@ -36,3 +36,11 @@ Start both servers before testing:
 2. Submit an inquiry → verify own-listing inquiry and duplicate inquiry are rejected.
 3. As the Owner, open `/owner/listings/:id/inquiries` → confirm cards are neutral (no auto-ranking) and Seeker phone/email are hidden on `New`/`UnderReview`.
 4. Change status to `Shortlisted`, `Contacted`, or `Selected` → confirm Seeker phone/email become visible.
+
+## 6. Payment, Checker Inspection & Availability (`feat/inspection-payment`)
+1. **Owner Payment:** Open `/owner/listings/:id/edit` → switch duration between `30`, `60`, and `90` days → confirm base fee, owner discount %, and total update. Click **Pay with Chapa** → after redirect to `/payments/verify?tx_ref=...`, confirm status is verified (and retry works if pending).
+2. **Admin Checker Management:** Log in as Admin → `/admin` → create a Checker account, copy the returned ID, select a pending listing from the queue (verify **Payment** and **Inspection** columns are visible), and assign the Checker.
+3. **Checker Inspection:** Log in as the Checker (`checker1@demo.example`) → open `/checker` → click **Inspect** on the assigned listing → fill visit date, checkboxes, notes, and Approve or Reject with reason.
+4. **Admin Approval:** Log in as Admin → approve the paid & checker-approved listing → confirm `Expires on` and `Availability confirmed on <date>` appear on the listing detail page.
+5. **Owner Availability & Lifecycle:** On `/owner/listings/:id/edit`, test **Confirm Availability**, **Renew & Pay with Chapa**, **Mark as Rented**, and **Mark as Sold**.
+6. **Legacy Listings:** Confirm existing approved listings with no expiry date remain visible on `/listings` and `/listings/:id`.

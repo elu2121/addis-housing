@@ -43,3 +43,14 @@ Checked against actual repository code on branch `feat/must-completion`.
 | FR-NOTIF-01 | done | done | In-app notifications + unread badge |
 | FR-ADM-01 | done | done | Dashboard, moderation forms, and queue tables (en/am) |
 | FR-LANG-01 | done | done | `en`/`am` translations with persistence |
+
+## Payment, Inspection, Expiry & Availability (Branch: `feat/inspection-payment`)
+
+| Area | Backend | Frontend | Notes |
+|---|---|---|---|
+| Payment & Fees (30/60/90d, discount) | done | done | Chapa initialize/verify (`Chapa:SecretKey`), distinct-listing discounts (20%/40%), `/payments/verify` |
+| Checker Role & Inspection | done | done | `IsChecker`, `CheckerOnly`, Admin create/assign checker, `/checker` dashboard & inspection form |
+| 10-day Free Resubmit | done | done | Single free correction within 10 days of rejection; deadline shown on editor |
+| Expiry & Availability Confirmation | done | done | 5-day expiry reminder, 14d (rent) / 30d (sale) prompts, 7d grace hide, `Confirm Availability`, `"Availability confirmed on <date>"` |
+| Legacy Approved Listings | done | done | Listings with `ExpiresAtUtc == null` remain visible in search, detail, and favorites |
+| Demo Data | done | n/a | Checker user (`checker1@demo.example`), `@demo.example` emails never receive real email |

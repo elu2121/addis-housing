@@ -44,7 +44,7 @@ public static class DemoDataSeeder
 
         var now = DateTime.UtcNow;
 
-        User MakeUser(string name, string email, string phone, bool isSeeker, bool isOwner, bool isAdmin, VerificationStatus ver, string lang = "en")
+        User MakeUser(string name, string email, string phone, bool isSeeker, bool isOwner, bool isAdmin, VerificationStatus ver, string lang = "en", bool isChecker = false)
         {
             var u = new User
             {
@@ -55,6 +55,7 @@ public static class DemoDataSeeder
                 IsSeeker = isSeeker,
                 IsOwner = isOwner,
                 IsAdmin = isAdmin,
+                IsChecker = isChecker,
                 VerificationStatus = ver,
                 PreferredLanguage = lang,
                 IsEmailVerified = true,
@@ -88,6 +89,7 @@ public static class DemoDataSeeder
         var seeker1 = await GetOrCreateUserAsync(MakeUser("Abebe Kebede", "seeker1@demo.example", "+251900000031", true, false, false, VerificationStatus.None, "en"));
         var seeker2 = await GetOrCreateUserAsync(MakeUser("Hanna Desta", "seeker2@demo.example", "+251900000032", true, false, false, VerificationStatus.None, "am"));
         var seeker3 = await GetOrCreateUserAsync(MakeUser("Robel Hailu", "seeker3@demo.example", "+251900000033", true, false, false, VerificationStatus.None, "en"));
+        _ = await GetOrCreateUserAsync(MakeUser("Demo Checker", "checker1@demo.example", "+251900000041", false, false, false, VerificationStatus.Verified, "en", isChecker: true));
 
         if (await db.Listings.AnyAsync(x => x.Title.StartsWith("[Demo]"), cancellationToken))
         {

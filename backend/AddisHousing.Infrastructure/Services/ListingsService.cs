@@ -71,6 +71,15 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(401, "Unauthorized", "Owner account not found or inactive.");
         }
 
+        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 1000m)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 1,000 ETB.");
+        }
+        if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 500000m)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 500,000 ETB.");
+        }
+
         // FR-SCAM-03: Unverified users max 2 active listings and max 5 created per day; Verified users max 20 active.
         var activeCount = await _dbContext.Listings.CountAsync(
             x => x.OwnerId == ownerId && (x.Status == ListingStatus.Pending || x.Status == ListingStatus.Approved),
@@ -190,6 +199,15 @@ public class ListingsService : IListingsService
         if (listing.OwnerId != ownerId)
         {
             return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+        }
+
+        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 1000m)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 1,000 ETB.");
+        }
+        if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 500000m)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 500,000 ETB.");
         }
 
         listing.Title = request.Title.Trim();

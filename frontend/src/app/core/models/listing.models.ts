@@ -16,6 +16,7 @@ export interface ListingSummary {
   priceEtb: number;
   priceType: string;
   bedrooms: number;
+  areaSqm?: number;
   tier: string;
   status: string;
   posterType: string;
@@ -47,6 +48,8 @@ export interface ListingSearchParams {
   minPriceEtb?: number;
   maxPriceEtb?: number;
   minBedrooms?: number;
+  minAreaSqm?: number;
+  maxAreaSqm?: number;
   facilityIds?: number[];
   sortBy?: string;
 }

@@ -77,6 +77,11 @@ import { OwnerService } from '../../core/services/owner.service';
           </label>
 
           <label class="field">
+            <span>{{ 'LISTINGS.AREA_SQM' | translate }}</span>
+            <input class="ah-input" type="number" min="0.01" step="0.01" name="areaSqm" [(ngModel)]="areaSqm" required />
+          </label>
+
+          <label class="field">
             <span>{{ 'OWNER.AVAILABLE_FROM' | translate }}</span>
             <input class="ah-input" type="date" name="availableFrom" [(ngModel)]="availableFrom" required />
           </label>
@@ -214,6 +219,7 @@ export class OwnerListingEditorComponent implements OnInit {
   priceEtb = 20000;
   priceType = 'PerMonth';
   bedrooms = 1;
+  areaSqm = 80;
   availableFrom = new Date().toISOString().slice(0, 10);
   posterType = 'Owner';
   selectedFiles: File[] = [];
@@ -233,6 +239,7 @@ export class OwnerListingEditorComponent implements OnInit {
           this.priceEtb = d.priceEtb;
           this.priceType = d.priceType;
           this.bedrooms = d.bedrooms;
+          this.areaSqm = d.areaSqm ?? 80;
           this.availableFrom = d.availableFrom;
           this.posterType = d.posterType;
         }
@@ -341,6 +348,7 @@ export class OwnerListingEditorComponent implements OnInit {
         priceEtb: this.priceEtb,
         priceType: this.priceType,
         bedrooms: this.bedrooms,
+        areaSqm: this.areaSqm,
         availableFrom: this.availableFrom,
         posterType: this.posterType,
         facilityIds: []
@@ -360,6 +368,7 @@ export class OwnerListingEditorComponent implements OnInit {
     formData.append('PriceEtb', String(this.priceEtb));
     formData.append('PriceType', this.priceType);
     formData.append('Bedrooms', String(this.bedrooms));
+    formData.append('AreaSqm', String(this.areaSqm));
     formData.append('AvailableFrom', this.availableFrom);
     formData.append('PosterType', this.posterType);
     for (const file of this.selectedFiles) {

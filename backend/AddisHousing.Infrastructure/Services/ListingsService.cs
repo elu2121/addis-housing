@@ -144,6 +144,7 @@ public class ListingsService : IListingsService
             PriceEtb = request.PriceEtb,
             PriceType = request.PriceType,
             Bedrooms = request.Bedrooms,
+            AreaSqm = request.AreaSqm,
             AvailableFrom = request.AvailableFrom,
             AvailableUntil = request.AvailableUntil,
             PosterType = request.PosterType,
@@ -209,6 +210,10 @@ public class ListingsService : IListingsService
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 500,000 ETB.");
         }
+        if (request.AreaSqm <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Area in square meters must be greater than 0.");
+        }
 
         listing.Title = request.Title.Trim();
         listing.Description = request.Description.Trim();
@@ -218,6 +223,7 @@ public class ListingsService : IListingsService
         listing.PriceEtb = request.PriceEtb;
         listing.PriceType = request.PriceType;
         listing.Bedrooms = request.Bedrooms;
+        listing.AreaSqm = request.AreaSqm;
         listing.AvailableFrom = request.AvailableFrom;
         listing.AvailableUntil = request.AvailableUntil;
         listing.PosterType = request.PosterType;
@@ -408,6 +414,8 @@ public class ListingsService : IListingsService
         if (query.MinPriceEtb.HasValue) q = q.Where(x => x.PriceEtb >= query.MinPriceEtb.Value);
         if (query.MaxPriceEtb.HasValue) q = q.Where(x => x.PriceEtb <= query.MaxPriceEtb.Value);
         if (query.MinBedrooms.HasValue) q = q.Where(x => x.Bedrooms >= query.MinBedrooms.Value);
+        if (query.MinAreaSqm.HasValue) q = q.Where(x => x.AreaSqm >= query.MinAreaSqm.Value);
+        if (query.MaxAreaSqm.HasValue) q = q.Where(x => x.AreaSqm <= query.MaxAreaSqm.Value);
         if (query.Tier.HasValue) q = q.Where(x => x.Tier == query.Tier.Value);
 
         if (query.FacilityIds is { Count: > 0 })
@@ -442,6 +450,7 @@ public class ListingsService : IListingsService
             PriceEtb = x.PriceEtb,
             PriceType = x.PriceType.ToString(),
             Bedrooms = x.Bedrooms,
+            AreaSqm = x.AreaSqm,
             Tier = x.Tier.ToString(),
             Status = x.Status.ToString(),
             PosterType = x.PosterType.ToString(),
@@ -608,6 +617,7 @@ public class ListingsService : IListingsService
         PriceEtb = x.PriceEtb,
         PriceType = x.PriceType.ToString(),
         Bedrooms = x.Bedrooms,
+        AreaSqm = x.AreaSqm,
         AvailableFrom = x.AvailableFrom,
         AvailableUntil = x.AvailableUntil,
         Tier = x.Tier.ToString(),

@@ -14,6 +14,11 @@ public class ListingInspection
     public bool AvailabilityConfirmed { get; set; }
     public bool PriceConfirmed { get; set; }
     public bool RightToTransactConfirmed { get; set; }
+    public decimal? OldAreaSqm { get; set; }
+    public decimal? NewAreaSqm { get; set; }
+    public bool? OldAvailabilityConfirmed { get; set; }
+    public bool? NewAvailabilityConfirmed { get; set; }
+    public string? CorrectionReason { get; set; }
     public string? Notes { get; set; }
     public InspectionStatus Status { get; set; } = InspectionStatus.Assigned;
     public string? RejectionReason { get; set; }

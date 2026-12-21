@@ -40,6 +40,16 @@ public class SubmitInspectionRequest
     [MaxLength(1000)]
     public string? Notes { get; set; }
 
+    public decimal? CorrectedAreaSqm { get; set; }
+
+    /// <summary>
+    /// Disallowed: checkers may not edit listing price. Any value triggers HTTP 400.
+    /// </summary>
+    public decimal? CorrectedPriceEtb { get; set; }
+
+    [MaxLength(500)]
+    public string? CorrectionReason { get; set; }
+
     [Required]
     public bool Approve { get; set; }
 
@@ -55,6 +65,7 @@ public class CheckerAssignmentDto
     public string Neighborhood { get; set; } = string.Empty;
     public string Purpose { get; set; } = string.Empty;
     public decimal PriceEtb { get; set; }
+    public decimal AreaSqm { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime AssignedAtUtc { get; set; }
 }

@@ -41,6 +41,7 @@ export interface CheckerAssignment {
   neighborhood: string;
   purpose: string;
   priceEtb: number;
+  areaSqm?: number;
   status: string;
   assignedAtUtc: string;
 }
@@ -51,6 +52,8 @@ export interface SubmitInspectionPayload {
   priceConfirmed: boolean;
   rightToTransactConfirmed: boolean;
   notes?: string;
+  correctedAreaSqm?: number;
+  correctionReason?: string;
   approve: boolean;
   rejectionReason?: string;
 }

@@ -127,6 +127,7 @@ public class CheckerService : ICheckerService
                 Neighborhood = x.Listing.Neighborhood.NameEn,
                 Purpose = x.Listing.Purpose.ToString(),
                 PriceEtb = x.Listing.PriceEtb,
+                AreaSqm = x.Listing.AreaSqm,
                 Status = x.Status.ToString(),
                 AssignedAtUtc = x.CreatedAtUtc
             })
@@ -151,8 +152,22 @@ public class CheckerService : ICheckerService
         if (listing.AssignedCheckerId != checkerId)
             return ServiceResult<bool>.Fail(403, "Forbidden", "You are not assigned to inspect this listing.");
 
+        if (request.CorrectedPriceEtb.HasValue)
+            return ServiceResult<bool>.Fail(400, "Forbidden Edit", "Checkers cannot edit listing price. Reject the inspection with a reason instead.");
+
         if (!request.Approve && string.IsNullOrWhiteSpace(request.RejectionReason))
             return ServiceResult<bool>.Fail(400, "Validation Error", "Rejection reason is required when rejecting an inspection.");
+
+        if (request.Approve && !request.PriceConfirmed)
+            return ServiceResult<bool>.Fail(400, "Validation Error", "If the price does not match, reject the inspection with a reason instead of approving.");
+
+        if (request.CorrectedAreaSqm.HasValue)
+        {
+            if (request.CorrectedAreaSqm.Value <= 0)
+                return ServiceResult<bool>.Fail(400, "Validation Error", "Corrected area in square meters must be greater than 0.");
+            if (string.IsNullOrWhiteSpace(request.CorrectionReason))
+                return ServiceResult<bool>.Fail(400, "Validation Error", "A reason is required when correcting area.");
+        }
 
         var inspection = await _dbContext.ListingInspections
             .Where(x => x.ListingId == listingId && x.CheckerId == checkerId)
@@ -163,7 +178,50 @@ public class CheckerService : ICheckerService
             return ServiceResult<bool>.Fail(404, "Not Found", "Inspection assignment not found.");
 
         var now = DateTime.UtcNow;
+        var areaChanged = request.CorrectedAreaSqm.HasValue && request.CorrectedAreaSqm.Value != listing.AreaSqm;
+        if (areaChanged)
+        {
+            var oldArea = listing.AreaSqm;
+            var newArea = request.CorrectedAreaSqm!.Value;
+            inspection.OldAreaSqm = oldArea;
+            inspection.NewAreaSqm = newArea;
+            inspection.CorrectionReason = request.CorrectionReason!.Trim();
+            listing.AreaSqm = newArea;
+
+            _dbContext.AuditLogs.Add(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ActorUserId = checkerId,
+                Action = "CheckerCorrectedArea",
+                TargetType = nameof(Listing),
+                TargetId = listingId.ToString(),
+                Reason = $"Area {oldArea} -> {newArea} sqm. Reason: {inspection.CorrectionReason}",
+                CreatedAtUtc = now
+            });
+
+            _dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = listing.OwnerId,
+                Type = "CheckerCorrectedListing",
+                ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    listingId,
+                    listingTitle = listing.Title,
+                    field = "AreaSqm",
+                    oldValue = oldArea,
+                    newValue = newArea,
+                    reason = inspection.CorrectionReason
+                }),
+                LinkUrl = $"/owner/listings/{listingId}/edit",
+                IsRead = false,
+                CreatedAtUtc = now
+            });
+        }
+
         inspection.VisitDate = request.VisitDate;
+        inspection.OldAvailabilityConfirmed = inspection.AvailabilityConfirmed;
+        inspection.NewAvailabilityConfirmed = request.AvailabilityConfirmed;
         inspection.AvailabilityConfirmed = request.AvailabilityConfirmed;
         inspection.PriceConfirmed = request.PriceConfirmed;
         inspection.RightToTransactConfirmed = request.RightToTransactConfirmed;

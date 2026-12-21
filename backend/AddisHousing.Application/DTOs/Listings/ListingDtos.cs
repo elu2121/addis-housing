@@ -39,6 +39,9 @@ public class CreateListingRequest
     [Range(0, 50)]
     public int Bedrooms { get; set; }
 
+    [Range(0.01, 1000000, ErrorMessage = "Area in square meters must be greater than 0.")]
+    public decimal AreaSqm { get; set; }
+
     [Required]
     public DateOnly AvailableFrom { get; set; }
 
@@ -68,6 +71,8 @@ public class ListingSearchQuery
     public decimal? MinPriceEtb { get; set; }
     public decimal? MaxPriceEtb { get; set; }
     public int? MinBedrooms { get; set; }
+    public decimal? MinAreaSqm { get; set; }
+    public decimal? MaxAreaSqm { get; set; }
     public ListingTier? Tier { get; set; }
     public List<int>? FacilityIds { get; set; }
     public string? SortBy { get; set; } // default: tier priority then newest; "price_asc" | "price_desc"
@@ -85,6 +90,7 @@ public class ListingSummaryDto
     public decimal PriceEtb { get; set; }
     public string PriceType { get; set; } = string.Empty;
     public int Bedrooms { get; set; }
+    public decimal AreaSqm { get; set; }
     public string Tier { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public string PosterType { get; set; } = string.Empty;

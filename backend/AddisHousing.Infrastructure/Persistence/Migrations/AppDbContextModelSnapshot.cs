@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221124513_AddExpiryAndAvailability";
+    public override string LastMigrationId => "20261221214834_AddListingAreaAndCheckerEdits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -368,6 +368,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("ApprovedAtUtc")
                     .HasColumnType("datetime2");
 
+                b.Property<decimal>("AreaSqm")
+                    .HasColumnType("decimal(18,2)");
+
                 b.Property<Guid?>("AssignedCheckerId")
                     .HasColumnType("uniqueidentifier");
 
@@ -515,6 +518,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("CheckerId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("CorrectionReason")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<DateTime>("CreatedAtUtc")
                     .HasColumnType("datetime2");
 
@@ -524,9 +530,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ListingId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<decimal?>("NewAreaSqm")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<bool?>("NewAvailabilityConfirmed")
+                    .HasColumnType("bit");
+
                 b.Property<string>("Notes")
                     .HasMaxLength(1000)
                     .HasColumnType("nvarchar(1000)");
+
+                b.Property<decimal?>("OldAreaSqm")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<bool?>("OldAvailabilityConfirmed")
+                    .HasColumnType("bit");
 
                 b.Property<bool>("PriceConfirmed")
                     .HasColumnType("bit");

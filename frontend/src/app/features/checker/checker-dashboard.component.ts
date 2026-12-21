@@ -35,6 +35,7 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
                   <h2 style="margin: 0 0 var(--space-1);">{{ item.listingTitle }}</h2>
                   <p class="ah-muted" style="margin: 0;">
                     {{ item.neighborhood }} &middot; {{ item.purpose }} &middot; {{ item.priceEtb }} ETB
+                    @if (item.areaSqm) { &middot; {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }
                   </p>
                 </div>
                 <div style="display: flex; align-items: center; gap: var(--space-3);">
@@ -63,6 +64,16 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
                     <input type="checkbox" name="rightToTransactConfirmed" [(ngModel)]="rightToTransactConfirmed" />
                     {{ 'CHECKER.RIGHT_TO_TRANSACT' | translate }}
                   </label>
+                  <label class="ah-label">
+                    {{ 'CHECKER.CORRECT_AREA' | translate }}
+                    <input type="number" min="0.01" step="0.01" class="ah-input" name="correctedAreaSqm" [(ngModel)]="correctedAreaSqm" />
+                  </label>
+                  @if (correctedAreaSqm) {
+                    <label class="ah-label">
+                      {{ 'CHECKER.CORRECTION_REASON' | translate }}
+                      <input type="text" class="ah-input" name="correctionReason" [(ngModel)]="correctionReason" required />
+                    </label>
+                  }
                   <label class="ah-label">
                     {{ 'CHECKER.NOTES' | translate }}
                     <textarea class="ah-input" name="notes" rows="3" [(ngModel)]="notes"></textarea>
@@ -112,6 +123,8 @@ export class CheckerDashboardComponent implements OnInit {
   priceConfirmed = true;
   rightToTransactConfirmed = true;
   notes = '';
+  correctedAreaSqm: number | null = null;
+  correctionReason = '';
   approve = true;
   rejectionReason = '';
 
@@ -149,6 +162,8 @@ export class CheckerDashboardComponent implements OnInit {
       priceConfirmed: this.priceConfirmed,
       rightToTransactConfirmed: this.rightToTransactConfirmed,
       notes: this.notes || undefined,
+      correctedAreaSqm: this.correctedAreaSqm ?? undefined,
+      correctionReason: this.correctedAreaSqm ? (this.correctionReason || undefined) : undefined,
       approve: this.approve,
       rejectionReason: this.approve ? undefined : this.rejectionReason
     }).subscribe({

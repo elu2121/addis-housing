@@ -134,4 +134,75 @@ public class CheckerInspectionTests
         Assert.NotNull(listing.ResubmitDeadlineUtc);
         Assert.True(listing.ResubmitDeadlineUtc!.Value >= before.AddDays(9.9));
     }
+
+    [Fact]
+    public async Task Checker_CannotEditPrice_BlockedWith400()
+    {
+        var (db, checker, _, adminId, _, checkerId, listingId) = CreateSut();
+        await checker.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+
+        var result = await checker.SubmitInspectionAsync(checkerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = false,
+            CorrectedPriceEtb = 15000,
+            Approve = true
+        });
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(400, result.StatusCode);
+        var listing = await db.Listings.FindAsync(listingId);
+        Assert.NotEqual(15000, listing!.PriceEtb);
+    }
+
+    [Fact]
+    public async Task Checker_CanCorrectArea_SavesOldNewNotifiesOwnerAndAudits()
+    {
+        var (db, checker, _, adminId, ownerId, checkerId, listingId) = CreateSut();
+        var listing = await db.Listings.FindAsync(listingId);
+        listing!.AreaSqm = 80;
+        await db.SaveChangesAsync();
+
+        await checker.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+
+        var result = await checker.SubmitInspectionAsync(checkerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = true,
+            RightToTransactConfirmed = true,
+            CorrectedAreaSqm = 95,
+            CorrectionReason = "Measured on site",
+            Approve = true
+        });
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(95, (await db.Listings.FindAsync(listingId))!.AreaSqm);
+        var insp = db.ListingInspections.First(x => x.ListingId == listingId);
+        Assert.Equal(80, insp.OldAreaSqm);
+        Assert.Equal(95, insp.NewAreaSqm);
+        Assert.Equal("Measured on site", insp.CorrectionReason);
+        Assert.Contains(db.AuditLogs, a => a.Action == "CheckerCorrectedArea");
+        Assert.Contains(db.Notifications, n => n.UserId == ownerId && n.Type == "CheckerCorrectedListing");
+    }
+
+    [Fact]
+    public async Task Checker_CannotApproveIfPriceNotConfirmed()
+    {
+        var (db, checker, _, adminId, _, checkerId, listingId) = CreateSut();
+        await checker.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+
+        var result = await checker.SubmitInspectionAsync(checkerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = false,
+            RightToTransactConfirmed = true,
+            Approve = true
+        });
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(400, result.StatusCode);
+    }
 }

@@ -86,6 +86,10 @@
     "LOGIN_TO_SEE_DETAILS": "ዝርዝሩን ለማየት እባክዎ ይመዝገቡ ወይም ይግቡ።"
   },
   "LISTINGS": {
+    "AREA_SQM": "ስፋት (ካሬ)",
+    "MIN_AREA": "ዝቅተኛ ስፋት (ካሬ)",
+    "MAX_AREA": "ከፍተኛ ስፋት (ካሬ)",
+    "SQM_UNIT": "ካሬ",
     "AVAILABILITY_CONFIRMED_ON": "መኖሩ የተረጋገጠበት ቀን",
     "PURPOSE": "ዓላማ",
     "FOR_RENT": "ለኪራይ",
@@ -238,6 +242,8 @@
     "PRICE_CONFIRMED": "ዋጋው ተረጋግጧል",
     "RIGHT_TO_TRANSACT": "የማከራየት ወይም የመሸጥ መብት ተረጋግጧል",
     "NOTES": "ማስታወሻዎች",
+    "CORRECT_AREA": "የተስተካከለ ስፋት (ካሬ፣ አማራጭ)",
+    "CORRECTION_REASON": "የስፋት ማስተካከያ ምክንያት",
     "DECISION": "ውሳኔ",
     "APPROVE": "ፍተሻውን አጽድቅ",
     "REJECT": "ፍተሻውን ውድቅ አድርግ",

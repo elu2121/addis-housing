@@ -86,6 +86,10 @@
     "LOGIN_TO_SEE_DETAILS": "Please register or log in to see details."
   },
   "LISTINGS": {
+    "AREA_SQM": "Area (m²)",
+    "MIN_AREA": "Min Area (m²)",
+    "MAX_AREA": "Max Area (m²)",
+    "SQM_UNIT": "m²",
     "AVAILABILITY_CONFIRMED_ON": "Availability confirmed on",
     "PURPOSE": "Purpose",
     "FOR_RENT": "For Rent",
@@ -238,6 +242,8 @@
     "PRICE_CONFIRMED": "Price confirmed",
     "RIGHT_TO_TRANSACT": "Owner right to rent/sell confirmed",
     "NOTES": "Notes",
+    "CORRECT_AREA": "Corrected Area (m², optional)",
+    "CORRECTION_REASON": "Reason for area correction",
     "DECISION": "Decision",
     "APPROVE": "Approve Inspection",
     "REJECT": "Reject Inspection",

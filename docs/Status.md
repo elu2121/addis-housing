@@ -11,7 +11,7 @@ Checked against actual repository code on branch `feat/must-completion`.
 | FR-AUTH-05 | done | done | Profile update and persisted `en`/`am` language |
 | FR-LIST-01 | done | done | Create listing with 1–10 photos outside `wwwroot` |
 | FR-LIST-02 | done | done | Pending/Approve/Reject/Resubmit |
-| FR-LIST-03 | done | partial | Owner lifecycle status works; edit page omits photo management |
+| FR-LIST-03 | done | done | Owner lifecycle status + photo add/remove (1–10) on edit page |
 | FR-LIST-04 | done | done | 12 seeded property types |
 | FR-TIER-01 | done | done | Default `Free`, `Featured`, `Premium` |
 | FR-TIER-02 | done | done | Tier badges on cards and detail page |
@@ -41,5 +41,5 @@ Checked against actual repository code on branch `feat/must-completion`.
 | FR-SRCH-01 | done | done | Search/filter approved listings in Addis Ababa |
 | FR-FAV-01 | done | done | Favorite and unfavorite listings |
 | FR-NOTIF-01 | done | done | In-app notifications + unread badge |
-| FR-ADM-01 | done | partial | Dashboard & action forms work; queue list tables not added yet |
+| FR-ADM-01 | done | done | Dashboard, moderation forms, and queue tables (en/am) |
 | FR-LANG-01 | done | done | `en`/`am` translations with persistence |

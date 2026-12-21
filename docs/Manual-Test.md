@@ -14,8 +14,8 @@ Start both servers before testing:
 7. **Logout:** Click **Log Out** → protected routes redirect to `/login`.
 
 ## 2. Listings & Tiers (`FR-LIST-01..04`, `FR-TIER-01..04`, `FR-SRCH-01`)
-1. Log in as an Owner → `/owner/listings/new` → create a listing with 1–10 JPEG/PNG/WebP photos (≤ 5 MB). Confirm default status is `Pending` and tier is `Free`.
-2. Log in as Admin → `/admin` → approve the listing (confirm unverified `Agent` listing is blocked).
+1. Log in as an Owner → `/owner/listings/new` → create a listing with 1–10 JPEG/PNG/WebP photos (≤ 5 MB). Confirm default status is `Pending` and tier is `Free`. Open `/owner/listings/:id/edit` to add/remove photos (cannot delete the last remaining photo).
+2. Log in as Admin → `/admin` → review the **Pending & Suspended Listings**, **Pending Verifications**, and **Open Reports** queue tables, click **Select** to populate IDs, and approve the listing (confirm unverified `Agent` listing is blocked).
 3. As a guest on `/listings`, search/filter by purpose, property type, neighborhood, price, bedrooms, and facilities.
 4. Confirm ordering is `Premium -> Featured -> Free` then newest.
 5. Open `/listings/:id` as a guest → owner phone is hidden (`Log in to see contact details`) and bilingual safety notice is shown. Log in → owner phone is visible.

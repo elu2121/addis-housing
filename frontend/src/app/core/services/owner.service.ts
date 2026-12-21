@@ -26,6 +26,18 @@ export class OwnerService {
     return this.http.put<ListingDetail>(`${this.base}/api/listings/${id}`, payload);
   }
 
+  addPhotos(id: string, files: File[]): Observable<ListingDetail> {
+    const formData = new FormData();
+    for (const file of files) {
+      formData.append('photos', file);
+    }
+    return this.http.post<ListingDetail>(`${this.base}/api/listings/${id}/photos`, formData);
+  }
+
+  deletePhoto(listingId: string, photoId: string): Observable<ListingDetail> {
+    return this.http.delete<ListingDetail>(`${this.base}/api/listings/${listingId}/photos/${photoId}`);
+  }
+
   setStatus(id: string, status: string): Observable<ListingDetail> {
     return this.http.patch<ListingDetail>(`${this.base}/api/listings/${id}/status`, { status });
   }

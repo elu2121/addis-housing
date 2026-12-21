@@ -22,6 +22,18 @@ public interface IListingsService
         UpdateListingRequest request,
         CancellationToken cancellationToken = default);
 
+    Task<ServiceResult<ListingDetailDto>> AddPhotosAsync(
+        Guid ownerId,
+        Guid listingId,
+        IReadOnlyList<PhotoUploadFile> photos,
+        CancellationToken cancellationToken = default);
+
+    Task<ServiceResult<ListingDetailDto>> DeletePhotoAsync(
+        Guid ownerId,
+        Guid listingId,
+        Guid photoId,
+        CancellationToken cancellationToken = default);
+
     Task<ServiceResult<ListingDetailDto>> ResubmitListingAsync(
         Guid ownerId,
         Guid listingId,

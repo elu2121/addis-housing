@@ -74,6 +74,15 @@ public class LocalPhotoStorage
     public (Stream? Stream, string? ContentType) OpenRead(string relativePath) =>
         OpenReadFrom(_basePath, relativePath);
 
+    public void DeletePhoto(string relativePath)
+    {
+        var fullPath = Path.Combine(_basePath, relativePath);
+        if (File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+        }
+    }
+
     public async Task<string> SaveVerificationPhotoAsync(Guid submissionId, string side, PhotoUploadFile file, CancellationToken cancellationToken = default)
     {
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();

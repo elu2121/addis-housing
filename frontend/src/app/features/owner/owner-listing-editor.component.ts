@@ -93,6 +93,21 @@ import { OwnerService } from '../../core/services/owner.service';
             <span>{{ 'OWNER.PHOTOS' | translate }}</span>
             <input class="ah-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp" (change)="onFiles($event)" />
           </label>
+        } @else {
+          <div class="field">
+            <span>{{ 'OWNER.PHOTOS' | translate }} ({{ existingPhotos().length }}/10)</span>
+            <div class="photo-grid">
+              @for (url of existingPhotos(); track url) {
+                <div class="photo-tile">
+                  <img [src]="listingService.photoUrl(url)" alt="Listing photo" />
+                  <button class="ah-btn ah-btn-outline" type="button" [disabled]="existingPhotos().length <= 1" (click)="removePhoto(url)">
+                    {{ 'COMMON.DELETE' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+            <input class="ah-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp" (change)="uploadMorePhotos($event)" />
+          </div>
         }
 
         <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SAVE' | translate }}</button>
@@ -105,18 +120,22 @@ import { OwnerService } from '../../core/services/owner.service';
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ah-space-3); }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
     .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-3); }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--ah-space-2); margin: var(--ah-space-2) 0; }
+    .photo-tile { display: flex; flex-direction: column; gap: var(--ah-space-1); }
+    .photo-tile img { width: 100%; height: 100px; object-fit: cover; border-radius: var(--ah-radius-sm); }
   `]
 })
 export class OwnerListingEditorComponent implements OnInit {
   readonly id = input<string>();
 
   protected readonly auth = inject(AuthService);
-  private readonly listingService = inject(ListingService);
+  protected readonly listingService = inject(ListingService);
   private readonly ownerService = inject(OwnerService);
   private readonly router = inject(Router);
 
   readonly propertyTypes = signal<ReferenceItem[]>([]);
   readonly neighborhoods = signal<ReferenceItem[]>([]);
+  readonly existingPhotos = signal<string[]>([]);
   readonly err = signal('');
 
   title = '';
@@ -134,6 +153,38 @@ export class OwnerListingEditorComponent implements OnInit {
   ngOnInit(): void {
     this.listingService.getPropertyTypes().subscribe((d) => this.propertyTypes.set(d));
     this.listingService.getNeighborhoods().subscribe((d) => this.neighborhoods.set(d));
+    const listingId = this.id();
+    if (listingId) {
+      this.ownerService.getListing(listingId).subscribe({
+        next: (d) => this.existingPhotos.set(d.photoUrls ?? [])
+      });
+    }
+  }
+
+  uploadMorePhotos(event: Event): void {
+    const listingId = this.id();
+    const input = event.target as HTMLInputElement;
+    const files = input.files ? Array.from(input.files) : [];
+    if (!listingId || files.length === 0) return;
+    this.err.set('');
+    this.ownerService.addPhotos(listingId, files).subscribe({
+      next: (d) => {
+        this.existingPhotos.set(d.photoUrls ?? []);
+        input.value = '';
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Could not upload photos.')
+    });
+  }
+
+  removePhoto(url: string): void {
+    const listingId = this.id();
+    const photoId = url.split('/').pop();
+    if (!listingId || !photoId) return;
+    this.err.set('');
+    this.ownerService.deletePhoto(listingId, photoId).subscribe({
+      next: (d) => this.existingPhotos.set(d.photoUrls ?? []),
+      error: (e) => this.err.set(e?.error?.detail || 'Could not remove photo.')
+    });
   }
 
   onFiles(event: Event): void {

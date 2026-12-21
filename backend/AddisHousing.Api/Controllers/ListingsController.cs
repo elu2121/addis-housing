@@ -104,6 +104,50 @@ public class ListingsController : ControllerBase
         return Ok(result.Data);
     }
 
+    [HttpPost("{id:guid}/photos")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> AddPhotos(
+        Guid id,
+        [FromForm] List<IFormFile> photos,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var uploadFiles = photos.Select(f =>
+            new PhotoUploadFile(f.FileName, f.ContentType, f.Length, f.OpenReadStream())).ToList();
+
+        try
+        {
+            var result = await _listingsService.AddPhotosAsync(ownerId, id, uploadFiles, cancellationToken);
+            if (!result.Succeeded)
+                return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+            return Ok(result.Data);
+        }
+        finally
+        {
+            foreach (var file in uploadFiles)
+            {
+                await file.Content.DisposeAsync();
+            }
+        }
+    }
+
+    [HttpDelete("{id:guid}/photos/{photoId:guid}")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> DeletePhoto(Guid id, Guid photoId, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var result = await _listingsService.DeletePhotoAsync(ownerId, id, photoId, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+        return Ok(result.Data);
+    }
+
     [HttpPost("{id:guid}/resubmit")]
     [Authorize(Policy = "OwnerOnly")]
     public async Task<IActionResult> Resubmit(Guid id, CancellationToken cancellationToken)

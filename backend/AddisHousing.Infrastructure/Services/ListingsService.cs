@@ -215,6 +215,76 @@ public class ListingsService : IListingsService
         return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
     }
 
+    public async Task<ServiceResult<ListingDetailDto>> AddPhotosAsync(
+        Guid ownerId,
+        Guid listingId,
+        IReadOnlyList<PhotoUploadFile> photos,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .Include(x => x.Photos)
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+
+        if (listing is null)
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        if (listing.OwnerId != ownerId)
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+
+        var photoError = LocalPhotoStorage.ValidatePhotos(photos);
+        if (photoError is not null)
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", photoError);
+
+        if (listing.Photos.Count + photos.Count > 10)
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "A listing can have at most 10 photos.");
+
+        var nextOrder = listing.Photos.Count == 0 ? 1 : listing.Photos.Max(p => p.DisplayOrder) + 1;
+        foreach (var file in photos)
+        {
+            var photoId = Guid.NewGuid();
+            var path = await _photoStorage.SavePhotoAsync(listingId, photoId, file, cancellationToken);
+            listing.Photos.Add(new ListingPhoto
+            {
+                Id = photoId,
+                ListingId = listingId,
+                StoragePath = path,
+                DisplayOrder = nextOrder++
+            });
+        }
+
+        listing.UpdatedAtUtc = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> DeletePhotoAsync(
+        Guid ownerId,
+        Guid listingId,
+        Guid photoId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .Include(x => x.Photos)
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+
+        if (listing is null)
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        if (listing.OwnerId != ownerId)
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+
+        var photo = listing.Photos.FirstOrDefault(p => p.Id == photoId);
+        if (photo is null)
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Photo not found.");
+
+        if (listing.Photos.Count <= 1)
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "A listing must keep at least 1 photo.");
+
+        _photoStorage.DeletePhoto(photo.StoragePath);
+        _dbContext.ListingPhotos.Remove(photo);
+        listing.UpdatedAtUtc = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
+    }
+
     public async Task<ServiceResult<ListingDetailDto>> ResubmitListingAsync(
         Guid ownerId,
         Guid listingId,

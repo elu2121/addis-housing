@@ -35,6 +35,8 @@ public interface IAuthService
     Task<ServiceResult<UserProfileResponse>> UpdateProfileAsync(Guid userId, UpdateProfileRequest request, CancellationToken cancellationToken = default);
     Task<ServiceResult<AuthResponse>> VerifyEmailAsync(VerifyEmailRequest request, CancellationToken cancellationToken = default);
     Task<ServiceResult<bool>> ResendVerificationOtpAsync(ResendVerificationRequest request, CancellationToken cancellationToken = default);
+    Task<ServiceResult<AuthResponse>> VerifyPhoneAsync(VerifyPhoneRequest request, CancellationToken cancellationToken = default);
+    Task<ServiceResult<bool>> ResendPhoneVerificationOtpAsync(ResendPhoneVerificationRequest request, CancellationToken cancellationToken = default);
     Task<ServiceResult<bool>> ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken cancellationToken = default);
     Task<ServiceResult<bool>> ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken = default);
 }

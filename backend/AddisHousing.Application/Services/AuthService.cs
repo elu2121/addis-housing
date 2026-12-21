@@ -11,6 +11,7 @@ public class AuthService : IAuthService
 {
     private const string InvalidCredentialsMessage = "Invalid credentials.";
     private const string EmailVerificationPurpose = "EmailVerification";
+    private const string PhoneVerificationPurpose = "PhoneVerification";
     private const string PasswordResetPurpose = "PasswordReset";
 
     private readonly IUserRepository _userRepository;
@@ -19,6 +20,7 @@ public class AuthService : IAuthService
     private readonly IEmailService? _emailService;
     private readonly IEmailOtpRepository? _emailOtpRepository;
     private readonly IPasswordResetOtpRepository? _legacyOtpRepository;
+    private readonly ISmsSender? _smsSender;
 
     public AuthService(
         IUserRepository userRepository,
@@ -26,7 +28,8 @@ public class AuthService : IAuthService
         IJwtTokenGenerator jwtTokenGenerator,
         IEmailService? emailService = null,
         IPasswordResetOtpRepository? legacyOtpRepository = null,
-        IEmailOtpRepository? emailOtpRepository = null)
+        IEmailOtpRepository? emailOtpRepository = null,
+        ISmsSender? smsSender = null)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
@@ -34,6 +37,7 @@ public class AuthService : IAuthService
         _emailService = emailService;
         _legacyOtpRepository = legacyOtpRepository;
         _emailOtpRepository = emailOtpRepository;
+        _smsSender = smsSender;
     }
 
     public async Task<ServiceResult<AuthResponse>> RegisterAsync(
@@ -41,7 +45,7 @@ public class AuthService : IAuthService
         CancellationToken cancellationToken = default)
     {
         var email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim().ToLowerInvariant();
-        var phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+        var phone = string.IsNullOrWhiteSpace(request.Phone) ? null : NormalizePhone(request.Phone);
 
         if (email is null && phone is null)
             return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "At least one of Email or Phone is required.");
@@ -70,6 +74,7 @@ public class AuthService : IAuthService
             VerificationStatus = VerificationStatus.None,
             PreferredLanguage = request.PreferredLanguage,
             IsEmailVerified = email is null,
+            IsPhoneVerified = email is not null,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -90,11 +95,12 @@ public class AuthService : IAuthService
             }, 201);
         }
 
-        var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
+        // Phone-only user: require SMS OTP verification before issuing a JWT.
+        await IssueAndSendPhoneOtpAsync(user, cancellationToken);
         return ServiceResult<AuthResponse>.Ok(new AuthResponse
         {
-            AccessToken = token,
-            ExpiresAtUtc = expiresAtUtc,
+            AccessToken = string.Empty,
+            ExpiresAtUtc = DateTime.UtcNow,
             User = MapToProfile(user)
         }, 201);
     }
@@ -106,7 +112,7 @@ public class AuthService : IAuthService
         var identifier = request.Identifier.Trim();
         User? user = identifier.Contains('@')
             ? await _userRepository.GetByEmailAsync(identifier.ToLowerInvariant(), cancellationToken)
-            : await _userRepository.GetByPhoneAsync(identifier, cancellationToken);
+            : await _userRepository.GetByPhoneAsync(NormalizePhone(identifier), cancellationToken);
 
         if (user is null || !user.IsActive)
             return ServiceResult<AuthResponse>.Fail(401, "Unauthorized", InvalidCredentialsMessage);
@@ -116,6 +122,9 @@ public class AuthService : IAuthService
 
         if (user.Email is not null && !user.IsEmailVerified)
             return ServiceResult<AuthResponse>.Fail(403, "Email Not Verified", "Please verify your email address before logging in.");
+
+        if (user.Email is null && user.Phone is not null && !user.IsPhoneVerified)
+            return ServiceResult<AuthResponse>.Fail(403, "Phone Not Verified", "Please verify your phone number before logging in.");
 
         var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
         return ServiceResult<AuthResponse>.Ok(new AuthResponse
@@ -393,6 +402,124 @@ public class AuthService : IAuthService
         {
             // Swallow SMTP failures so auth flows remain resilient without leaking details.
         }
+    }
+
+    public async Task<ServiceResult<AuthResponse>> VerifyPhoneAsync(
+        VerifyPhoneRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (_emailOtpRepository is null)
+            return ServiceResult<AuthResponse>.Fail(500, "Configuration Error", "OTP repository is not configured.");
+
+        var phone = NormalizePhone(request.Phone);
+        var user = await _userRepository.GetByPhoneAsync(phone, cancellationToken);
+        if (user is null || !user.IsActive)
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+
+        var otpRecord = await _emailOtpRepository.GetLatestActiveAsync(user.Id, PhoneVerificationPurpose, cancellationToken);
+        if (otpRecord is null || otpRecord.IsUsed || otpRecord.ExpiresAtUtc < DateTime.UtcNow)
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+
+        if (otpRecord.FailedAttempts >= 5)
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Maximum OTP attempts exceeded.");
+
+        if (!string.Equals(otpRecord.OtpHash, HashOtp(request.Otp.Trim()), StringComparison.Ordinal))
+        {
+            otpRecord.FailedAttempts++;
+            await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+            return ServiceResult<AuthResponse>.Fail(400, "Validation Error", "Invalid or expired OTP.");
+        }
+
+        otpRecord.IsUsed = true;
+        user.IsPhoneVerified = true;
+        await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+        await _userRepository.SaveChangesAsync(cancellationToken);
+
+        var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
+        return ServiceResult<AuthResponse>.Ok(new AuthResponse
+        {
+            AccessToken = token,
+            ExpiresAtUtc = expiresAtUtc,
+            User = MapToProfile(user)
+        });
+    }
+
+    public async Task<ServiceResult<bool>> ResendPhoneVerificationOtpAsync(
+        ResendPhoneVerificationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var phone = NormalizePhone(request.Phone);
+        var user = await _userRepository.GetByPhoneAsync(phone, cancellationToken);
+
+        if (user is not null && user.IsActive && !user.IsPhoneVerified && _emailOtpRepository is not null)
+        {
+            var latest = await _emailOtpRepository.GetLatestActiveAsync(user.Id, PhoneVerificationPurpose, cancellationToken);
+            if (latest is not null && latest.CreatedAtUtc > DateTime.UtcNow.AddSeconds(-60))
+            {
+                return ServiceResult<bool>.Fail(429, "Too Many Requests", "Please wait 60 seconds before requesting another code.");
+            }
+
+            var sentToday = await _emailOtpRepository.CountSentSinceAsync(user.Id, PhoneVerificationPurpose, DateTime.UtcNow.AddDays(-1), cancellationToken);
+            if (sentToday >= 5)
+            {
+                return ServiceResult<bool>.Fail(429, "Too Many Requests", "Maximum daily verification codes reached for this phone number.");
+            }
+
+            await IssueAndSendPhoneOtpAsync(user, cancellationToken);
+        }
+
+        return ServiceResult<bool>.Ok(true);
+    }
+
+    private async Task IssueAndSendPhoneOtpAsync(User user, CancellationToken cancellationToken)
+    {
+        if (_emailOtpRepository is null || user.Phone is null)
+            return;
+
+        var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        await _emailOtpRepository.AddAsync(new EmailOtp
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Purpose = PhoneVerificationPurpose,
+            OtpHash = HashOtp(otp),
+            ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10),
+            IsUsed = false,
+            FailedAttempts = 0,
+            CreatedAtUtc = DateTime.UtcNow
+        }, cancellationToken);
+        await _emailOtpRepository.SaveChangesAsync(cancellationToken);
+
+        if (_smsSender is null)
+            return;
+
+        var isAm = string.Equals(user.PreferredLanguage, "am", StringComparison.OrdinalIgnoreCase);
+        var message = isAm
+            ? $"የአዲስ ሀውሲንግ ማረጋገጫ ኮድዎ፡ {otp} (በ10 ደቂቃ ውስጥ ያልቃል)"
+            : $"Your Addis Housing verification code is: {otp} (expires in 10 minutes)";
+
+        try
+        {
+            await _smsSender.SendSmsAsync(user.Phone, message, cancellationToken);
+        }
+        catch
+        {
+            // Keep the account and OTP record so the user can retry via resend.
+        }
+    }
+
+    public static string NormalizePhone(string phone)
+    {
+        var cleaned = phone.Trim().Replace(" ", "").Replace("-", "");
+        if (cleaned.StartsWith("09") || cleaned.StartsWith("07"))
+        {
+            return "+251" + cleaned[1..];
+        }
+        if (cleaned.StartsWith("251") && !cleaned.StartsWith("+"))
+        {
+            return "+" + cleaned;
+        }
+        return cleaned;
     }
 
     private static string HashOtp(string otp)

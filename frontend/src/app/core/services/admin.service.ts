@@ -2,7 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_CONFIG } from '../config/api.config';
-import { AdminDashboard } from '../models/verification-admin.models';
+import {
+  AdminDashboard,
+  AdminListingQueueItem,
+  AdminReportQueueItem,
+  AdminVerificationQueueItem
+} from '../models/verification-admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -11,6 +16,18 @@ export class AdminService {
 
   getDashboard(): Observable<AdminDashboard> {
     return this.http.get<AdminDashboard>(`${this.base}/api/admin/dashboard`);
+  }
+
+  getPendingListings(): Observable<AdminListingQueueItem[]> {
+    return this.http.get<AdminListingQueueItem[]>(`${this.base}/api/admin/listings`);
+  }
+
+  getPendingVerifications(): Observable<AdminVerificationQueueItem[]> {
+    return this.http.get<AdminVerificationQueueItem[]>(`${this.base}/api/admin/verifications`);
+  }
+
+  getOpenReports(): Observable<AdminReportQueueItem[]> {
+    return this.http.get<AdminReportQueueItem[]>(`${this.base}/api/admin/reports`);
   }
 
   reviewVerification(submissionId: string, approve: boolean, reason?: string): Observable<void> {

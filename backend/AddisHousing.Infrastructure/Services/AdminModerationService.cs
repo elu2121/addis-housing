@@ -29,6 +29,69 @@ public class AdminModerationService : IAdminModerationService
         return ServiceResult<AdminDashboardDto>.Ok(dto);
     }
 
+    public async Task<ServiceResult<List<AdminListingQueueItemDto>>> GetPendingListingsAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.Listings
+            .AsNoTracking()
+            .Include(x => x.Owner)
+            .Where(x => x.Status == ListingStatus.Pending || x.Status == ListingStatus.Suspended)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .Select(x => new AdminListingQueueItemDto
+            {
+                Id = x.Id,
+                Title = x.Title,
+                OwnerName = x.Owner.FullName,
+                PosterType = x.PosterType.ToString(),
+                Status = x.Status.ToString(),
+                Tier = x.Tier.ToString(),
+                CreatedAtUtc = x.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<AdminListingQueueItemDto>>.Ok(items);
+    }
+
+    public async Task<ServiceResult<List<AdminVerificationQueueItemDto>>> GetPendingVerificationsAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.VerificationSubmissions
+            .AsNoTracking()
+            .Include(x => x.User)
+            .Where(x => x.Status == VerificationStatus.Pending)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .Select(x => new AdminVerificationQueueItemDto
+            {
+                Id = x.Id,
+                UserName = x.User.FullName,
+                DocumentType = x.DocumentType.ToString(),
+                Status = x.Status.ToString(),
+                CreatedAtUtc = x.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<AdminVerificationQueueItemDto>>.Ok(items);
+    }
+
+    public async Task<ServiceResult<List<AdminReportQueueItemDto>>> GetOpenReportsAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.ListingReports
+            .AsNoTracking()
+            .Include(x => x.Listing)
+            .Where(x => x.Status == ReportStatus.Open)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .Select(x => new AdminReportQueueItemDto
+            {
+                Id = x.Id,
+                ListingId = x.ListingId,
+                ListingTitle = x.Listing.Title,
+                Reason = x.Reason.ToString(),
+                Status = x.Status.ToString(),
+                CreatedAtUtc = x.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<AdminReportQueueItemDto>>.Ok(items);
+    }
+
     public async Task<ServiceResult<bool>> ReviewVerificationAsync(
         Guid adminId,
         Guid submissionId,

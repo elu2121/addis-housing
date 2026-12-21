@@ -25,6 +25,27 @@ public class AdminController : ControllerBase
         return Ok(result.Data);
     }
 
+    [HttpGet("listings")]
+    public async Task<IActionResult> GetPendingListings(CancellationToken cancellationToken)
+    {
+        var result = await _adminService.GetPendingListingsAsync(cancellationToken);
+        return Ok(result.Data);
+    }
+
+    [HttpGet("verifications")]
+    public async Task<IActionResult> GetPendingVerifications(CancellationToken cancellationToken)
+    {
+        var result = await _adminService.GetPendingVerificationsAsync(cancellationToken);
+        return Ok(result.Data);
+    }
+
+    [HttpGet("reports")]
+    public async Task<IActionResult> GetOpenReports(CancellationToken cancellationToken)
+    {
+        var result = await _adminService.GetOpenReportsAsync(cancellationToken);
+        return Ok(result.Data);
+    }
+
     [HttpPost("verifications/{submissionId:guid}/review")]
     public async Task<IActionResult> ReviewVerification(
         Guid submissionId,

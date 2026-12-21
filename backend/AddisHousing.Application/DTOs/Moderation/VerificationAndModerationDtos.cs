@@ -68,3 +68,33 @@ public class AdminDashboardDto
     public int PendingVerificationsCount { get; set; }
     public int OpenReportsCount { get; set; }
 }
+
+public class AdminListingQueueItemDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string OwnerName { get; set; } = string.Empty;
+    public string PosterType { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string Tier { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; }
+}
+
+public class AdminVerificationQueueItemDto
+{
+    public Guid Id { get; set; }
+    public string UserName { get; set; } = string.Empty;
+    public string DocumentType { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; }
+}
+
+public class AdminReportQueueItemDto
+{
+    public Guid Id { get; set; }
+    public Guid ListingId { get; set; }
+    public string ListingTitle { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; }
+}

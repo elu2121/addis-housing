@@ -177,7 +177,13 @@
     "MODERATE_LISTING": "ዝርዝር ይቆጣጠሩ",
     "ASSIGN_TIER": "የዝርዝር ደረጃ ይመድቡ",
     "REVIEW_VERIFICATION": "ማረጋገጫ ይገምግሙ",
-    "USER_STATUS": "የተጠቃሚ መለያ ሁኔታ"
+    "USER_STATUS": "የተጠቃሚ መለያ ሁኔታ",
+    "LISTING_QUEUE": "በመጠባበቅ ላይ ያሉ እና የታገዱ ዝርዝሮች",
+    "VERIFICATION_QUEUE": "በመጠባበቅ ላይ ያሉ ማረጋገጫዎች",
+    "REPORT_QUEUE": "ክፍት ሪፖርቶች",
+    "EMPTY_QUEUE": "ምንም ነገር የለም።",
+    "SELECT": "ምረጥ",
+    "REASON": "ምክንያት"
   },
   "LANDING": {
     "HERO_TITLE": "ቤትዎን የሚሉትን ቦታ ያግኙ",

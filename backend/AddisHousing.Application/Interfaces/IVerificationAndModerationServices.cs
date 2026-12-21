@@ -26,6 +26,9 @@ public interface IVerificationService
 public interface IAdminModerationService
 {
     Task<ServiceResult<AdminDashboardDto>> GetDashboardAsync(CancellationToken cancellationToken = default);
+    Task<ServiceResult<List<AdminListingQueueItemDto>>> GetPendingListingsAsync(CancellationToken cancellationToken = default);
+    Task<ServiceResult<List<AdminVerificationQueueItemDto>>> GetPendingVerificationsAsync(CancellationToken cancellationToken = default);
+    Task<ServiceResult<List<AdminReportQueueItemDto>>> GetOpenReportsAsync(CancellationToken cancellationToken = default);
 
     Task<ServiceResult<bool>> ReviewVerificationAsync(
         Guid adminId,

@@ -13,3 +13,30 @@ export interface AdminDashboard {
   pendingVerificationsCount: number;
   openReportsCount: number;
 }
+
+export interface AdminListingQueueItem {
+  id: string;
+  title: string;
+  ownerName: string;
+  posterType: string;
+  status: string;
+  tier: string;
+  createdAtUtc: string;
+}
+
+export interface AdminVerificationQueueItem {
+  id: string;
+  userName: string;
+  documentType: string;
+  status: string;
+  createdAtUtc: string;
+}
+
+export interface AdminReportQueueItem {
+  id: string;
+  listingId: string;
+  listingTitle: string;
+  reason: string;
+  status: string;
+  createdAtUtc: string;
+}

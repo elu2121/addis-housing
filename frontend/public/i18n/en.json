@@ -177,7 +177,13 @@
     "MODERATE_LISTING": "Moderate Listing",
     "ASSIGN_TIER": "Assign Listing Tier",
     "REVIEW_VERIFICATION": "Review Verification",
-    "USER_STATUS": "User Account Status"
+    "USER_STATUS": "User Account Status",
+    "LISTING_QUEUE": "Pending & Suspended Listings",
+    "VERIFICATION_QUEUE": "Pending Verifications",
+    "REPORT_QUEUE": "Open Reports",
+    "EMPTY_QUEUE": "No items in queue.",
+    "SELECT": "Select",
+    "REASON": "Reason"
   },
   "LANDING": {
     "HERO_TITLE": "Find a Place to Call Home",

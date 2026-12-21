@@ -1,7 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AdminDashboard } from '../../core/models/verification-admin.models';
+import {
+  AdminDashboard,
+  AdminListingQueueItem,
+  AdminReportQueueItem,
+  AdminVerificationQueueItem
+} from '../../core/models/verification-admin.models';
 import { AdminService } from '../../core/services/admin.service';
 
 @Component({
@@ -85,6 +90,94 @@ import { AdminService } from '../../core/services/admin.service';
         <button class="ah-btn ah-btn-primary" type="button" (click)="setUserActive()">{{ 'COMMON.SAVE' | translate }}</button>
       </section>
     </div>
+
+    <div class="queues">
+      <section class="ah-card queue-card">
+        <h2>{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
+        @if (pendingListings().length === 0) {
+          <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ 'OWNER.TITLE' | translate }}</th>
+                  <th>{{ 'OWNER.POSTER_TYPE' | translate }}</th>
+                  <th>{{ 'VERIFICATION.STATUS' | translate }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of pendingListings(); track item.id) {
+                  <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.posterType }}</td>
+                    <td><span class="ah-badge">{{ item.status }}</span></td>
+                    <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.id)">{{ 'ADMIN.SELECT' | translate }}</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="ah-card queue-card">
+        <h2>{{ 'ADMIN.VERIFICATION_QUEUE' | translate }}</h2>
+        @if (pendingVerifications().length === 0) {
+          <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ 'AUTH.FULL_NAME' | translate }}</th>
+                  <th>{{ 'VERIFICATION.DOC_TYPE' | translate }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of pendingVerifications(); track item.id) {
+                  <tr>
+                    <td>{{ item.userName }}</td>
+                    <td>{{ item.documentType }}</td>
+                    <td><button class="ah-btn ah-btn-outline" type="button" (click)="submissionId = item.id">{{ 'ADMIN.SELECT' | translate }}</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="ah-card queue-card">
+        <h2>{{ 'ADMIN.REPORT_QUEUE' | translate }}</h2>
+        @if (openReports().length === 0) {
+          <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ 'OWNER.TITLE' | translate }}</th>
+                  <th>{{ 'ADMIN.REASON' | translate }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of openReports(); track item.id) {
+                  <tr>
+                    <td>{{ item.listingTitle }}</td>
+                    <td>{{ item.reason }}</td>
+                    <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.listingId)">{{ 'ADMIN.SELECT' | translate }}</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    </div>
   `,
   styles: [`
     .hub-header { margin: var(--ah-space-4) 0; }
@@ -97,12 +190,21 @@ import { AdminService } from '../../core/services/admin.service';
     .form-card { display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4); }
     .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4); }
+    .queues { display: flex; flex-direction: column; gap: var(--ah-space-4); margin-top: var(--ah-space-5); }
+    .queue-card { overflow: hidden; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: var(--ah-space-2); border-bottom: 1px solid var(--ah-border); font-size: 0.9rem; }
+    .muted { color: var(--ah-text-muted); margin: 0; }
   `]
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly adminService = inject(AdminService);
 
   readonly dashboard = signal<AdminDashboard | null>(null);
+  readonly pendingListings = signal<AdminListingQueueItem[]>([]);
+  readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
+  readonly openReports = signal<AdminReportQueueItem[]>([]);
   readonly msg = signal('');
   readonly err = signal('');
 
@@ -127,6 +229,14 @@ export class AdminDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.adminService.getDashboard().subscribe((d) => this.dashboard.set(d));
+    this.adminService.getPendingListings().subscribe((d) => this.pendingListings.set(d));
+    this.adminService.getPendingVerifications().subscribe((d) => this.pendingVerifications.set(d));
+    this.adminService.getOpenReports().subscribe((d) => this.openReports.set(d));
+  }
+
+  selectListing(id: string): void {
+    this.listingId = id;
+    this.tierListingId = id;
   }
 
   moderateListing(): void {

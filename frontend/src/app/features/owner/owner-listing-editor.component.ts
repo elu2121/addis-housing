@@ -1,8 +1,10 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ReferenceItem } from '../../core/models/listing.models';
+import { ListingDetail, ReferenceItem } from '../../core/models/listing.models';
+import { FeeQuote } from '../../core/models/verification-admin.models';
 import { AuthService } from '../../core/services/auth.service';
 import { ListingService } from '../../core/services/listing.service';
 import { OwnerService } from '../../core/services/owner.service';
@@ -10,7 +12,7 @@ import { OwnerService } from '../../core/services/owner.service';
 @Component({
   selector: 'app-owner-listing-editor',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [DatePipe, FormsModule, TranslatePipe],
   template: `
     <section class="ah-card editor-card">
       <h1>{{ (id() ? 'OWNER.EDIT_LISTING' : 'OWNER.NEW_LISTING') | translate }}</h1>
@@ -112,12 +114,73 @@ import { OwnerService } from '../../core/services/owner.service';
 
         <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SAVE' | translate }}</button>
       </form>
+
+      @if (id() && listing(); as item) {
+        <div class="flow-section">
+          <h2>{{ 'PAYMENT.TITLE' | translate }}</h2>
+          @if (flowMsg()) { <div class="ok-msg">{{ flowMsg() }}</div> }
+
+          <div class="status-meta">
+            <span class="ah-badge">{{ item.status }}</span>
+            @if (item.expiresAtUtc) {
+              <span>{{ 'OWNER_FLOW.EXPIRES_ON' | translate }}: <strong>{{ item.expiresAtUtc | date:'mediumDate' }}</strong></span>
+            }
+            @if (item.resubmitDeadlineUtc) {
+              <span>{{ 'OWNER_FLOW.RESUBMIT_DEADLINE' | translate }}: <strong>{{ item.resubmitDeadlineUtc | date:'mediumDate' }}</strong></span>
+            }
+            @if (item.availabilityConfirmedAtUtc) {
+              <span>{{ 'LISTINGS.AVAILABILITY_CONFIRMED_ON' | translate }}: <strong>{{ item.availabilityConfirmedAtUtc | date:'mediumDate' }}</strong></span>
+            }
+          </div>
+
+          <div class="fee-row">
+            <label class="field">
+              <span>{{ 'PAYMENT.PERIOD' | translate }}</span>
+              <select class="ah-input" name="periodDays" [(ngModel)]="periodDays" (ngModelChange)="loadQuote()">
+                <option [ngValue]="30">30 {{ 'PAYMENT.DAYS' | translate }}</option>
+                <option [ngValue]="60">60 {{ 'PAYMENT.DAYS' | translate }}</option>
+                <option [ngValue]="90">90 {{ 'PAYMENT.DAYS' | translate }}</option>
+              </select>
+            </label>
+            @if (feeQuote(); as q) {
+              <div class="quote-box">
+                <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb }} {{ q.currency }}</strong></div>
+                <div>{{ 'PAYMENT.DISCOUNT' | translate }}: <strong>{{ q.discountPercent }}%</strong></div>
+                <div>{{ 'PAYMENT.FINAL_FEE' | translate }}: <strong>{{ q.finalAmountEtb }} {{ q.currency }}</strong></div>
+              </div>
+            }
+          </div>
+
+          <div class="action-bar">
+            <button class="ah-btn ah-btn-primary" type="button" (click)="pay(item.status === 'Approved')">
+              {{ (item.status === 'Approved' ? 'PAYMENT.RENEW_PAY' : 'PAYMENT.PAY_CHAPA') | translate }}
+            </button>
+            @if (item.status === 'Approved') {
+              <button class="ah-btn ah-btn-outline" type="button" (click)="confirmAvail()">
+                {{ 'OWNER_FLOW.CONFIRM_AVAILABILITY' | translate }}
+              </button>
+              <button class="ah-btn ah-btn-outline" type="button" (click)="markStatus('Rented')">
+                {{ 'OWNER_FLOW.MARK_RENTED' | translate }}
+              </button>
+              <button class="ah-btn ah-btn-outline" type="button" (click)="markStatus('Sold')">
+                {{ 'OWNER_FLOW.MARK_SOLD' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      }
     </section>
   `,
   styles: [`
     .editor-card { max-width: 820px; margin: var(--ah-space-5) auto; }
     .form-stack { display: flex; flex-direction: column; gap: var(--ah-space-4); }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ah-space-3); }
+    .flow-section { margin-top: var(--ah-space-5); padding-top: var(--ah-space-4); border-top: 1px solid var(--ah-border); display: flex; flex-direction: column; gap: var(--ah-space-3); }
+    .status-meta { display: flex; flex-wrap: wrap; gap: var(--ah-space-3); align-items: center; font-size: 0.9rem; }
+    .fee-row { display: flex; flex-wrap: wrap; gap: var(--ah-space-4); align-items: flex-end; }
+    .quote-box { padding: var(--ah-space-3); border: 1px solid var(--ah-border); border-radius: var(--ah-radius-sm); font-size: 0.9rem; display: flex; gap: var(--ah-space-4); flex-wrap: wrap; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: var(--ah-space-2); }
+    .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
     .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-3); }
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--ah-space-2); margin: var(--ah-space-2) 0; }
@@ -136,7 +199,12 @@ export class OwnerListingEditorComponent implements OnInit {
   readonly propertyTypes = signal<ReferenceItem[]>([]);
   readonly neighborhoods = signal<ReferenceItem[]>([]);
   readonly existingPhotos = signal<string[]>([]);
+  readonly listing = signal<ListingDetail | null>(null);
+  readonly feeQuote = signal<FeeQuote | null>(null);
+  readonly flowMsg = signal('');
   readonly err = signal('');
+
+  periodDays = 30;
 
   title = '';
   description = '';
@@ -156,9 +224,76 @@ export class OwnerListingEditorComponent implements OnInit {
     const listingId = this.id();
     if (listingId) {
       this.ownerService.getListing(listingId).subscribe({
-        next: (d) => this.existingPhotos.set(d.photoUrls ?? [])
+        next: (d) => {
+          this.listing.set(d);
+          this.existingPhotos.set(d.photoUrls ?? []);
+          this.title = d.title;
+          this.description = d.description;
+          this.purpose = d.purpose;
+          this.priceEtb = d.priceEtb;
+          this.priceType = d.priceType;
+          this.bedrooms = d.bedrooms;
+          this.availableFrom = d.availableFrom;
+          this.posterType = d.posterType;
+        }
       });
+      this.loadQuote();
     }
+  }
+
+  loadQuote(): void {
+    const listingId = this.id();
+    if (!listingId) return;
+    this.ownerService.getFeeQuote(listingId, this.periodDays).subscribe({
+      next: (q) => this.feeQuote.set(q),
+      error: () => this.feeQuote.set(null)
+    });
+  }
+
+  pay(isRenewal: boolean): void {
+    const listingId = this.id();
+    if (!listingId) return;
+    this.err.set('');
+    this.flowMsg.set('');
+    const returnUrl = `${window.location.origin}/payments/verify`;
+    this.ownerService.initializePayment(listingId, this.periodDays, isRenewal, returnUrl).subscribe({
+      next: (res) => {
+        if (res.checkoutUrl) {
+          window.location.href = res.checkoutUrl;
+        } else {
+          this.flowMsg.set(`Payment initialized: ${res.txRef}`);
+        }
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Payment initialization failed.')
+    });
+  }
+
+  confirmAvail(): void {
+    const listingId = this.id();
+    if (!listingId) return;
+    this.err.set('');
+    this.flowMsg.set('');
+    this.ownerService.confirmAvailability(listingId).subscribe({
+      next: (d) => {
+        this.listing.set(d);
+        this.flowMsg.set('Availability confirmed.');
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Could not confirm availability.')
+    });
+  }
+
+  markStatus(status: 'Rented' | 'Sold'): void {
+    const listingId = this.id();
+    if (!listingId) return;
+    this.err.set('');
+    this.flowMsg.set('');
+    this.ownerService.setStatus(listingId, status).subscribe({
+      next: (d) => {
+        this.listing.set(d);
+        this.flowMsg.set(`Marked as ${status}.`);
+      },
+      error: (e) => this.err.set(e?.error?.detail || `Could not mark as ${status}.`)
+    });
   }
 
   uploadMorePhotos(event: Event): void {

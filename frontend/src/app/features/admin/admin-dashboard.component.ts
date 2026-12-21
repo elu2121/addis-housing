@@ -89,6 +89,22 @@ import { AdminService } from '../../core/services/admin.service';
         <input class="ah-input" type="text" [(ngModel)]="userReason" placeholder="Reason (optional)" />
         <button class="ah-btn ah-btn-primary" type="button" (click)="setUserActive()">{{ 'COMMON.SAVE' | translate }}</button>
       </section>
+
+      <section class="ah-card form-card">
+        <h2>{{ 'ADMIN_CHECKER.CREATE_TITLE' | translate }}</h2>
+        <input class="ah-input" type="text" [(ngModel)]="checkerName" [placeholder]="'ADMIN_CHECKER.FULL_NAME' | translate" />
+        <input class="ah-input" type="email" [(ngModel)]="checkerEmail" [placeholder]="'ADMIN_CHECKER.EMAIL' | translate" />
+        <input class="ah-input" type="text" [(ngModel)]="checkerPhone" [placeholder]="'ADMIN_CHECKER.PHONE' | translate" />
+        <input class="ah-input" type="password" [(ngModel)]="checkerPassword" [placeholder]="'ADMIN_CHECKER.PASSWORD' | translate" />
+        <button class="ah-btn ah-btn-primary" type="button" (click)="createChecker()">{{ 'ADMIN_CHECKER.CREATE_BTN' | translate }}</button>
+      </section>
+
+      <section class="ah-card form-card">
+        <h2>{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</h2>
+        <input class="ah-input" type="text" [(ngModel)]="assignListingId" placeholder="Listing ID (GUID)" />
+        <input class="ah-input" type="text" [(ngModel)]="assignCheckerId" [placeholder]="'ADMIN_CHECKER.ASSIGN_PLACEHOLDER' | translate" />
+        <button class="ah-btn ah-btn-primary" type="button" (click)="assignChecker()">{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</button>
+      </section>
     </div>
 
     <div class="queues">
@@ -104,6 +120,8 @@ import { AdminService } from '../../core/services/admin.service';
                   <th>{{ 'OWNER.TITLE' | translate }}</th>
                   <th>{{ 'OWNER.POSTER_TYPE' | translate }}</th>
                   <th>{{ 'VERIFICATION.STATUS' | translate }}</th>
+                  <th>{{ 'ADMIN_CHECKER.PAYMENT_COL' | translate }}</th>
+                  <th>{{ 'ADMIN_CHECKER.INSPECTION_COL' | translate }}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -113,6 +131,8 @@ import { AdminService } from '../../core/services/admin.service';
                     <td>{{ item.title }}</td>
                     <td>{{ item.posterType }}</td>
                     <td><span class="ah-badge">{{ item.status }}</span></td>
+                    <td><span class="ah-badge">{{ (item.isPaid ? 'OWNER_FLOW.PAID' : 'OWNER_FLOW.UNPAID') | translate }}</span></td>
+                    <td><span class="ah-badge">{{ item.inspectionStatus || 'None' }}</span></td>
                     <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.id)">{{ 'ADMIN.SELECT' | translate }}</button></td>
                   </tr>
                 }
@@ -223,6 +243,13 @@ export class AdminDashboardComponent implements OnInit {
   userActive = true;
   userReason = '';
 
+  checkerName = '';
+  checkerEmail = '';
+  checkerPhone = '';
+  checkerPassword = '';
+  assignListingId = '';
+  assignCheckerId = '';
+
   ngOnInit(): void {
     this.loadDashboard();
   }
@@ -237,6 +264,7 @@ export class AdminDashboardComponent implements OnInit {
   selectListing(id: string): void {
     this.listingId = id;
     this.tierListingId = id;
+    this.assignListingId = id;
   }
 
   moderateListing(): void {
@@ -274,6 +302,37 @@ export class AdminDashboardComponent implements OnInit {
     this.adminService.setUserActive(this.targetUserId, this.userActive, this.userReason).subscribe({
       next: () => this.msg.set('User status updated.'),
       error: (e) => this.err.set(e?.error?.detail || 'User update failed.')
+    });
+  }
+
+  createChecker(): void {
+    this.clearFeedback();
+    this.adminService.createChecker({
+      fullName: this.checkerName,
+      email: this.checkerEmail,
+      phone: this.checkerPhone || undefined,
+      password: this.checkerPassword
+    }).subscribe({
+      next: (res) => {
+        this.assignCheckerId = res.id;
+        this.msg.set(`Checker created: ${res.fullName} (${res.id})`);
+        this.checkerName = '';
+        this.checkerEmail = '';
+        this.checkerPhone = '';
+        this.checkerPassword = '';
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Could not create checker.')
+    });
+  }
+
+  assignChecker(): void {
+    this.clearFeedback();
+    this.adminService.assignChecker(this.assignListingId, this.assignCheckerId).subscribe({
+      next: () => {
+        this.msg.set('Checker assigned to listing.');
+        this.loadDashboard();
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Could not assign checker.')
     });
   }
 

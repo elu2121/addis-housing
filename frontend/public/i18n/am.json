@@ -114,6 +114,12 @@
     "FEATURED": "ተለይቶ የቀረበ",
     "PREMIUM": "ፕሪሚየም"
   },
+  "PRICE_TYPE": {
+    "PerMonth": "በወር",
+    "PerWeek": "በሳምንት",
+    "PerDay": "በቀን",
+    "TotalForSale": "ለሽያጭ"
+  },
   "INQUIRY": {
     "TITLE": "ጥያቄ ላክ",
     "MOVE_IN_DATE": "የሚገቡበት ቀን",

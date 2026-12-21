@@ -114,6 +114,12 @@
     "FEATURED": "Featured",
     "PREMIUM": "Premium"
   },
+  "PRICE_TYPE": {
+    "PerMonth": "per month",
+    "PerWeek": "per week",
+    "PerDay": "per day",
+    "TotalForSale": "for sale"
+  },
   "INQUIRY": {
     "TITLE": "Send Inquiry",
     "MOVE_IN_DATE": "Intended Move-In Date",

@@ -100,7 +100,7 @@ import { ListingService } from '../../core/services/listing.service';
             <div class="card-body">
               <h3>{{ item.title }}</h3>
               <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}</p>
-              <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span class="price-type">/ {{ item.priceType }}</span></p>
+              <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span class="price-type">/ {{ ('PRICE_TYPE.' + item.priceType) | translate }}</span></p>
             </div>
           </a>
         }

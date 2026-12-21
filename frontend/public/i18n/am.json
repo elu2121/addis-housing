@@ -7,6 +7,7 @@
     "HOME": "ቤቶች",
     "HOUSING_NEEDS": "የቤት ፍላጎቶች",
     "MY_LISTINGS": "የእኔ ዝርዝሮች",
+    "CHECKER": "ተቆጣጣሪ",
     "ADMIN": "አስተዳዳሪ",
     "LOGIN": "ግባ",
     "REGISTER": "ተመዝገብ",
@@ -85,6 +86,7 @@
     "LOGIN_TO_SEE_DETAILS": "ዝርዝሩን ለማየት እባክዎ ይመዝገቡ ወይም ይግቡ።"
   },
   "LISTINGS": {
+    "AVAILABILITY_CONFIRMED_ON": "መኖሩ የተረጋገጠበት ቀን",
     "PURPOSE": "ዓላማ",
     "FOR_RENT": "ለኪራይ",
     "FOR_SALE": "ለሽያጭ",
@@ -206,5 +208,62 @@
     "EXPLORE": "ይመልከቱ",
     "FEATURED_LISTINGS": "ተለይተው የቀረቡ ዝርዝሮች",
     "VIEW_ALL": "ሁሉንም ይመልከቱ"
+  },
+  "PAYMENT": {
+    "TITLE": "የዝርዝር ክፍያ",
+    "PERIOD": "ቆይታ",
+    "DAYS": "ቀናት",
+    "BASE_FEE": "መሰረታዊ ክፍያ",
+    "DISCOUNT": "የባለቤት ቅናሽ",
+    "FINAL_FEE": "የሚከፈለው ጠቅላላ",
+    "PAY_CHAPA": "በቻፓ ይክፈሉ",
+    "RENEW_PAY": "ያድሱ እና በቻፓ ይክፈሉ",
+    "VERIFY_TITLE": "የክፍያ ማረጋገጫ",
+    "VERIFYING": "ክፍያዎን በቻፓ በማረጋገጥ ላይ...",
+    "RETRY_VERIFY": "ማረጋገጫውን እንደገና ይሞክሩ",
+    "STATUS": "የክፍያ ሁኔታ",
+    "TX_REF": "የግብይት መለያ",
+    "AMOUNT": "መጠን",
+    "ALREADY_VERIFIED": "ይህ ክፍያ ቀደም ብሎ ተረጋግጧል።",
+    "BACK_TO_LISTING": "ወደ ዝርዝር ይመለሱ",
+    "MISSING_REF": "የግብይት መለያ አልተሰጠም።"
+  },
+  "CHECKER": {
+    "TITLE": "የተቆጣጣሪ ዳሽቦርድ",
+    "SUBTITLE": "የተመደቡ ቤቶችን ይፈትሹ እና የፍተሻ ሪፖርት ያስገቡ።",
+    "NO_ASSIGNMENTS": "የተመደቡ የፍተሻ ዝርዝሮች የሉም።",
+    "INSPECT_BTN": "ፍተሻ",
+    "VISIT_DATE": "የጉብኝት ቀን",
+    "AVAILABILITY_CONFIRMED": "በቦታው ላይ መኖሩ ተረጋግጧል",
+    "PRICE_CONFIRMED": "ዋጋው ተረጋግጧል",
+    "RIGHT_TO_TRANSACT": "የማከራየት ወይም የመሸጥ መብት ተረጋግጧል",
+    "NOTES": "ማስታወሻዎች",
+    "DECISION": "ውሳኔ",
+    "APPROVE": "ፍተሻውን አጽድቅ",
+    "REJECT": "ፍተሻውን ውድቅ አድርግ",
+    "REJECTION_REASON": "የውድቅ ምክንያት",
+    "SUBMIT": "ፍተሻውን አስገባ"
+  },
+  "OWNER_FLOW": {
+    "CONFIRM_AVAILABILITY": "መኖሩን አረጋግጥ",
+    "MARK_RENTED": "ተከራይቷል ብለው ምልክት ያድርጉ",
+    "MARK_SOLD": "ተሽጧል ብለው ምልክት ያድርጉ",
+    "RESUBMIT_DEADLINE": "ነጻ እንደገና የማስገቢያ ቀነ-ገደብ",
+    "EXPIRES_ON": "የሚያበቃበት ቀን",
+    "INSPECTION_STATUS": "የፍተሻ ሁኔታ",
+    "PAID": "ተከፍሏል",
+    "UNPAID": "አልተከፈለም"
+  },
+  "ADMIN_CHECKER": {
+    "CREATE_TITLE": "የተቆጣጣሪ መለያ ፍጠር",
+    "FULL_NAME": "ሙሉ ስም",
+    "EMAIL": "ኢሜይል",
+    "PHONE": "ስልክ (አማራጭ)",
+    "PASSWORD": "ጊዜያዊ የይለፍ ቃል",
+    "CREATE_BTN": "ተቆጣጣሪ ፍጠር",
+    "ASSIGN_PLACEHOLDER": "የተቆጣጣሪ መለያ (ID)",
+    "ASSIGN_BTN": "ተቆጣጣሪ መድብ",
+    "PAYMENT_COL": "ክፍያ",
+    "INSPECTION_COL": "ፍተሻ"
   }
 }

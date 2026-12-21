@@ -44,6 +44,9 @@ public class AdminModerationService : IAdminModerationService
                 PosterType = x.PosterType.ToString(),
                 Status = x.Status.ToString(),
                 Tier = x.Tier.ToString(),
+                IsPaid = x.IsPaid,
+                InspectionStatus = x.InspectionStatus.ToString(),
+                AssignedCheckerId = x.AssignedCheckerId,
                 CreatedAtUtc = x.CreatedAtUtc
             })
             .ToListAsync(cancellationToken);

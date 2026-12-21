@@ -77,6 +77,9 @@ public class AdminListingQueueItemDto
     public string PosterType { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public string Tier { get; set; } = string.Empty;
+    public bool IsPaid { get; set; }
+    public string InspectionStatus { get; set; } = string.Empty;
+    public Guid? AssignedCheckerId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }
 

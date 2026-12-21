@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { API_CONFIG } from '../config/api.config';
 import { ListingDetail, ListingSummary } from '../models/listing.models';
 import { OwnerInquiry } from '../models/seeker-owner.models';
+import { FeeQuote, InitializePaymentResponse, VerifyPaymentResponse } from '../models/verification-admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class OwnerService {
@@ -44,6 +45,28 @@ export class OwnerService {
 
   resubmit(id: string): Observable<ListingDetail> {
     return this.http.post<ListingDetail>(`${this.base}/api/listings/${id}/resubmit`, {});
+  }
+
+  confirmAvailability(id: string): Observable<ListingDetail> {
+    return this.http.post<ListingDetail>(`${this.base}/api/listings/${id}/confirm-availability`, {});
+  }
+
+  getFeeQuote(listingId: string, periodDays: number): Observable<FeeQuote> {
+    return this.http.get<FeeQuote>(`${this.base}/api/listings/${listingId}/fee-quote`, {
+      params: { periodDays }
+    });
+  }
+
+  initializePayment(listingId: string, periodDays: number, isRenewal: boolean, returnUrl: string): Observable<InitializePaymentResponse> {
+    return this.http.post<InitializePaymentResponse>(`${this.base}/api/listings/${listingId}/pay`, {
+      periodDays,
+      isRenewal,
+      returnUrl
+    });
+  }
+
+  verifyPayment(txRef: string): Observable<VerifyPaymentResponse> {
+    return this.http.get<VerifyPaymentResponse>(`${this.base}/api/payments/verify/${encodeURIComponent(txRef)}`);
   }
 
   getListingInquiries(listingId: string): Observable<OwnerInquiry[]> {

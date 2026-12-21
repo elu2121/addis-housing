@@ -7,6 +7,7 @@
     "HOME": "Listings",
     "HOUSING_NEEDS": "Housing Needs",
     "MY_LISTINGS": "My Listings",
+    "CHECKER": "Checker",
     "ADMIN": "Admin",
     "LOGIN": "Log In",
     "REGISTER": "Register",
@@ -85,6 +86,7 @@
     "LOGIN_TO_SEE_DETAILS": "Please register or log in to see details."
   },
   "LISTINGS": {
+    "AVAILABILITY_CONFIRMED_ON": "Availability confirmed on",
     "PURPOSE": "Purpose",
     "FOR_RENT": "For Rent",
     "FOR_SALE": "For Sale",
@@ -206,5 +208,62 @@
     "EXPLORE": "Explore",
     "FEATURED_LISTINGS": "Featured Listings",
     "VIEW_ALL": "View All"
+  },
+  "PAYMENT": {
+    "TITLE": "Listing Fee & Payment",
+    "PERIOD": "Duration",
+    "DAYS": "days",
+    "BASE_FEE": "Base Fee",
+    "DISCOUNT": "Owner Discount",
+    "FINAL_FEE": "Total to Pay",
+    "PAY_CHAPA": "Pay with Chapa",
+    "RENEW_PAY": "Renew & Pay with Chapa",
+    "VERIFY_TITLE": "Payment Verification",
+    "VERIFYING": "Verifying your payment with Chapa...",
+    "RETRY_VERIFY": "Retry Verification",
+    "STATUS": "Payment Status",
+    "TX_REF": "Transaction Reference",
+    "AMOUNT": "Amount",
+    "ALREADY_VERIFIED": "This payment was already verified.",
+    "BACK_TO_LISTING": "Back to Listing",
+    "MISSING_REF": "No transaction reference was provided."
+  },
+  "CHECKER": {
+    "TITLE": "Checker Dashboard",
+    "SUBTITLE": "Inspect assigned listings and submit your verification report.",
+    "NO_ASSIGNMENTS": "You have no assigned inspections.",
+    "INSPECT_BTN": "Inspect",
+    "VISIT_DATE": "Visit Date",
+    "AVAILABILITY_CONFIRMED": "Availability confirmed on site",
+    "PRICE_CONFIRMED": "Price confirmed",
+    "RIGHT_TO_TRANSACT": "Owner right to rent/sell confirmed",
+    "NOTES": "Notes",
+    "DECISION": "Decision",
+    "APPROVE": "Approve Inspection",
+    "REJECT": "Reject Inspection",
+    "REJECTION_REASON": "Rejection Reason",
+    "SUBMIT": "Submit Inspection"
+  },
+  "OWNER_FLOW": {
+    "CONFIRM_AVAILABILITY": "Confirm Availability",
+    "MARK_RENTED": "Mark as Rented",
+    "MARK_SOLD": "Mark as Sold",
+    "RESUBMIT_DEADLINE": "Free resubmission deadline",
+    "EXPIRES_ON": "Expires on",
+    "INSPECTION_STATUS": "Inspection Status",
+    "PAID": "Paid",
+    "UNPAID": "Unpaid"
+  },
+  "ADMIN_CHECKER": {
+    "CREATE_TITLE": "Create Checker Account",
+    "FULL_NAME": "Full Name",
+    "EMAIL": "Email",
+    "PHONE": "Phone (optional)",
+    "PASSWORD": "Temporary Password",
+    "CREATE_BTN": "Create Checker",
+    "ASSIGN_PLACEHOLDER": "Checker User ID",
+    "ASSIGN_BTN": "Assign Checker",
+    "PAYMENT_COL": "Payment",
+    "INSPECTION_COL": "Inspection"
   }
 }

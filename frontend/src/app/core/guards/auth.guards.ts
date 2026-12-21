@@ -30,3 +30,10 @@ export const adminGuard: CanActivateFn = () => {
   if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
   return auth.isAdmin() ? true : router.createUrlTree(['/']);
 };
+
+export const checkerGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
+  return auth.isChecker() ? true : router.createUrlTree(['/']);
+};

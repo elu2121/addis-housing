@@ -21,7 +21,68 @@ export interface AdminListingQueueItem {
   posterType: string;
   status: string;
   tier: string;
+  isPaid?: boolean;
+  inspectionStatus?: string;
+  assignedCheckerId?: string | null;
   createdAtUtc: string;
+}
+
+export interface CreateCheckerPayload {
+  fullName: string;
+  email: string;
+  phone?: string;
+  password: string;
+}
+
+export interface CheckerAssignment {
+  inspectionId: string;
+  listingId: string;
+  listingTitle: string;
+  neighborhood: string;
+  purpose: string;
+  priceEtb: number;
+  status: string;
+  assignedAtUtc: string;
+}
+
+export interface SubmitInspectionPayload {
+  visitDate: string;
+  availabilityConfirmed: boolean;
+  priceConfirmed: boolean;
+  rightToTransactConfirmed: boolean;
+  notes?: string;
+  approve: boolean;
+  rejectionReason?: string;
+}
+
+export interface FeeQuote {
+  listingId: string;
+  periodDays: number;
+  baseAmountEtb: number;
+  discountPercent: number;
+  finalAmountEtb: number;
+  priorPaidDistinctListingsCount: number;
+  currency: string;
+}
+
+export interface InitializePaymentResponse {
+  paymentId: string;
+  txRef: string;
+  amountEtb: number;
+  discountPercent: number;
+  currency: string;
+  checkoutUrl: string;
+  status: string;
+}
+
+export interface VerifyPaymentResponse {
+  paymentId: string;
+  listingId: string;
+  txRef: string;
+  amountEtb: number;
+  currency: string;
+  status: string;
+  alreadyVerified: boolean;
 }
 
 export interface AdminVerificationQueueItem {

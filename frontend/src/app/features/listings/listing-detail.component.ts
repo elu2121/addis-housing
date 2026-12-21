@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,7 +10,7 @@ import { ListingService } from '../../core/services/listing.service';
 @Component({
   selector: 'app-listing-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslatePipe],
+  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
   template: `
     @if (loading()) {
       <p class="status-msg">{{ 'COMMON.LOADING' | translate }}</p>
@@ -29,6 +30,9 @@ import { ListingService } from '../../core/services/listing.service';
           <h1>{{ item.title }}</h1>
           <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}</p>
           <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span>/ {{ ('PRICE_TYPE.' + item.priceType) | translate }}</span></p>
+          @if (item.availabilityConfirmedAtUtc) {
+            <p class="meta">{{ 'LISTINGS.AVAILABILITY_CONFIRMED_ON' | translate }}: {{ item.availabilityConfirmedAtUtc | date:'mediumDate' }}</p>
+          }
 
           @if (item.photoUrls.length > 0) {
             <div class="gallery">

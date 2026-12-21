@@ -30,6 +30,18 @@ export class AuthService {
   readonly isSeeker = computed(() => this.userSignal()?.isSeeker ?? false);
   readonly isOwner = computed(() => this.userSignal()?.isOwner ?? false);
   readonly isAdmin = computed(() => this.userSignal()?.isAdmin ?? false);
+  readonly isChecker = computed(() => {
+    const u = this.userSignal();
+    if (u?.isChecker) return true;
+    const token = this.getToken();
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload?.is_checker === 'true' || payload?.is_checker === true;
+    } catch {
+      return false;
+    }
+  });
 
   constructor() {}
 

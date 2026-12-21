@@ -6,6 +6,7 @@ export interface UserProfile {
   isSeeker: boolean;
   isOwner: boolean;
   isAdmin: boolean;
+  isChecker?: boolean;
   verificationStatus: string;
   preferredLanguage: 'en' | 'am';
   isActive: boolean;

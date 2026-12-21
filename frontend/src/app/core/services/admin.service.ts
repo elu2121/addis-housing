@@ -6,7 +6,8 @@ import {
   AdminDashboard,
   AdminListingQueueItem,
   AdminReportQueueItem,
-  AdminVerificationQueueItem
+  AdminVerificationQueueItem,
+  CreateCheckerPayload
 } from '../models/verification-admin.models';
 
 @Injectable({ providedIn: 'root' })
@@ -53,5 +54,13 @@ export class AdminService {
       isActive,
       reason: reason || null
     });
+  }
+
+  createChecker(payload: CreateCheckerPayload): Observable<{ id: string; fullName: string; email: string }> {
+    return this.http.post<{ id: string; fullName: string; email: string }>(`${this.base}/api/admin/checkers`, payload);
+  }
+
+  assignChecker(listingId: string, checkerId: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/api/admin/listings/${listingId}/assign-checker`, { checkerId });
   }
 }

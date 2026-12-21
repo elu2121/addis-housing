@@ -28,6 +28,10 @@ export interface ListingDetail extends ListingSummary {
   availableFrom: string;
   availableUntil?: string | null;
   rejectionReason?: string | null;
+  resubmitDeadlineUtc?: string | null;
+  expiresAtUtc?: string | null;
+  availabilityConfirmedAtUtc?: string | null;
+  isHiddenForUnconfirmedAvailability?: boolean;
   ownerVerified: boolean;
   ownerPhone?: string | null;
   safetyNoticeEn: string;

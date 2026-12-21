@@ -78,7 +78,10 @@
     "VERIFY_EMAIL_TITLE": "ኢሜይልዎን ያረጋግጡ",
     "VERIFY_EMAIL_DESC": "ወደ ኢሜይልዎ የተላከውን ባለ 6-አሃዝ ማረጋገጫ ኮድ ያስገቡ።",
     "VERIFY_BTN": "ኢሜይል አረጋግጥ",
-    "RESEND_CODE": "ኮድ እንደገና ላክ"
+    "RESEND_CODE": "ኮድ እንደገና ላክ",
+    "VERIFY_PHONE_TITLE": "ስልክ ቁጥርዎን ያረጋግጡ",
+    "VERIFY_PHONE_DESC": "ወደ ስልክ ቁጥርዎ የተላከውን ባለ 6-አሃዝ የSMS ኮድ ያስገቡ።",
+    "VERIFY_PHONE_BTN": "ስልክ አረጋግጥ"
   },
   "LISTINGS": {
     "PURPOSE": "ዓላማ",

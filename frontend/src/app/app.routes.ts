@@ -7,6 +7,7 @@ import { ProfileComponent } from './features/auth/profile.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { ResetPasswordComponent } from './features/auth/reset-password.component';
 import { VerifyEmailComponent } from './features/auth/verify-email.component';
+import { VerifyPhoneComponent } from './features/auth/verify-phone.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
@@ -28,6 +29,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'verify-email', component: VerifyEmailComponent },
+  { path: 'verify-phone', component: VerifyPhoneComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'profile', canActivate: [authGuard], component: ProfileComponent },

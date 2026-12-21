@@ -70,6 +70,20 @@ export class AuthService {
     return this.http.post<{ message: string }>(`${API_CONFIG.baseUrl}/api/auth/resend-verification`, { email });
   }
 
+  verifyPhone(phone: string, otp: string): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${API_CONFIG.baseUrl}/api/auth/verify-phone`, { phone, otp })
+      .pipe(tap((res) => {
+        if (res.accessToken) {
+          this.setSession(res);
+        }
+      }));
+  }
+
+  resendPhoneVerification(phone: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${API_CONFIG.baseUrl}/api/auth/resend-phone-verification`, { phone });
+  }
+
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${API_CONFIG.baseUrl}/api/auth/login`, request)

@@ -150,6 +150,10 @@ export class RegisterComponent {
           this.router.navigate(['/verify-email'], { queryParams: { email: cleanEmail } });
           return;
         }
+        if (!cleanEmail && cleanPhone && !res.accessToken) {
+          this.router.navigate(['/verify-phone'], { queryParams: { phone: cleanPhone } });
+          return;
+        }
         this.registeredEmail.set(cleanEmail || cleanPhone);
       },
       error: (err) => {

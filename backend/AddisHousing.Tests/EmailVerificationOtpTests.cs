@@ -27,6 +27,8 @@ public class EmailVerificationOtpTests
         public Task AddAsync(EmailOtp otp, CancellationToken cancellationToken = default) { Otps.Add(otp); return Task.CompletedTask; }
         public Task<EmailOtp?> GetLatestActiveAsync(Guid userId, string purpose, CancellationToken cancellationToken = default) =>
             Task.FromResult(Otps.Where(x => x.UserId == userId && x.Purpose == purpose && !x.IsUsed).OrderByDescending(x => x.CreatedAtUtc).FirstOrDefault());
+        public Task<int> CountSentSinceAsync(Guid userId, string purpose, DateTime sinceUtc, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Otps.Count(x => x.UserId == userId && x.Purpose == purpose && x.CreatedAtUtc >= sinceUtc));
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
@@ -106,8 +108,9 @@ public class EmailVerificationOtpTests
         });
 
         Assert.True(reg.Succeeded);
-        Assert.Equal("fake-jwt", reg.Data!.AccessToken);
+        Assert.Equal(string.Empty, reg.Data!.AccessToken);
         Assert.True(users.Users[0].IsEmailVerified);
+        Assert.False(users.Users[0].IsPhoneVerified);
         Assert.Empty(emails.Sent);
     }
 

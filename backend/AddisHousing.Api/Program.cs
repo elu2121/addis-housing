@@ -49,6 +49,7 @@ builder.Services.AddScoped<IMatchingService, MatchingService>();
 builder.Services.AddScoped<IHousingNeedService, HousingNeedService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
+builder.Services.AddHostedService<VerificationPhotoCleanupService>();
 builder.Services.AddScoped<IAdminModerationService, AdminModerationService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

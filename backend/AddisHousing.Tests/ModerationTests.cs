@@ -191,4 +191,41 @@ public class ModerationTests
         Assert.Equal(ListingTier.Premium, listing.Tier);
         Assert.Equal(2, db.AuditLogs.Count());
     }
+
+    [Fact]
+    public async Task CleanupExpiredVerificationPhotos_DeletesOnlyOlderThan30Days()
+    {
+        var (db, _, verification, admin) = CreateSut();
+        var storage = new LocalPhotoStorage(new FakeHostEnvironment());
+        var user1 = Guid.NewGuid();
+        var user2 = Guid.NewGuid();
+        var adminId = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+
+        db.Users.AddRange(
+            new User { Id = user1, FullName = "U1", IsOwner = true, IsActive = true, CreatedAtUtc = now },
+            new User { Id = user2, FullName = "U2", IsOwner = true, IsActive = true, CreatedAtUtc = now },
+            new User { Id = adminId, FullName = "Admin", IsAdmin = true, IsActive = true, CreatedAtUtc = now });
+        await db.SaveChangesAsync();
+
+        await using var s1 = new MemoryStream(new byte[] { 1, 2, 3 });
+        var subOld = await verification.SubmitAsync(user1, new SubmitVerificationRequest { DocumentType = VerificationDocumentType.NationalId }, new PhotoUploadFile("old.jpg", "image/jpeg", s1.Length, s1), null);
+        await admin.ReviewVerificationAsync(adminId, subOld.Data!.SubmissionId!.Value, new ReviewVerificationRequest { Approve = true });
+        var oldEntity = await db.VerificationSubmissions.FindAsync(subOld.Data.SubmissionId.Value);
+        oldEntity!.ReviewedAtUtc = now.AddDays(-31);
+
+        await using var s2 = new MemoryStream(new byte[] { 1, 2, 3 });
+        var subRecent = await verification.SubmitAsync(user2, new SubmitVerificationRequest { DocumentType = VerificationDocumentType.NationalId }, new PhotoUploadFile("new.jpg", "image/jpeg", s2.Length, s2), null);
+        await admin.ReviewVerificationAsync(adminId, subRecent.Data!.SubmissionId!.Value, new ReviewVerificationRequest { Approve = true });
+        var recentEntity = await db.VerificationSubmissions.FindAsync(subRecent.Data.SubmissionId.Value);
+        recentEntity!.ReviewedAtUtc = now.AddDays(-10);
+
+        await db.SaveChangesAsync();
+
+        var cleaned = await VerificationPhotoCleanupService.CleanupAsync(db, storage, now);
+        Assert.Equal(1, cleaned);
+
+        Assert.NotNull((await db.VerificationSubmissions.FindAsync(subOld.Data.SubmissionId.Value))!.PhotosDeletedAtUtc);
+        Assert.Null((await db.VerificationSubmissions.FindAsync(subRecent.Data.SubmissionId.Value))!.PhotosDeletedAtUtc);
+    }
 }

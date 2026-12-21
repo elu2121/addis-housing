@@ -92,6 +92,15 @@ public class LocalPhotoStorage
     public (Stream? Stream, string? ContentType) OpenVerificationRead(string relativePath) =>
         OpenReadFrom(_verificationBasePath, relativePath);
 
+    public void DeleteVerificationPhoto(string relativePath)
+    {
+        var fullPath = Path.Combine(_verificationBasePath, relativePath);
+        if (File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+        }
+    }
+
     private static (Stream? Stream, string? ContentType) OpenReadFrom(string root, string relativePath)
     {
         var fullPath = Path.Combine(root, relativePath);

@@ -78,12 +78,8 @@ public class PaymentServiceTests
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Fees:Rent:30"] = "200",
-                ["Fees:Rent:60"] = "350",
-                ["Fees:Rent:90"] = "500",
-                ["Fees:Sale:30"] = "500",
-                ["Fees:Sale:60"] = "900",
-                ["Fees:Sale:90"] = "1300"
+                ["Fees:Rent:15"] = "100",
+                ["Fees:Sale:15"] = "250"
             })
             .Build();
 
@@ -96,34 +92,39 @@ public class PaymentServiceTests
     {
         var (db, service, _, ownerId, listingId) = CreateSut(ListingPurpose.ForRent);
 
-        // 1st listing: 0% off
-        var q1 = await service.GetFeeQuoteAsync(ownerId, listingId, 30);
+        // 1st listing: 0% off (15-day rent = 100)
+        var q1 = await service.GetFeeQuoteAsync(ownerId, listingId, 15);
         Assert.True(q1.Succeeded);
-        Assert.Equal(200m, q1.Data!.FinalAmountEtb);
+        Assert.Equal(100m, q1.Data!.FinalAmountEtb);
         Assert.Equal(0, q1.Data.DiscountPercent);
+
+        // 30/60/90 days are no longer supported
+        Assert.False((await service.GetFeeQuoteAsync(ownerId, listingId, 30)).Succeeded);
+        Assert.False((await service.GetFeeQuoteAsync(ownerId, listingId, 60)).Succeeded);
+        Assert.False((await service.GetFeeQuoteAsync(ownerId, listingId, 90)).Succeeded);
 
         // Add 1 prior distinct paid listing (plus a renewal that should NOT count as a 2nd listing)
         var prior1 = Guid.NewGuid();
         db.ListingPayments.AddRange(
-            new ListingPayment { Id = Guid.NewGuid(), ListingId = prior1, OwnerId = ownerId, TxRef = "T1", PeriodDays = 30, BaseAmountEtb = 200, AmountEtb = 200, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = false, CreatedAtUtc = DateTime.UtcNow },
-            new ListingPayment { Id = Guid.NewGuid(), ListingId = prior1, OwnerId = ownerId, TxRef = "T1-R", PeriodDays = 30, BaseAmountEtb = 200, AmountEtb = 200, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = true, CreatedAtUtc = DateTime.UtcNow });
+            new ListingPayment { Id = Guid.NewGuid(), ListingId = prior1, OwnerId = ownerId, TxRef = "T1", PeriodDays = 15, BaseAmountEtb = 100, AmountEtb = 100, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = false, CreatedAtUtc = DateTime.UtcNow },
+            new ListingPayment { Id = Guid.NewGuid(), ListingId = prior1, OwnerId = ownerId, TxRef = "T1-R", PeriodDays = 15, BaseAmountEtb = 100, AmountEtb = 100, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = true, CreatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        // 2nd distinct listing: 20% off (60-day rent = 350 -> 280)
-        var q2 = await service.GetFeeQuoteAsync(ownerId, listingId, 60);
+        // 2nd distinct listing: 20% off (15-day rent = 100 -> 80)
+        var q2 = await service.GetFeeQuoteAsync(ownerId, listingId, 15);
         Assert.Equal(20, q2.Data!.DiscountPercent);
-        Assert.Equal(280m, q2.Data.FinalAmountEtb);
+        Assert.Equal(80m, q2.Data.FinalAmountEtb);
 
         // Add 3 more distinct paid listings (total 4 prior -> next is 5th -> 40% off)
         for (var i = 2; i <= 4; i++)
         {
-            db.ListingPayments.Add(new ListingPayment { Id = Guid.NewGuid(), ListingId = Guid.NewGuid(), OwnerId = ownerId, TxRef = $"T{i}", PeriodDays = 30, BaseAmountEtb = 200, AmountEtb = 160, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = false, CreatedAtUtc = DateTime.UtcNow });
+            db.ListingPayments.Add(new ListingPayment { Id = Guid.NewGuid(), ListingId = Guid.NewGuid(), OwnerId = ownerId, TxRef = $"T{i}", PeriodDays = 15, BaseAmountEtb = 100, AmountEtb = 80, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = false, CreatedAtUtc = DateTime.UtcNow });
         }
         await db.SaveChangesAsync();
 
-        var q5 = await service.GetFeeQuoteAsync(ownerId, listingId, 90);
+        var q5 = await service.GetFeeQuoteAsync(ownerId, listingId, 15);
         Assert.Equal(40, q5.Data!.DiscountPercent);
-        Assert.Equal(300m, q5.Data.FinalAmountEtb);
+        Assert.Equal(60m, q5.Data.FinalAmountEtb);
     }
 
     [Fact]
@@ -131,11 +132,11 @@ public class PaymentServiceTests
     {
         var (db, service, chapa, ownerId, listingId) = CreateSut(ListingPurpose.ForSale);
 
-        var init = await service.InitializePaymentAsync(ownerId, listingId, new InitializePaymentRequest { PeriodDays = 30 });
+        var init = await service.InitializePaymentAsync(ownerId, listingId, new InitializePaymentRequest { PeriodDays = 15 });
         Assert.True(init.Succeeded);
-        Assert.Equal(500m, init.Data!.AmountEtb);
+        Assert.Equal(250m, init.Data!.AmountEtb);
 
-        chapa.VerifyResult = new ChapaVerifyResult(true, true, init.Data.TxRef, 500m, "ETB", null);
+        chapa.VerifyResult = new ChapaVerifyResult(true, true, init.Data.TxRef, 250m, "ETB", null);
         var v1 = await service.VerifyPaymentAsync(ownerId, init.Data.TxRef);
         Assert.True(v1.Succeeded);
         Assert.Equal("Paid", v1.Data!.Status);
@@ -154,9 +155,9 @@ public class PaymentServiceTests
     public async Task VerifyPayment_AmountMismatch_MarksFailed()
     {
         var (db, service, chapa, ownerId, listingId) = CreateSut(ListingPurpose.ForRent);
-        var init = await service.InitializePaymentAsync(ownerId, listingId, new InitializePaymentRequest { PeriodDays = 30 });
+        var init = await service.InitializePaymentAsync(ownerId, listingId, new InitializePaymentRequest { PeriodDays = 15 });
 
-        chapa.VerifyResult = new ChapaVerifyResult(true, true, init.Data!.TxRef, 100m, "ETB", null);
+        chapa.VerifyResult = new ChapaVerifyResult(true, true, init.Data!.TxRef, 50m, "ETB", null);
         var v = await service.VerifyPaymentAsync(ownerId, init.Data.TxRef);
 
         Assert.False(v.Succeeded);

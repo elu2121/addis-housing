@@ -30,8 +30,8 @@ public class PaymentService : IPaymentService
         int periodDays,
         CancellationToken cancellationToken = default)
     {
-        if (periodDays is not (15 or 30 or 60 or 90))
-            return ServiceResult<FeeQuoteDto>.Fail(400, "Validation Error", "PeriodDays must be 15, 30, 60, or 90.");
+        if (periodDays != 15)
+            return ServiceResult<FeeQuoteDto>.Fail(400, "Validation Error", "Only the 15-day posting period is supported.");
 
         var listing = await _dbContext.Listings
             .AsNoTracking()

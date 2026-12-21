@@ -143,9 +143,6 @@ import { OwnerService } from '../../core/services/owner.service';
               <span>{{ 'PAYMENT.PERIOD' | translate }}</span>
               <select class="ah-input" name="periodDays" [(ngModel)]="periodDays" (ngModelChange)="loadQuote()">
                 <option [ngValue]="15">15 {{ 'PAYMENT.DAYS' | translate }}</option>
-                <option [ngValue]="30">30 {{ 'PAYMENT.DAYS' | translate }}</option>
-                <option [ngValue]="60">60 {{ 'PAYMENT.DAYS' | translate }}</option>
-                <option [ngValue]="90">90 {{ 'PAYMENT.DAYS' | translate }}</option>
               </select>
             </label>
             @if (feeQuote(); as q) {

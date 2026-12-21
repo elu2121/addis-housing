@@ -171,6 +171,11 @@ public class AdminModerationService : IAdminModerationService
                 listing.Status = ListingStatus.Approved;
                 listing.RejectionReason = null;
                 listing.ApprovedAtUtc = now;
+                listing.ExpiresAtUtc = now.AddDays(listing.PeriodDays > 0 ? listing.PeriodDays : 30);
+                listing.ExpiryReminderSentAtUtc = null;
+                listing.AvailabilityConfirmedAtUtc = now;
+                listing.AvailabilityReminderSentAtUtc = null;
+                listing.IsHiddenForUnconfirmedAvailability = false;
                 break;
 
             case "reject":

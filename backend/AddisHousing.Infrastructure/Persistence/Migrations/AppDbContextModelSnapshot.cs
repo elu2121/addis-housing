@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221123942_AddCheckerAndInspection";
+    public override string LastMigrationId => "20261221124513_AddExpiryAndAvailability";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -371,6 +371,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("AssignedCheckerId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<DateTime?>("AvailabilityConfirmedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("AvailabilityReminderSentAtUtc")
+                    .HasColumnType("datetime2");
+
                 b.Property<DateOnly>("AvailableFrom")
                     .HasColumnType("date");
 
@@ -388,8 +394,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(4000)
                     .HasColumnType("nvarchar(4000)");
 
+                b.Property<DateTime?>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("ExpiryReminderSentAtUtc")
+                    .HasColumnType("datetime2");
+
                 b.Property<int>("InspectionStatus")
                     .HasColumnType("int");
+
+                b.Property<bool>("IsHiddenForUnconfirmedAvailability")
+                    .HasColumnType("bit");
 
                 b.Property<bool>("IsPaid")
                     .HasColumnType("bit");
@@ -430,6 +445,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("RejectionReason")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
+
+                b.Property<bool>("RequiresNewInspectionOnRenew")
+                    .HasColumnType("bit");
 
                 b.Property<DateTime?>("ResubmitDeadlineUtc")
                     .HasColumnType("datetime2");

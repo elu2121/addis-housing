@@ -166,6 +166,25 @@ public class InquiryService : IInquiryService
             CreatedAtUtc = DateTime.UtcNow
         });
 
+        if (inquiry.Status == InquiryStatus.Selected)
+        {
+            _dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = inquiry.Listing.OwnerId,
+                Type = "ConfirmRentedOrSold",
+                ParametersJson = JsonSerializer.Serialize(new
+                {
+                    listingId = inquiry.ListingId,
+                    listingTitle = inquiry.Listing.Title,
+                    purpose = inquiry.Listing.Purpose.ToString()
+                }),
+                LinkUrl = $"/owner/listings/{inquiry.ListingId}/edit",
+                IsRead = false,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
         return ServiceResult<OwnerInquiryDto>.Ok(MapForOwner(inquiry));
     }
@@ -236,9 +255,13 @@ public class FavoriteService : IFavoriteService
 
     public async Task<ServiceResult<List<ListingSummaryDto>>> GetMyFavoritesAsync(Guid userId, CancellationToken cancellationToken = default)
     {
+        var now = DateTime.UtcNow;
         var items = await _dbContext.Favorites
             .AsNoTracking()
-            .Where(x => x.UserId == userId && x.Listing.Status == ListingStatus.Approved)
+            .Where(x => x.UserId == userId
+                && x.Listing.Status == ListingStatus.Approved
+                && !x.Listing.IsHiddenForUnconfirmedAvailability
+                && (x.Listing.ExpiresAtUtc == null || x.Listing.ExpiresAtUtc > now))
             .OrderByDescending(x => x.CreatedAtUtc)
             .Select(x => new ListingSummaryDto
             {

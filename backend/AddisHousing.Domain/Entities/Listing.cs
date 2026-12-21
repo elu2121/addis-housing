@@ -34,6 +34,12 @@ public class Listing
     public DateTime? ResubmitDeadlineUtc { get; set; }
     public string? RejectionReason { get; set; }
     public DateTime? ApprovedAtUtc { get; set; }
+    public DateTime? ExpiresAtUtc { get; set; }
+    public DateTime? ExpiryReminderSentAtUtc { get; set; }
+    public DateTime? AvailabilityConfirmedAtUtc { get; set; }
+    public DateTime? AvailabilityReminderSentAtUtc { get; set; }
+    public bool IsHiddenForUnconfirmedAvailability { get; set; }
+    public bool RequiresNewInspectionOnRenew { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 

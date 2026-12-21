@@ -98,6 +98,10 @@ public class ListingDetailDto : ListingSummaryDto
     public DateOnly AvailableFrom { get; set; }
     public DateOnly? AvailableUntil { get; set; }
     public string? RejectionReason { get; set; }
+    public DateTime? ResubmitDeadlineUtc { get; set; }
+    public DateTime? ExpiresAtUtc { get; set; }
+    public DateTime? AvailabilityConfirmedAtUtc { get; set; }
+    public bool IsHiddenForUnconfirmedAvailability { get; set; }
     public bool OwnerVerified { get; set; }
     public string? OwnerPhone { get; set; } // Masked for unauthenticated guests (FR-INQ-04)
     public string SafetyNoticeEn { get; set; } = string.Empty;

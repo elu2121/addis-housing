@@ -166,6 +166,20 @@ public class ListingsController : ControllerBase
         return Ok(result.Data);
     }
 
+    [HttpPost("{id:guid}/confirm-availability")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> ConfirmAvailability(Guid id, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var result = await _listingsService.ConfirmAvailabilityAsync(ownerId, id, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+        return Ok(result.Data);
+    }
+
     [HttpPatch("{id:guid}/status")]
     [Authorize(Policy = "OwnerOnly")]
     public async Task<IActionResult> SetStatus(Guid id, [FromBody] UpdateListingStatusRequest request, CancellationToken cancellationToken)

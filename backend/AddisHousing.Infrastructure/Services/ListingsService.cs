@@ -392,12 +392,15 @@ public class ListingsService : IListingsService
         ListingSearchQuery query,
         CancellationToken cancellationToken = default)
     {
+        var now = DateTime.UtcNow;
         var q = _dbContext.Listings
             .AsNoTracking()
             .Include(x => x.PropertyType)
             .Include(x => x.Neighborhood)
             .Include(x => x.Photos)
-            .Where(x => x.Status == ListingStatus.Approved);
+            .Where(x => x.Status == ListingStatus.Approved
+                && !x.IsHiddenForUnconfirmedAvailability
+                && (x.ExpiresAtUtc == null || x.ExpiresAtUtc > now));
 
         if (query.Purpose.HasValue) q = q.Where(x => x.Purpose == query.Purpose.Value);
         if (query.PropertyTypeId.HasValue) q = q.Where(x => x.PropertyTypeId == query.PropertyTypeId.Value);
@@ -454,6 +457,7 @@ public class ListingsService : IListingsService
         bool isAuthenticated,
         CancellationToken cancellationToken = default)
     {
+        var now = DateTime.UtcNow;
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Include(x => x.Owner)
@@ -461,7 +465,10 @@ public class ListingsService : IListingsService
             .Include(x => x.Neighborhood)
             .Include(x => x.Photos)
             .Include(x => x.Facilities).ThenInclude(f => f.Facility)
-            .FirstOrDefaultAsync(x => x.Id == listingId && x.Status == ListingStatus.Approved, cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == listingId
+                && x.Status == ListingStatus.Approved
+                && !x.IsHiddenForUnconfirmedAvailability
+                && (x.ExpiresAtUtc == null || x.ExpiresAtUtc > now), cancellationToken);
 
         if (listing is null)
         {
@@ -524,7 +531,20 @@ public class ListingsService : IListingsService
         var openReportCount = await _dbContext.ListingReports
             .CountAsync(x => x.ListingId == listingId && x.Status == ReportStatus.Open, cancellationToken);
 
-        if (openReportCount >= 3 && listing.Status == ListingStatus.Approved)
+        var alreadyRentedReportCount = await _dbContext.ListingReports
+            .Where(x => x.ListingId == listingId && x.Status == ReportStatus.Open && x.Reason == ReportReason.AlreadyRented)
+            .Select(x => x.ReporterId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+
+        if (alreadyRentedReportCount >= 3 && listing.Status == ListingStatus.Approved)
+        {
+            listing.Status = ListingStatus.Suspended;
+            listing.InspectionStatus = InspectionStatus.PendingAssignment;
+            listing.UpdatedAtUtc = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        else if (openReportCount >= 3 && listing.Status == ListingStatus.Approved)
         {
             listing.Status = ListingStatus.Suspended;
             listing.UpdatedAtUtc = DateTime.UtcNow;
@@ -532,6 +552,29 @@ public class ListingsService : IListingsService
         }
 
         return ServiceResult<bool>.Ok(true, 201);
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> ConfirmAvailabilityAsync(
+        Guid ownerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        if (listing is null)
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        if (listing.OwnerId != ownerId)
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+        if (listing.Status != ListingStatus.Approved)
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Only approved listings can have availability confirmed.");
+
+        var now = DateTime.UtcNow;
+        listing.AvailabilityConfirmedAtUtc = now;
+        listing.AvailabilityReminderSentAtUtc = null;
+        listing.IsHiddenForUnconfirmedAvailability = false;
+        listing.UpdatedAtUtc = now;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
     }
 
     private async Task<ServiceResult<ListingDetailDto>> GetOwnerDetailAsync(
@@ -571,7 +614,11 @@ public class ListingsService : IListingsService
         Status = x.Status.ToString(),
         PosterType = x.PosterType.ToString(),
         RejectionReason = x.RejectionReason,
+        ResubmitDeadlineUtc = x.ResubmitDeadlineUtc,
         ApprovedAtUtc = x.ApprovedAtUtc,
+        ExpiresAtUtc = x.ExpiresAtUtc,
+        AvailabilityConfirmedAtUtc = x.AvailabilityConfirmedAtUtc,
+        IsHiddenForUnconfirmedAvailability = x.IsHiddenForUnconfirmedAvailability,
         OwnerVerified = x.Owner.VerificationStatus == VerificationStatus.Verified,
         OwnerPhone = includeOwnerPhone ? x.Owner.Phone : null,
         SafetyNoticeEn = "View the property in person before paying anything. Addis Housing does not collect payments.",

@@ -54,6 +54,7 @@ builder.Services.AddScoped<IHousingNeedService, HousingNeedService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
 builder.Services.AddHostedService<VerificationPhotoCleanupService>();
+builder.Services.AddHostedService<ListingAvailabilityBackgroundService>();
 builder.Services.AddScoped<IAdminModerationService, AdminModerationService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

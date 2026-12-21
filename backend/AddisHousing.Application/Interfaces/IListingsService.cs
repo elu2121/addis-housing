@@ -64,4 +64,9 @@ public interface IListingsService
         Guid listingId,
         AddisHousing.Application.DTOs.Moderation.ReportListingRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<ServiceResult<ListingDetailDto>> ConfirmAvailabilityAsync(
+        Guid ownerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default);
 }

@@ -104,6 +104,30 @@ public class AuthController : ControllerBase
         return Ok(new { message = "If an unverified account with that email exists, a verification code has been sent." });
     }
 
+    [HttpPost("verify-phone")]
+    [AllowAnonymous]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> VerifyPhone([FromBody] VerifyPhoneRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _authService.VerifyPhoneAsync(request, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+        return Ok(result.Data);
+    }
+
+    [HttpPost("resend-phone-verification")]
+    [AllowAnonymous]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> ResendPhoneVerification([FromBody] ResendPhoneVerificationRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _authService.ResendPhoneVerificationOtpAsync(request, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+        return Ok(new { message = "If an unverified account with that phone exists, a verification code has been sent." });
+    }
+
     [HttpPost("forgot-password")]
     [AllowAnonymous]
     [EnableRateLimiting("AuthRateLimit")]

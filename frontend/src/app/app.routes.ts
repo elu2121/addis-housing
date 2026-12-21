@@ -25,7 +25,7 @@ import { PlaceholderPageComponent } from './shared/components/placeholder-page.c
 export const routes: Routes = [
   { path: '', component: LandingComponent },
   { path: 'listings', component: ListingSearchComponent },
-  { path: 'listings/:id', component: ListingDetailComponent },
+  { path: 'listings/:id', canActivate: [authGuard], component: ListingDetailComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'verify-email', component: VerifyEmailComponent },

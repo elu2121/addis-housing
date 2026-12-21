@@ -81,7 +81,8 @@
     "RESEND_CODE": "ኮድ እንደገና ላክ",
     "VERIFY_PHONE_TITLE": "ስልክ ቁጥርዎን ያረጋግጡ",
     "VERIFY_PHONE_DESC": "ወደ ስልክ ቁጥርዎ የተላከውን ባለ 6-አሃዝ የSMS ኮድ ያስገቡ።",
-    "VERIFY_PHONE_BTN": "ስልክ አረጋግጥ"
+    "VERIFY_PHONE_BTN": "ስልክ አረጋግጥ",
+    "LOGIN_TO_SEE_DETAILS": "ዝርዝሩን ለማየት እባክዎ ይመዝገቡ ወይም ይግቡ።"
   },
   "LISTINGS": {
     "PURPOSE": "ዓላማ",

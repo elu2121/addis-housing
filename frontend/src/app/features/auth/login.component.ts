@@ -13,6 +13,9 @@ import { AuthService } from '../../core/services/auth.service';
       <h1>{{ 'AUTH.LOGIN_TITLE' | translate }}</h1>
       <p class="subtitle">{{ 'PAGES.LOGIN_DESC' | translate }}</p>
 
+      @if (returnUrl()) {
+        <div class="alert-info">{{ 'AUTH.LOGIN_TO_SEE_DETAILS' | translate }}</div>
+      }
       @if (resetSuccess()) {
         <div class="alert-success">{{ 'AUTH.RESET_SUCCESS' | translate }}</div>
       }
@@ -42,7 +45,7 @@ import { AuthService } from '../../core/services/auth.service';
 
       <p class="switch-link">
         {{ 'AUTH.NO_ACCOUNT' | translate }}
-        <a routerLink="/register">{{ 'NAV.REGISTER' | translate }}</a>
+        <a routerLink="/register" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : null">{{ 'NAV.REGISTER' | translate }}</a>
       </p>
     </section>
   `,
@@ -53,6 +56,10 @@ import { AuthService } from '../../core/services/auth.service';
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-weight: 500; }
     .forgot-row { text-align: right; font-size: 0.875rem; }
     .forgot-row a { color: var(--ah-primary); font-weight: 500; text-decoration: none; }
+    .alert-info {
+      background: var(--ah-info-bg); color: var(--ah-info);
+      padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4);
+    }
     .alert-success {
       background: var(--ah-success-bg); color: var(--ah-success);
       padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4);
@@ -75,9 +82,11 @@ export class LoginComponent implements OnInit {
   readonly loading = signal(false);
   readonly errorMsg = signal('');
   readonly resetSuccess = signal(false);
+  readonly returnUrl = signal('');
 
   ngOnInit(): void {
     this.resetSuccess.set(this.route.snapshot.queryParamMap.get('reset') === '1');
+    this.returnUrl.set(this.route.snapshot.queryParamMap.get('returnUrl') ?? '');
   }
 
   submit(): void {
@@ -86,7 +95,7 @@ export class LoginComponent implements OnInit {
     this.auth.login({ identifier: this.identifier, password: this.password }).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/']);
+        this.router.navigateByUrl(this.returnUrl() || '/');
       },
       error: (err) => {
         this.loading.set(false);

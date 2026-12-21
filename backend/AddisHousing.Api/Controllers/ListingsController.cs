@@ -26,7 +26,7 @@ public class ListingsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetDetail(Guid id, CancellationToken cancellationToken)
     {
         var isAuthenticated = User.Identity?.IsAuthenticated ?? false;

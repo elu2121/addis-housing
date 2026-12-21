@@ -81,7 +81,8 @@
     "RESEND_CODE": "Resend Code",
     "VERIFY_PHONE_TITLE": "Verify Your Phone",
     "VERIFY_PHONE_DESC": "Enter the 6-digit SMS code sent to your phone number.",
-    "VERIFY_PHONE_BTN": "Verify Phone"
+    "VERIFY_PHONE_BTN": "Verify Phone",
+    "LOGIN_TO_SEE_DETAILS": "Please register or log in to see details."
   },
   "LISTINGS": {
     "PURPOSE": "Purpose",

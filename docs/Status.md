@@ -37,7 +37,7 @@ Checked against actual repository code on branch `feat/must-completion`.
 | FR-VER-03 | done | done | Status `None`/`Pending`/`Verified`/`Rejected` |
 | FR-VER-04 | done | done | Agent must be Verified before listing approval |
 | FR-VER-05 | done | done | ID photos stored outside `wwwroot`, 403 + audit log |
-| FR-VER-06 | partial | n/a | `PhotosDeletedAtUtc` column exists; automated 30-day cleanup job not scheduled |
+| FR-VER-06 | done | n/a | `VerificationPhotoCleanupService` deletes ID photos 30 days after decision + unit test |
 | FR-SRCH-01 | done | done | Search/filter approved listings in Addis Ababa |
 | FR-FAV-01 | done | done | Favorite and unfavorite listings |
 | FR-NOTIF-01 | done | done | In-app notifications + unread badge |

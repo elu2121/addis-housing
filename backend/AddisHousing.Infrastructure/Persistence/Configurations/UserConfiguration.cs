@@ -40,6 +40,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.IsEmailVerified)
             .HasDefaultValue(true);
 
+        // ValueGeneratedNever ensures EF Core always sends IsPhoneVerified on INSERT
+        // so false is never replaced by the SQL Server default (1) for existing rows.
+        builder.Property(u => u.IsPhoneVerified)
+            .HasDefaultValue(true)
+            .ValueGeneratedNever();
+
         builder.Property(u => u.IsActive)
             .HasDefaultValue(true);
 

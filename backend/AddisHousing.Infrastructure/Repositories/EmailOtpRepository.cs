@@ -23,6 +23,10 @@ public class EmailOtpRepository : IEmailOtpRepository
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<int> CountSentSinceAsync(Guid userId, string purpose, DateTime sinceUtc, CancellationToken cancellationToken = default) =>
+        _dbContext.EmailOtps
+            .CountAsync(x => x.UserId == userId && x.Purpose == purpose && x.CreatedAtUtc >= sinceUtc, cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _dbContext.SaveChangesAsync(cancellationToken);
 }

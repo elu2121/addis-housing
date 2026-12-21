@@ -117,4 +117,10 @@ app.MapControllers();
 
 await AdminSeeder.SeedAsync(app.Services);
 
+if (app.Environment.IsDevelopment() && args.Contains("--seed-demo"))
+{
+    await DemoDataSeeder.SeedAsync(app.Services);
+    return;
+}
+
 app.Run();

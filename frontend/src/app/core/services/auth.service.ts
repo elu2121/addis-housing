@@ -31,15 +31,15 @@ export class AuthService {
   readonly isOwner = computed(() => this.userSignal()?.isOwner ?? false);
   readonly isAdmin = computed(() => this.userSignal()?.isAdmin ?? false);
 
-  constructor() {
-    this.translate.setFallbackLang('en');
+  constructor() {}
+
+  getStoredLanguage(): 'en' | 'am' {
+    return this.loadStoredLanguage();
   }
 
-  initLanguage(): Promise<void> {
-    const saved = this.loadStoredLanguage();
-    this.langSignal.set(saved);
-    document.documentElement.lang = saved;
-    return firstValueFrom(this.translate.use(saved)).then(() => undefined);
+  applyInitialLanguage(lang: 'en' | 'am'): void {
+    this.langSignal.set(lang);
+    document.documentElement.lang = lang;
   }
 
   getToken(): string | null {

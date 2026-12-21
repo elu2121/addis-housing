@@ -1,8 +1,9 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthService } from './core/services/auth.service';
@@ -19,6 +20,17 @@ export const appConfig: ApplicationConfig = {
         suffix: '.json'
       })
     }),
-    provideAppInitializer(() => inject(AuthService).initLanguage())
+    provideAppInitializer(async () => {
+      const translate = inject(TranslateService);
+      const auth = inject(AuthService);
+      const saved = auth.getStoredLanguage();
+      translate.setFallbackLang('en');
+      try {
+        await firstValueFrom(translate.use(saved));
+      } catch {
+        // Do not block app bootstrap if translation loading fails.
+      }
+      auth.applyInitialLanguage(saved);
+    })
   ]
 };

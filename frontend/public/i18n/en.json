@@ -259,7 +259,10 @@
     "EXPIRES_ON": "Expires on",
     "INSPECTION_STATUS": "Inspection Status",
     "PAID": "Paid",
-    "UNPAID": "Unpaid"
+    "UNPAID": "Unpaid",
+    "TAB_ACTIVE": "Active",
+    "TAB_HISTORY": "History",
+    "EMPTY_HISTORY": "No rented, sold, expired, or hidden listings yet."
   },
   "ADMIN_CHECKER": {
     "CREATE_TITLE": "Create Checker Account",

@@ -259,7 +259,10 @@
     "EXPIRES_ON": "የሚያበቃበት ቀን",
     "INSPECTION_STATUS": "የፍተሻ ሁኔታ",
     "PAID": "ተከፍሏል",
-    "UNPAID": "አልተከፈለም"
+    "UNPAID": "አልተከፈለም",
+    "TAB_ACTIVE": "ንቁ",
+    "TAB_HISTORY": "ታሪክ",
+    "EMPTY_HISTORY": "እስካሁን የተከራዩ፣ የተሸጡ፣ ያበቁ ወይም የተደበቁ ዝርዝሮች የሉም።"
   },
   "ADMIN_CHECKER": {
     "CREATE_TITLE": "የተቆጣጣሪ መለያ ፍጠር",

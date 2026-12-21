@@ -25,6 +25,8 @@ public class Listing
     public PosterType PosterType { get; set; }
     public ListingStatus Status { get; set; } = ListingStatus.Pending;
     public ListingTier Tier { get; set; } = ListingTier.Free;
+    public int PeriodDays { get; set; } = 30;
+    public bool IsPaid { get; set; }
     public string? RejectionReason { get; set; }
     public DateTime? ApprovedAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; }

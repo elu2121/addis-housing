@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221093343_AddPhoneVerification";
+    public override string LastMigrationId => "20261221123734_AddListingPayments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -385,11 +385,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(4000)
                     .HasColumnType("nvarchar(4000)");
 
+                b.Property<bool>("IsPaid")
+                    .HasColumnType("bit");
+
                 b.Property<int>("NeighborhoodId")
                     .HasColumnType("int");
 
                 b.Property<Guid>("OwnerId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("PeriodDays")
+                    .HasColumnType("int");
 
                 b.Property<string>("PosterType")
                     .IsRequired()
@@ -462,6 +468,74 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("FacilityId");
 
                 b.ToTable("ListingFacilities");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPayment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("AmountEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("BaseAmountEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("CheckoutUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)")
+                    .HasDefaultValue("ETB");
+
+                b.Property<int>("DiscountPercent")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsRenewal")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("PeriodDays")
+                    .HasColumnType("int");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)")
+                    .HasDefaultValue("Pending");
+
+                b.Property<string>("TxRef")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime?>("VerifiedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId");
+
+                b.HasIndex("OwnerId");
+
+                b.HasIndex("TxRef")
+                    .IsUnique();
+
+                b.ToTable("ListingPayments");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPhoto", b =>
@@ -1179,6 +1253,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Facility");
 
                 b.Navigation("Listing");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPayment", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.User", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Listing");
+
+                b.Navigation("Owner");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPhoto", b =>

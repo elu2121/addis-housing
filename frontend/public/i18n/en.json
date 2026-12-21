@@ -230,7 +230,8 @@
     "AMOUNT": "Amount",
     "ALREADY_VERIFIED": "This payment was already verified.",
     "BACK_TO_LISTING": "Back to Listing",
-    "MISSING_REF": "No transaction reference was provided."
+    "MISSING_REF": "No transaction reference was provided.",
+    "TARGET_PUBLICATION": "Target publication: within 2 working days after payment and inspection."
   },
   "CHECKER": {
     "TITLE": "Checker Dashboard",

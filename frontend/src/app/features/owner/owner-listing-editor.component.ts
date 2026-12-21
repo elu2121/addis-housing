@@ -142,6 +142,7 @@ import { OwnerService } from '../../core/services/owner.service';
             <label class="field">
               <span>{{ 'PAYMENT.PERIOD' | translate }}</span>
               <select class="ah-input" name="periodDays" [(ngModel)]="periodDays" (ngModelChange)="loadQuote()">
+                <option [ngValue]="15">15 {{ 'PAYMENT.DAYS' | translate }}</option>
                 <option [ngValue]="30">30 {{ 'PAYMENT.DAYS' | translate }}</option>
                 <option [ngValue]="60">60 {{ 'PAYMENT.DAYS' | translate }}</option>
                 <option [ngValue]="90">90 {{ 'PAYMENT.DAYS' | translate }}</option>
@@ -156,6 +157,7 @@ import { OwnerService } from '../../core/services/owner.service';
             }
           </div>
 
+          <p class="ah-muted" style="margin: 0;">{{ 'PAYMENT.TARGET_PUBLICATION' | translate }}</p>
           <div class="action-bar">
             <button class="ah-btn ah-btn-primary" type="button" (click)="pay(item.status === 'Approved')">
               {{ (item.status === 'Approved' ? 'PAYMENT.RENEW_PAY' : 'PAYMENT.PAY_CHAPA') | translate }}
@@ -209,7 +211,7 @@ export class OwnerListingEditorComponent implements OnInit {
   readonly flowMsg = signal('');
   readonly err = signal('');
 
-  periodDays = 30;
+  periodDays = 15;
 
   title = '';
   description = '';

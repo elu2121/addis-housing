@@ -219,9 +219,50 @@ public class CheckerService : ICheckerService
             });
         }
 
+        var wasAvailable = !listing.IsHiddenForUnconfirmedAvailability;
+        if (wasAvailable != request.AvailabilityConfirmed)
+        {
+            inspection.OldAvailabilityConfirmed = wasAvailable;
+            inspection.NewAvailabilityConfirmed = request.AvailabilityConfirmed;
+            listing.IsHiddenForUnconfirmedAvailability = !request.AvailabilityConfirmed;
+
+            _dbContext.AuditLogs.Add(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ActorUserId = checkerId,
+                Action = "CheckerCorrectedAvailability",
+                TargetType = nameof(Listing),
+                TargetId = listingId.ToString(),
+                Reason = $"Availability {wasAvailable} -> {request.AvailabilityConfirmed}. Reason: {request.CorrectionReason ?? request.RejectionReason ?? request.Notes}",
+                CreatedAtUtc = now
+            });
+
+            _dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = listing.OwnerId,
+                Type = "CheckerCorrectedListing",
+                ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    listingId,
+                    listingTitle = listing.Title,
+                    field = "Availability",
+                    oldValue = wasAvailable,
+                    newValue = request.AvailabilityConfirmed,
+                    reason = request.CorrectionReason ?? request.RejectionReason ?? request.Notes
+                }),
+                LinkUrl = $"/owner/listings/{listingId}/edit",
+                IsRead = false,
+                CreatedAtUtc = now
+            });
+        }
+        else
+        {
+            inspection.OldAvailabilityConfirmed = wasAvailable;
+            inspection.NewAvailabilityConfirmed = request.AvailabilityConfirmed;
+        }
+
         inspection.VisitDate = request.VisitDate;
-        inspection.OldAvailabilityConfirmed = inspection.AvailabilityConfirmed;
-        inspection.NewAvailabilityConfirmed = request.AvailabilityConfirmed;
         inspection.AvailabilityConfirmed = request.AvailabilityConfirmed;
         inspection.PriceConfirmed = request.PriceConfirmed;
         inspection.RightToTransactConfirmed = request.RightToTransactConfirmed;

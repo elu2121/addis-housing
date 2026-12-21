@@ -190,6 +190,22 @@ public class AdminModerationService : IAdminModerationService
                 listing.RejectionReason = request.Reason.Trim();
                 listing.RejectedAtUtc = now;
                 listing.ResubmitDeadlineUtc = now.AddDays(10);
+                _dbContext.Notifications.Add(new Notification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = listing.OwnerId,
+                    Type = "ListingRejected",
+                    ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        listingId,
+                        listingTitle = listing.Title,
+                        reason = listing.RejectionReason,
+                        resubmitDeadlineUtc = listing.ResubmitDeadlineUtc
+                    }),
+                    LinkUrl = $"/owner/listings/{listingId}/edit",
+                    IsRead = false,
+                    CreatedAtUtc = now
+                });
                 await CloseOpenReportsAsync(listingId, cancellationToken);
                 break;
 

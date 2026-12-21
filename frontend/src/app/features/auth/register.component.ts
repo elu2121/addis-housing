@@ -154,10 +154,18 @@ export class RegisterComponent {
       },
       error: (err) => {
         this.loading.set(false);
+        if (err?.status === 0) {
+          this.errorMsg.set('Cannot reach server (http://localhost:5050). Make sure the backend API is running.');
+          return;
+        }
+        if (err?.status === 429) {
+          this.errorMsg.set('Too many requests. Please wait a minute and try again.');
+          return;
+        }
         const validationErrors = err?.error?.errors
           ? Object.values(err.error.errors).flat().join(' ')
           : null;
-        this.errorMsg.set(err?.error?.detail || err?.error?.error || validationErrors || 'Registration failed.');
+        this.errorMsg.set(err?.error?.detail || err?.error?.title || err?.error?.error || validationErrors || `Registration failed (HTTP ${err?.status || 'error'}).`);
       }
     });
   }

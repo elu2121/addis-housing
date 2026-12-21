@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using AddisHousing.Application.DTOs.Checker;
 using AddisHousing.Application.DTOs.Moderation;
 using AddisHousing.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -12,10 +13,12 @@ namespace AddisHousing.Api.Controllers;
 public class AdminController : ControllerBase
 {
     private readonly IAdminModerationService _adminService;
+    private readonly ICheckerService _checkerService;
 
-    public AdminController(IAdminModerationService adminService)
+    public AdminController(IAdminModerationService adminService, ICheckerService checkerService)
     {
         _adminService = adminService;
+        _checkerService = checkerService;
     }
 
     [HttpGet("dashboard")]
@@ -122,6 +125,35 @@ public class AdminController : ControllerBase
         {
             return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
         }
+
+        return NoContent();
+    }
+
+    [HttpPost("checkers")]
+    public async Task<IActionResult> CreateChecker([FromBody] CreateCheckerRequest request, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var result = await _checkerService.CreateCheckerAsync(adminId, request, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+
+        return StatusCode(result.StatusCode, new { id = result.Data });
+    }
+
+    [HttpPost("listings/{listingId:guid}/assign-checker")]
+    public async Task<IActionResult> AssignChecker(
+        Guid listingId,
+        [FromBody] AssignCheckerRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var result = await _checkerService.AssignCheckerAsync(adminId, listingId, request, cancellationToken);
+        if (!result.Succeeded)
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
 
         return NoContent();
     }

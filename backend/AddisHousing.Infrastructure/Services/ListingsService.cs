@@ -324,9 +324,21 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Only rejected listings can be resubmitted.");
         }
 
+        // One free correction and resubmission within 10 days of rejection.
+        var now = DateTime.UtcNow;
+        var withinDeadline = listing.ResubmitDeadlineUtc.HasValue && now <= listing.ResubmitDeadlineUtc.Value;
+        if (!listing.ResubmitUsed && withinDeadline)
+        {
+            listing.ResubmitUsed = true;
+        }
+        else if (!listing.IsPaid)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Payment Required", "The 10-day free resubmission window has expired or was already used. A new payment is required.");
+        }
+
         listing.Status = ListingStatus.Pending;
         listing.RejectionReason = null;
-        listing.UpdatedAtUtc = DateTime.UtcNow;
+        listing.UpdatedAtUtc = now;
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
@@ -352,6 +364,16 @@ public class ListingsService : IListingsService
         if (request.Status is not (ListingStatus.Rented or ListingStatus.Sold or ListingStatus.Inactive or ListingStatus.Approved))
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Owners may only set status to Rented, Sold, Inactive, or reactivate to Approved.");
+        }
+
+        if (listing.Status == ListingStatus.Sold)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Sold listings cannot be reactivated.");
+        }
+
+        if (request.Status == ListingStatus.Approved && listing.Status == ListingStatus.Rented)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Payment Required", "Rented listings require a new fee and inspection to be listed again.");
         }
 
         if (request.Status == ListingStatus.Approved && listing.Status != ListingStatus.Inactive)

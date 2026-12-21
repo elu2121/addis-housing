@@ -12,6 +12,7 @@ public class User
     public bool IsSeeker { get; set; }
     public bool IsOwner { get; set; }
     public bool IsAdmin { get; set; }
+    public bool IsChecker { get; set; }
     public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.None;
     public string PreferredLanguage { get; set; } = "en";
     public bool IsEmailVerified { get; set; } = true;

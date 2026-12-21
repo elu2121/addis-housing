@@ -35,7 +35,8 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             new Claim("FullName", user.FullName),
             new Claim("is_seeker", user.IsSeeker ? "true" : "false"),
             new Claim("is_owner", user.IsOwner ? "true" : "false"),
-            new Claim("is_admin", user.IsAdmin ? "true" : "false")
+            new Claim("is_admin", user.IsAdmin ? "true" : "false"),
+            new Claim("is_checker", user.IsChecker ? "true" : "false")
         };
 
         var token = new JwtSecurityToken(

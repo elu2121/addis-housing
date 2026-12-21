@@ -19,6 +19,7 @@ public class AppDbContext : DbContext
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
     public DbSet<ListingFacility> ListingFacilities => Set<ListingFacility>();
     public DbSet<ListingPayment> ListingPayments => Set<ListingPayment>();
+    public DbSet<ListingInspection> ListingInspections => Set<ListingInspection>();
     public DbSet<HousingNeed> HousingNeeds => Set<HousingNeed>();
     public DbSet<HousingNeedPropertyType> HousingNeedPropertyTypes => Set<HousingNeedPropertyType>();
     public DbSet<HousingNeedNeighborhood> HousingNeedNeighborhoods => Set<HousingNeedNeighborhood>();

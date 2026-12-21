@@ -180,6 +180,11 @@ public class ModerationTests
         var created = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s.Length, s)]);
         Assert.True(created.Succeeded);
 
+        var createdEntity = await db.Listings.FindAsync(created.Data!.Id);
+        createdEntity!.IsPaid = true;
+        createdEntity.InspectionStatus = InspectionStatus.Approved;
+        await db.SaveChangesAsync();
+
         var approved = await admin.ModerateListingAsync(adminId, created.Data!.Id, new ModerateListingRequest { Action = "Approve" });
         Assert.True(approved.Succeeded);
 

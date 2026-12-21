@@ -27,6 +27,11 @@ public class Listing
     public ListingTier Tier { get; set; } = ListingTier.Free;
     public int PeriodDays { get; set; } = 30;
     public bool IsPaid { get; set; }
+    public InspectionStatus InspectionStatus { get; set; } = InspectionStatus.None;
+    public Guid? AssignedCheckerId { get; set; }
+    public bool ResubmitUsed { get; set; }
+    public DateTime? RejectedAtUtc { get; set; }
+    public DateTime? ResubmitDeadlineUtc { get; set; }
     public string? RejectionReason { get; set; }
     public DateTime? ApprovedAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; }

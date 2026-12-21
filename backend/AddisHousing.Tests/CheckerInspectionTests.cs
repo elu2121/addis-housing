@@ -1,0 +1,137 @@
+using AddisHousing.Application.DTOs.Checker;
+using AddisHousing.Application.DTOs.Moderation;
+using AddisHousing.Application.Interfaces;
+using AddisHousing.Domain.Entities;
+using AddisHousing.Domain.Enums;
+using AddisHousing.Infrastructure.Persistence;
+using AddisHousing.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace AddisHousing.Tests;
+
+public class CheckerInspectionTests
+{
+    private sealed class FakePasswordHasher : IPasswordHasherService
+    {
+        public string HashPassword(User user, string password) => $"HASH:{password}";
+        public bool VerifyPassword(User user, string hashedPassword, string providedPassword) => hashedPassword == $"HASH:{providedPassword}";
+    }
+
+    private static (AppDbContext Db, CheckerService Checker, AdminModerationService Admin, Guid AdminId, Guid OwnerId, Guid CheckerId, Guid ListingId) CreateSut()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        var db = new AppDbContext(options);
+        db.Database.EnsureCreated();
+
+        var adminId = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var checkerId = Guid.NewGuid();
+        var listingId = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+
+        db.Users.AddRange(
+            new User { Id = adminId, FullName = "Admin", Email = "admin@t.com", IsAdmin = true, IsActive = true, CreatedAtUtc = now },
+            new User { Id = ownerId, FullName = "Owner", Email = "owner@t.com", IsOwner = true, VerificationStatus = VerificationStatus.Verified, IsActive = true, CreatedAtUtc = now },
+            new User { Id = checkerId, FullName = "Checker", Email = "checker@t.com", IsChecker = true, IsActive = true, CreatedAtUtc = now });
+
+        db.Listings.Add(new Listing
+        {
+            Id = listingId,
+            OwnerId = ownerId,
+            PropertyTypeId = 2,
+            NeighborhoodId = 1,
+            Title = "Pending Listing",
+            Description = "Desc",
+            Purpose = ListingPurpose.ForRent,
+            PriceEtb = 20000m,
+            PriceType = PriceType.PerMonth,
+            Bedrooms = 2,
+            AvailableFrom = DateOnly.FromDateTime(now),
+            PosterType = PosterType.Owner,
+            Status = ListingStatus.Pending,
+            Tier = ListingTier.Free,
+            IsPaid = false,
+            InspectionStatus = InspectionStatus.None,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        });
+
+        db.SaveChanges();
+        return (db, new CheckerService(db, new FakePasswordHasher()), new AdminModerationService(db), adminId, ownerId, checkerId, listingId);
+    }
+
+    [Fact]
+    public async Task Checker_CannotBeAssignedOrInspectOwnListing()
+    {
+        var (db, checker, _, adminId, ownerId, _, listingId) = CreateSut();
+        var owner = await db.Users.FindAsync(ownerId);
+        owner!.IsChecker = true;
+        await db.SaveChangesAsync();
+
+        var assign = await checker.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = ownerId });
+        Assert.False(assign.Succeeded);
+        Assert.Equal(400, assign.StatusCode);
+
+        var inspect = await checker.SubmitInspectionAsync(ownerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            Approve = true
+        });
+        Assert.False(inspect.Succeeded);
+        Assert.Equal(403, inspect.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminApproval_BlockedUntilPaidAndCheckerApproved()
+    {
+        var (db, checker, admin, adminId, _, checkerId, listingId) = CreateSut();
+
+        // Neither paid nor inspected -> blocked
+        var r1 = await admin.ModerateListingAsync(adminId, listingId, new ModerateListingRequest { Action = "Approve" });
+        Assert.False(r1.Succeeded);
+        Assert.Equal(400, r1.StatusCode);
+
+        // Paid but not inspected -> blocked
+        var listing = await db.Listings.FindAsync(listingId);
+        listing!.IsPaid = true;
+        await db.SaveChangesAsync();
+
+        var r2 = await admin.ModerateListingAsync(adminId, listingId, new ModerateListingRequest { Action = "Approve" });
+        Assert.False(r2.Succeeded);
+        Assert.Equal(400, r2.StatusCode);
+
+        // Assign and approve inspection -> Admin approval succeeds
+        await checker.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+        var insp = await checker.SubmitInspectionAsync(checkerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = true,
+            RightToTransactConfirmed = true,
+            Approve = true
+        });
+        Assert.True(insp.Succeeded);
+
+        var r3 = await admin.ModerateListingAsync(adminId, listingId, new ModerateListingRequest { Action = "Approve" });
+        Assert.True(r3.Succeeded);
+    }
+
+    [Fact]
+    public async Task AdminRejection_Sets10DayResubmitDeadline()
+    {
+        var (db, _, admin, adminId, _, _, listingId) = CreateSut();
+        var before = DateTime.UtcNow;
+
+        var rej = await admin.ModerateListingAsync(adminId, listingId, new ModerateListingRequest { Action = "Reject", Reason = "Blurry photos" });
+        Assert.True(rej.Succeeded);
+
+        var listing = await db.Listings.FindAsync(listingId);
+        Assert.Equal(ListingStatus.Rejected, listing!.Status);
+        Assert.NotNull(listing.RejectedAtUtc);
+        Assert.NotNull(listing.ResubmitDeadlineUtc);
+        Assert.True(listing.ResubmitDeadlineUtc!.Value >= before.AddDays(9.9));
+    }
+}

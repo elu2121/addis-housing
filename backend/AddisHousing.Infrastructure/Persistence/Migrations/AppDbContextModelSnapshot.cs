@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221123734_AddListingPayments";
+    public override string LastMigrationId => "20261221123942_AddCheckerAndInspection";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -368,6 +368,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("ApprovedAtUtc")
                     .HasColumnType("datetime2");
 
+                b.Property<Guid?>("AssignedCheckerId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateOnly>("AvailableFrom")
                     .HasColumnType("date");
 
@@ -384,6 +387,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(4000)
                     .HasColumnType("nvarchar(4000)");
+
+                b.Property<int>("InspectionStatus")
+                    .HasColumnType("int");
 
                 b.Property<bool>("IsPaid")
                     .HasColumnType("bit");
@@ -418,9 +424,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
 
+                b.Property<DateTime?>("RejectedAtUtc")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("RejectionReason")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
+
+                b.Property<DateTime?>("ResubmitDeadlineUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("ResubmitUsed")
+                    .HasColumnType("bit");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -468,6 +483,60 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("FacilityId");
 
                 b.ToTable("ListingFacilities");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingInspection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("AvailabilityConfirmed")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("CheckerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("InspectedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<bool>("PriceConfirmed")
+                    .HasColumnType("bit");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool>("RightToTransactConfirmed")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)")
+                    .HasDefaultValue("Assigned");
+
+                b.Property<DateOnly>("VisitDate")
+                    .HasColumnType("date");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CheckerId");
+
+                b.HasIndex("ListingId");
+
+                b.ToTable("ListingInspections");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.ListingPayment", b =>
@@ -975,6 +1044,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsAdmin")
                     .HasColumnType("bit");
 
+                b.Property<bool>("IsChecker")
+                    .HasColumnType("bit");
+
                 b.Property<bool>("IsEmailVerified")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bit")
@@ -1251,6 +1323,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Facility");
+
+                b.Navigation("Listing");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ListingInspection", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.User", "Checker")
+                    .WithMany()
+                    .HasForeignKey("CheckerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Checker");
 
                 b.Navigation("Listing");
             });

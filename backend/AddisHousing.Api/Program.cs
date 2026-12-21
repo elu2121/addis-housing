@@ -41,6 +41,7 @@ builder.Services.AddScoped<IEmailService, MailKitEmailService>();
 builder.Services.AddHttpClient<ISmsSender, AfroMessageSmsSender>();
 builder.Services.AddHttpClient<IChapaPaymentService, ChapaPaymentService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<ICheckerService, CheckerService>();
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -77,6 +78,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("SeekerOnly", policy => policy.RequireClaim("is_seeker", "true"));
     options.AddPolicy("OwnerOnly", policy => policy.RequireClaim("is_owner", "true"));
     options.AddPolicy("AdminOnly", policy => policy.RequireClaim("is_admin", "true"));
+    options.AddPolicy("CheckerOnly", policy => policy.RequireClaim("is_checker", "true"));
 });
 
 builder.Services.AddRateLimiter(options =>

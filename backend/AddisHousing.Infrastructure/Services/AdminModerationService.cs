@@ -160,6 +160,14 @@ public class AdminModerationService : IAdminModerationService
                 {
                     return ServiceResult<bool>.Fail(400, "Agent Verification Required", "An Agent must be Verified before their listings can be approved.");
                 }
+                if (!listing.IsPaid)
+                {
+                    return ServiceResult<bool>.Fail(400, "Payment Required", "Listing fee must be paid and verified before approval.");
+                }
+                if (listing.InspectionStatus != InspectionStatus.Approved)
+                {
+                    return ServiceResult<bool>.Fail(400, "Inspection Required", "Listing must be approved by a checker before Admin approval.");
+                }
                 listing.Status = ListingStatus.Approved;
                 listing.RejectionReason = null;
                 listing.ApprovedAtUtc = now;
@@ -172,6 +180,8 @@ public class AdminModerationService : IAdminModerationService
                 }
                 listing.Status = ListingStatus.Rejected;
                 listing.RejectionReason = request.Reason.Trim();
+                listing.RejectedAtUtc = now;
+                listing.ResubmitDeadlineUtc = now.AddDays(10);
                 await CloseOpenReportsAsync(listingId, cancellationToken);
                 break;
 

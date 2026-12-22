@@ -6,6 +6,10 @@ public class FeeQuoteDto
     public int PeriodDays { get; set; }
     public decimal BaseAmountEtb { get; set; }
     public int DiscountPercent { get; set; }
+    public string SelectedTier { get; set; } = "Free";
+    public decimal TierAddOnAmountEtb { get; set; }
+    public bool IsExpress { get; set; }
+    public decimal ExpressAddOnAmountEtb { get; set; }
     public decimal FinalAmountEtb { get; set; }
     public int PriorPaidDistinctListingsCount { get; set; }
     public string Currency { get; set; } = "ETB";
@@ -13,8 +17,10 @@ public class FeeQuoteDto
 
 public class InitializePaymentRequest
 {
-    public int PeriodDays { get; set; } = 30;
+    public int PeriodDays { get; set; } = 15;
     public bool IsRenewal { get; set; }
+    public string Tier { get; set; } = "Free";
+    public bool IsExpress { get; set; }
     public string? ReturnUrl { get; set; }
 }
 
@@ -24,6 +30,8 @@ public class InitializePaymentResponse
     public string TxRef { get; set; } = string.Empty;
     public decimal AmountEtb { get; set; }
     public int DiscountPercent { get; set; }
+    public decimal TierAddOnAmountEtb { get; set; }
+    public decimal ExpressAddOnAmountEtb { get; set; }
     public string Currency { get; set; } = "ETB";
     public string CheckoutUrl { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;

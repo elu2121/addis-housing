@@ -179,6 +179,10 @@ public class AdminModerationService : IAdminModerationService
                 listing.AvailabilityConfirmedAtUtc = now;
                 listing.AvailabilityReminderSentAtUtc = null;
                 listing.IsHiddenForUnconfirmedAvailability = false;
+                if (listing.IsExpress)
+                {
+                    listing.ExpressBoostUntilUtc = now.AddDays(3);
+                }
                 break;
 
             case "reject":

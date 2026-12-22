@@ -444,7 +444,8 @@ public class ListingsService : IListingsService
         {
             "price_asc" => items.OrderBy(x => x.PriceEtb),
             "price_desc" => items.OrderByDescending(x => x.PriceEtb),
-            _ => items.OrderByDescending(x => (int)x.Tier)
+            _ => items.OrderByDescending(x => x.ExpressBoostUntilUtc.HasValue && x.ExpressBoostUntilUtc.Value > now)
+                      .ThenByDescending(x => (int)x.Tier)
                       .ThenByDescending(x => x.ApprovedAtUtc ?? x.UpdatedAtUtc)
         };
 

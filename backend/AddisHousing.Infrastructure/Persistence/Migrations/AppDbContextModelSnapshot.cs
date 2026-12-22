@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222112854_AddDormFields";
+    public override string LastMigrationId => "20261222113610_AddTierAddOnAndExpress";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -457,10 +457,22 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("ExpiryReminderSentAtUtc")
                     .HasColumnType("datetime2");
 
+                b.Property<DateTime?>("ExpressBoostUntilUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("ExpressInspectionDeadlineUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("ExpressRefundNeeded")
+                    .HasColumnType("bit");
+
                 b.Property<int>("InspectionStatus")
                     .HasColumnType("int");
 
                 b.Property<bool>("IsDorm")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsExpress")
                     .HasColumnType("bit");
 
                 b.Property<bool>("IsHiddenForUnconfirmedAvailability")
@@ -661,6 +673,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("DiscountPercent")
                     .HasColumnType("int");
 
+                b.Property<decimal>("ExpressAddOnAmountEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<bool>("IsExpress")
+                    .HasColumnType("bit");
+
                 b.Property<bool>("IsRenewal")
                     .HasColumnType("bit");
 
@@ -673,12 +691,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PeriodDays")
                     .HasColumnType("int");
 
+                b.Property<int>("RequestedTier")
+                    .HasColumnType("int");
+
                 b.Property<string>("Status")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)")
                     .HasDefaultValue("Pending");
+
+                b.Property<decimal>("TierAddOnAmountEtb")
+                    .HasColumnType("decimal(18,2)");
 
                 b.Property<string>("TxRef")
                     .IsRequired()

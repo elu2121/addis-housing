@@ -26,7 +26,11 @@ public class Listing
     public PosterType PosterType { get; set; }
     public ListingStatus Status { get; set; } = ListingStatus.Pending;
     public ListingTier Tier { get; set; } = ListingTier.Free;
-    public int PeriodDays { get; set; } = 30;
+    public bool IsExpress { get; set; }
+    public DateTime? ExpressInspectionDeadlineUtc { get; set; }
+    public DateTime? ExpressBoostUntilUtc { get; set; }
+    public bool ExpressRefundNeeded { get; set; }
+    public int PeriodDays { get; set; } = 15;
     public bool IsPaid { get; set; }
     public InspectionStatus InspectionStatus { get; set; } = InspectionStatus.None;
     public Guid? AssignedCheckerId { get; set; }

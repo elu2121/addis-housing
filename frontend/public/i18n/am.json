@@ -239,7 +239,11 @@
     "FAKE_TITLE": "የልማት ሙከራ ክፍያ",
     "FAKE_NOTICE": "የሙከራ ክፍያ፣ እውነተኛ ገንዘብ አይደለም",
     "SIMULATE_SUCCESS": "ስኬትን አስመስል",
-    "SIMULATE_FAILURE": "ውድቀትን አስመስል"
+    "SIMULATE_FAILURE": "ውድቀትን አስመስል",
+    "TIER_ADDON": "የደረጃ ተጨማሪ ክፍያ",
+    "EXPRESS_LABEL": "አስቸኳይ (በ24 ሰዓት ፍተሻ፣ ለ3 ቀን ቀዳሚ)",
+    "EXPRESS_UNAVAILABLE": "ዛሬ አስቸኳይ አገልግሎት አይገኝም",
+    "URGENT_BADGE": "አስቸኳይ"
   },
   "ABOUT": {
     "TITLE": "ስለ አዲስ ሀውሲንግ",

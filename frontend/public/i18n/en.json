@@ -239,7 +239,11 @@
     "FAKE_TITLE": "Development Test Payment",
     "FAKE_NOTICE": "Test payment, no money",
     "SIMULATE_SUCCESS": "Simulate success",
-    "SIMULATE_FAILURE": "Simulate failure"
+    "SIMULATE_FAILURE": "Simulate failure",
+    "TIER_ADDON": "Tier Add-On",
+    "EXPRESS_LABEL": "Express / Urgent (24h inspection target, 3-day top boost)",
+    "EXPRESS_UNAVAILABLE": "Express unavailable today",
+    "URGENT_BADGE": "Urgent"
   },
   "ABOUT": {
     "TITLE": "About Addis Housing",

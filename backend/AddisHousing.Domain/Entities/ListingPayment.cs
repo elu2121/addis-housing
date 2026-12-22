@@ -14,6 +14,10 @@ public class ListingPayment
     public int PeriodDays { get; set; } = 30;
     public decimal BaseAmountEtb { get; set; }
     public int DiscountPercent { get; set; }
+    public ListingTier RequestedTier { get; set; } = ListingTier.Free;
+    public decimal TierAddOnAmountEtb { get; set; }
+    public bool IsExpress { get; set; }
+    public decimal ExpressAddOnAmountEtb { get; set; }
     public decimal AmountEtb { get; set; }
     public string Currency { get; set; } = "ETB";
     public PaymentStatus Status { get; set; } = PaymentStatus.Pending;

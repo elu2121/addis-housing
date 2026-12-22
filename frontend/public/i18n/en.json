@@ -248,7 +248,11 @@
     "TITLE": "Contact Us",
     "BODY": "Have a question or need help with a listing? Reach out to our team.",
     "LOCATION": "Location",
-    "EMAIL": "Email"
+    "EMAIL": "Email",
+    "NAME": "Full Name",
+    "CONTACT_INFO": "Email or Phone",
+    "SUBJECT": "Subject",
+    "MESSAGE": "Message"
   },
   "CHECKER": {
     "TITLE": "Checker Dashboard",

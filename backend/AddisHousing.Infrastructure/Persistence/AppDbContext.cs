@@ -31,6 +31,7 @@ public class AppDbContext : DbContext
     public DbSet<VerificationSubmission> VerificationSubmissions => Set<VerificationSubmission>();
     public DbSet<ListingReport> ListingReports => Set<ListingReport>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

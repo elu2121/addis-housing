@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221214834_AddListingAreaAndCheckerEdits";
+    public override string LastMigrationId => "20261222111807_AddContactMessages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -63,6 +63,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ActorUserId");
 
                 b.ToTable("AuditLogs");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.ContactMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ContactInfo")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("RepliedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ReplyNote")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.ToTable("ContactMessages");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.EmailOtp", b =>

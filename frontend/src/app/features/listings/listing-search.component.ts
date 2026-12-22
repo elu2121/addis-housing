@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ListingSearchParams, ListingSummary, ReferenceItem } from '../../core/models/listing.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -17,65 +17,87 @@ import { ListingService } from '../../core/services/listing.service';
     </section>
 
     <form class="ah-card filters-card" (ngSubmit)="search()">
-      <div class="filters-grid">
-        <label class="field">
-          <span>{{ 'LISTINGS.PURPOSE' | translate }}</span>
-          <select class="ah-input" name="purpose" [(ngModel)]="purpose">
-            <option value="">{{ 'COMMON.ALL' | translate }}</option>
-            <option value="ForRent">{{ 'LISTINGS.FOR_RENT' | translate }}</option>
-            <option value="ForSale">{{ 'LISTINGS.FOR_SALE' | translate }}</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>{{ 'LISTINGS.PROPERTY_TYPE' | translate }}</span>
-          <select class="ah-input" name="propertyTypeId" [(ngModel)]="propertyTypeId">
-            <option [ngValue]="null">{{ 'COMMON.ALL' | translate }}</option>
-            @for (pt of propertyTypes(); track pt.id) {
-              <option [ngValue]="pt.id">{{ auth.currentLang() === 'am' ? pt.nameAm : pt.nameEn }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="field">
-          <span>{{ 'LISTINGS.NEIGHBORHOOD' | translate }}</span>
-          <select class="ah-input" name="neighborhoodId" [(ngModel)]="neighborhoodId">
-            <option [ngValue]="null">{{ 'COMMON.ALL' | translate }}</option>
-            @for (n of neighborhoods(); track n.id) {
-              <option [ngValue]="n.id">{{ auth.currentLang() === 'am' ? n.nameAm : n.nameEn }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="field">
-          <span>{{ 'LISTINGS.MIN_BEDROOMS' | translate }}</span>
-          <input class="ah-input" type="number" min="0" name="minBedrooms" [(ngModel)]="minBedrooms" />
-        </label>
-
-        <label class="field">
-          <span>{{ 'LISTINGS.MIN_PRICE' | translate }}</span>
-          <input class="ah-input" type="number" min="0" name="minPriceEtb" [(ngModel)]="minPriceEtb" />
-        </label>
-
-        <label class="field">
-          <span>{{ 'LISTINGS.MAX_PRICE' | translate }}</span>
-          <input class="ah-input" type="number" min="0" name="maxPriceEtb" [(ngModel)]="maxPriceEtb" />
-        </label>
+      <div class="purpose-tabs" role="tablist">
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === ''" [class.ah-btn-outline]="purpose !== ''" (click)="setPurpose('')">
+          {{ 'COMMON.ALL' | translate }}
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === 'ForRent'" [class.ah-btn-outline]="purpose !== 'ForRent'" (click)="setPurpose('ForRent')">
+          {{ 'LISTINGS.FOR_RENT' | translate }}
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === 'ForSale'" [class.ah-btn-outline]="purpose !== 'ForSale'" (click)="setPurpose('ForSale')">
+          {{ 'LISTINGS.FOR_SALE' | translate }}
+        </button>
       </div>
 
-      <div class="facilities-row">
-        <span class="fac-label">{{ 'LISTINGS.FACILITIES' | translate }}:</span>
-        @for (f of facilities(); track f.id) {
-          <label class="fac-chip">
-            <input type="checkbox" [checked]="selectedFacilities().includes(f.id)" (change)="toggleFacility(f.id)" />
-            <span>{{ auth.currentLang() === 'am' ? f.nameAm : f.nameEn }}</span>
-          </label>
-        }
-      </div>
+      <div class="primary-row">
+        <select class="ah-input" name="neighborhoodId" [(ngModel)]="neighborhoodId" aria-label="Neighborhood">
+          <option [ngValue]="null">{{ 'LISTINGS.NEIGHBORHOOD' | translate }}: {{ 'COMMON.ALL' | translate }}</option>
+          @for (n of neighborhoods(); track n.id) {
+            <option [ngValue]="n.id">{{ auth.currentLang() === 'am' ? n.nameAm : n.nameEn }}</option>
+          }
+        </select>
 
-      <div class="filter-actions">
+        <select class="ah-input" name="propertyTypeId" [(ngModel)]="propertyTypeId" aria-label="Property type">
+          <option [ngValue]="null">{{ 'LISTINGS.PROPERTY_TYPE' | translate }}: {{ 'COMMON.ALL' | translate }}</option>
+          @for (pt of propertyTypes(); track pt.id) {
+            <option [ngValue]="pt.id">{{ auth.currentLang() === 'am' ? pt.nameAm : pt.nameEn }}</option>
+          }
+        </select>
+
+        <input class="ah-input" type="number" min="1" name="maxPriceEtb" [(ngModel)]="maxPriceEtb" [placeholder]="'LISTINGS.MAX_PRICE' | translate" />
+
+        <button class="ah-btn ah-btn-outline" type="button" (click)="showMore.set(!showMore())">
+          {{ showMore() ? 'Hide filters' : 'More filters' }}
+        </button>
+
         <button class="ah-btn ah-btn-primary" type="submit">{{ 'LISTINGS.SEARCH' | translate }}</button>
-        <button class="ah-btn ah-btn-outline" type="button" (click)="reset()">{{ 'COMMON.RESET' | translate }}</button>
+      </div>
+
+      @if (filterError()) {
+        <div class="err-msg">{{ filterError() }}</div>
+      }
+
+      @if (showMore()) {
+        <div class="more-panel">
+          <div class="filters-grid">
+            <label class="field">
+              <span>{{ 'LISTINGS.MIN_BEDROOMS' | translate }}</span>
+              <input class="ah-input" type="number" min="0" name="minBedrooms" [(ngModel)]="minBedrooms" />
+            </label>
+
+            <label class="field">
+              <span>{{ 'LISTINGS.MIN_PRICE' | translate }}</span>
+              <input class="ah-input" type="number" min="1" name="minPriceEtb" [(ngModel)]="minPriceEtb" />
+            </label>
+
+            <label class="field">
+              <span>{{ 'LISTINGS.MIN_AREA' | translate }}</span>
+              <input class="ah-input" type="number" min="1" name="minAreaSqm" [(ngModel)]="minAreaSqm" />
+            </label>
+
+            <label class="field">
+              <span>{{ 'LISTINGS.MAX_AREA' | translate }}</span>
+              <input class="ah-input" type="number" min="1" name="maxAreaSqm" [(ngModel)]="maxAreaSqm" />
+            </label>
+          </div>
+
+          <div class="facilities-row">
+            <span class="fac-label">{{ 'LISTINGS.FACILITIES' | translate }}:</span>
+            @for (f of facilities(); track f.id) {
+              <label class="fac-chip">
+                <input type="checkbox" [checked]="selectedFacilities().includes(f.id)" (change)="toggleFacility(f.id)" />
+                <span>{{ auth.currentLang() === 'am' ? f.nameAm : f.nameEn }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="meta-row">
+        <span class="result-count"><strong>{{ listings().length }}</strong> {{ listings().length === 1 ? 'listing' : 'listings' }}</span>
+        @if (hasActiveFilters()) {
+          <button class="ah-btn ah-btn-outline" type="button" (click)="reset()">{{ 'COMMON.RESET' | translate }}</button>
+        }
       </div>
     </form>
 
@@ -99,7 +121,12 @@ import { ListingService } from '../../core/services/listing.service';
             </div>
             <div class="card-body">
               <h3>{{ item.title }}</h3>
-              <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}</p>
+              <p class="meta">
+                {{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }}
+                · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }}
+                · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}
+                @if (item.areaSqm) { · {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }
+              </p>
               <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span class="price-type">/ {{ ('PRICE_TYPE.' + item.priceType) | translate }}</span></p>
             </div>
           </a>
@@ -110,17 +137,21 @@ import { ListingService } from '../../core/services/listing.service';
   styles: [`
     .search-header { margin: var(--ah-space-4) 0; }
     .subtitle { color: var(--ah-text-muted); margin: 0; }
-    .filters-card { margin-bottom: var(--ah-space-5); display: flex; flex-direction: column; gap: var(--ah-space-4); }
-    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ah-space-3); }
+    .filters-card { margin-bottom: var(--ah-space-5); display: flex; flex-direction: column; gap: var(--ah-space-3); }
+    .purpose-tabs { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
+    .primary-row { display: grid; grid-template-columns: 1fr 1fr 150px auto auto; gap: var(--ah-space-2); align-items: center; }
+    .more-panel { padding-top: var(--ah-space-3); border-top: 1px solid var(--ah-border); display: flex; flex-direction: column; gap: var(--ah-space-3); }
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ah-space-3); }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
     .facilities-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ah-space-2); }
     .fac-label { font-size: 0.875rem; font-weight: 600; }
     .fac-chip { display: inline-flex; align-items: center; gap: var(--ah-space-1); padding: var(--ah-space-1) var(--ah-space-2); border: 1px solid var(--ah-border); border-radius: var(--ah-radius-sm); font-size: 0.8125rem; cursor: pointer; }
-    .filter-actions { display: flex; gap: var(--ah-space-2); }
-    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--ah-space-4); }
-    .listing-card { padding: 0; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: box-shadow 0.15s ease; }
-    .listing-card:hover { box-shadow: var(--ah-shadow-md); }
-    .thumb-wrap { position: relative; height: 180px; background: var(--ah-bg); }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--ah-text-muted); }
+    .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-2) var(--ah-space-3); border-radius: var(--ah-radius-sm); font-size: 0.875rem; }
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--ah-space-4); }
+    .listing-card { padding: 0; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .listing-card:hover { transform: translateY(-2px); box-shadow: var(--ah-shadow-md); }
+    .thumb-wrap { position: relative; height: 190px; background: var(--ah-bg); }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-placeholder { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ah-text-muted); font-size: 0.875rem; }
     .tier-badge { position: absolute; top: var(--ah-space-2); left: var(--ah-space-2); background: var(--ah-surface); color: var(--ah-text); border: 1px solid var(--ah-border); }
@@ -132,11 +163,14 @@ import { ListingService } from '../../core/services/listing.service';
     .price { margin: var(--ah-space-2) 0 0; font-weight: 700; color: var(--ah-primary); }
     .price-type { font-weight: 400; font-size: 0.8125rem; color: var(--ah-text-muted); }
     .status-msg { text-align: center; color: var(--ah-text-muted); padding: var(--ah-space-5); }
+    @media (max-width: 820px) { .primary-row { grid-template-columns: 1fr; } }
   `]
 })
 export class ListingSearchComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   protected readonly listingService = inject(ListingService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly propertyTypes = signal<ReferenceItem[]>([]);
   readonly neighborhoods = signal<ReferenceItem[]>([]);
@@ -144,6 +178,8 @@ export class ListingSearchComponent implements OnInit {
   readonly listings = signal<ListingSummary[]>([]);
   readonly selectedFacilities = signal<number[]>([]);
   readonly loading = signal(false);
+  readonly showMore = signal(false);
+  readonly filterError = signal('');
 
   purpose = '';
   propertyTypeId: number | null = null;
@@ -151,11 +187,33 @@ export class ListingSearchComponent implements OnInit {
   minBedrooms: number | null = null;
   minPriceEtb: number | null = null;
   maxPriceEtb: number | null = null;
+  minAreaSqm: number | null = null;
+  maxAreaSqm: number | null = null;
+
+  readonly hasActiveFilters = computed(() =>
+    Boolean(this.purpose || this.propertyTypeId || this.neighborhoodId || this.minBedrooms || this.minPriceEtb || this.maxPriceEtb || this.minAreaSqm || this.maxAreaSqm || this.selectedFacilities().length)
+  );
 
   ngOnInit(): void {
     this.listingService.getPropertyTypes().subscribe((d) => this.propertyTypes.set(d));
     this.listingService.getNeighborhoods().subscribe((d) => this.neighborhoods.set(d));
     this.listingService.getFacilities().subscribe((d) => this.facilities.set(d));
+
+    const qp = this.route.snapshot.queryParamMap;
+    this.purpose = qp.get('purpose') || '';
+    if (qp.get('propertyTypeId')) this.propertyTypeId = Number(qp.get('propertyTypeId'));
+    if (qp.get('neighborhoodId')) this.neighborhoodId = Number(qp.get('neighborhoodId'));
+    if (qp.get('minPriceEtb')) this.minPriceEtb = Number(qp.get('minPriceEtb'));
+    if (qp.get('maxPriceEtb')) this.maxPriceEtb = Number(qp.get('maxPriceEtb'));
+    if (qp.get('minBedrooms')) this.minBedrooms = Number(qp.get('minBedrooms'));
+    if (qp.get('minAreaSqm')) this.minAreaSqm = Number(qp.get('minAreaSqm'));
+    if (qp.get('maxAreaSqm')) this.maxAreaSqm = Number(qp.get('maxAreaSqm'));
+
+    this.search();
+  }
+
+  setPurpose(p: string): void {
+    this.purpose = p;
     this.search();
   }
 
@@ -166,6 +224,35 @@ export class ListingSearchComponent implements OnInit {
   }
 
   search(): void {
+    this.filterError.set('');
+    if ((this.minPriceEtb != null && this.minPriceEtb <= 0) || (this.maxPriceEtb != null && this.maxPriceEtb <= 0)) {
+      this.filterError.set('Price must be greater than 0.');
+      return;
+    }
+    if (this.minPriceEtb != null && this.maxPriceEtb != null && this.minPriceEtb >= this.maxPriceEtb) {
+      this.filterError.set('Min price must be less than max price.');
+      return;
+    }
+    if (this.minAreaSqm != null && this.maxAreaSqm != null && this.minAreaSqm >= this.maxAreaSqm) {
+      this.filterError.set('Min area must be less than max area.');
+      return;
+    }
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        purpose: this.purpose || null,
+        propertyTypeId: this.propertyTypeId,
+        neighborhoodId: this.neighborhoodId,
+        minPriceEtb: this.minPriceEtb,
+        maxPriceEtb: this.maxPriceEtb,
+        minBedrooms: this.minBedrooms,
+        minAreaSqm: this.minAreaSqm,
+        maxAreaSqm: this.maxAreaSqm
+      },
+      queryParamsHandling: 'merge'
+    });
+
     this.loading.set(true);
     const params: ListingSearchParams = {
       purpose: this.purpose || undefined,
@@ -174,6 +261,8 @@ export class ListingSearchComponent implements OnInit {
       minBedrooms: this.minBedrooms ?? undefined,
       minPriceEtb: this.minPriceEtb ?? undefined,
       maxPriceEtb: this.maxPriceEtb ?? undefined,
+      minAreaSqm: this.minAreaSqm ?? undefined,
+      maxAreaSqm: this.maxAreaSqm ?? undefined,
       facilityIds: this.selectedFacilities()
     };
     this.listingService.searchListings(params).subscribe({
@@ -192,7 +281,10 @@ export class ListingSearchComponent implements OnInit {
     this.minBedrooms = null;
     this.minPriceEtb = null;
     this.maxPriceEtb = null;
+    this.minAreaSqm = null;
+    this.maxAreaSqm = null;
     this.selectedFacilities.set([]);
+    this.filterError.set('');
     this.search();
   }
 }

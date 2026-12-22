@@ -631,8 +631,8 @@ public class ListingsService : IListingsService
         IsHiddenForUnconfirmedAvailability = x.IsHiddenForUnconfirmedAvailability,
         OwnerVerified = x.Owner.VerificationStatus == VerificationStatus.Verified,
         OwnerPhone = includeOwnerPhone ? x.Owner.Phone : null,
-        SafetyNoticeEn = "View the property in person before paying anything. Addis Housing does not collect payments.",
-        SafetyNoticeAm = "ማንኛውንም ክፍያ ከመፈጸምዎ በፊት ቤቱን በአካል ይመልከቱ። አዲስ ሀውሲንግ ክፍያ አይሰበስብም።",
+        SafetyNoticeEn = "Before you pay or sign anything, visit the property and meet the owner in person. Addis Housing cannot take responsibility for agreements between owners and seekers. Report anything suspicious.",
+        SafetyNoticeAm = "ገንዘብ ከመክፈልዎ ወይም ከመፈረምዎ በፊት ቤቱን በአካል ይጎብኙ። Addis Housing በባለቤቶችና በፈላጊዎች መካከል ለሚደረግ ስምምነት ኃላፊነት አይወስድም። አጠራጣሪ ነገር ካዩ ሪፖርት ያድርጉ።",
         PrimaryPhotoUrl = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").FirstOrDefault(),
         PhotoUrls = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").ToList(),
         Facilities = x.Facilities.Select(f => new ReferenceItemDto

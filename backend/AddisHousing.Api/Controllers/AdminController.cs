@@ -4,6 +4,7 @@ using AddisHousing.Application.DTOs.Moderation;
 using AddisHousing.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AddisHousing.Api.Controllers;
 
@@ -14,11 +15,16 @@ public class AdminController : ControllerBase
 {
     private readonly IAdminModerationService _adminService;
     private readonly ICheckerService _checkerService;
+    private readonly AddisHousing.Infrastructure.Persistence.AppDbContext _db;
 
-    public AdminController(IAdminModerationService adminService, ICheckerService checkerService)
+    public AdminController(
+        IAdminModerationService adminService,
+        ICheckerService checkerService,
+        AddisHousing.Infrastructure.Persistence.AppDbContext db)
     {
         _adminService = adminService;
         _checkerService = checkerService;
+        _db = db;
     }
 
     [HttpGet("dashboard")]
@@ -156,5 +162,25 @@ public class AdminController : ControllerBase
             return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
 
         return NoContent();
+    }
+
+    [HttpGet("checkers/workload")]
+    public async Task<IActionResult> GetCheckerWorkload(CancellationToken cancellationToken)
+    {
+        var checkers = await _db.Users
+            .Where(u => u.IsChecker)
+            .Select(u => new
+            {
+                u.Id,
+                u.FullName,
+                u.Email,
+                u.IsActive,
+                openCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && (i.Status == AddisHousing.Domain.Enums.InspectionStatus.Assigned || i.Status == AddisHousing.Domain.Enums.InspectionStatus.PendingAssignment)),
+                completedCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && i.Status == AddisHousing.Domain.Enums.InspectionStatus.Approved),
+                rejectedCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && i.Status == AddisHousing.Domain.Enums.InspectionStatus.Rejected)
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(checkers);
     }
 }

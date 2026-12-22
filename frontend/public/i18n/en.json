@@ -4,7 +4,10 @@
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
   "NAV": {
+    "LANDING": "Home",
     "HOME": "Listings",
+    "ABOUT": "About us",
+    "CONTACT": "Contact",
     "HOUSING_NEEDS": "Housing Needs",
     "MY_LISTINGS": "My Listings",
     "CHECKER": "Checker",
@@ -236,6 +239,16 @@
     "FAKE_NOTICE": "Test payment, no money",
     "SIMULATE_SUCCESS": "Simulate success",
     "SIMULATE_FAILURE": "Simulate failure"
+  },
+  "ABOUT": {
+    "TITLE": "About Addis Housing",
+    "BODY": "Addis Housing is a trusted housing and accommodation platform for Addis Ababa, connecting seekers, verified owners, agents, and inspectors."
+  },
+  "CONTACT": {
+    "TITLE": "Contact Us",
+    "BODY": "Have a question or need help with a listing? Reach out to our team.",
+    "LOCATION": "Location",
+    "EMAIL": "Email"
   },
   "CHECKER": {
     "TITLE": "Checker Dashboard",

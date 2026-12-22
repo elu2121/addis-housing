@@ -88,11 +88,11 @@ import { ListingService } from '../../core/services/listing.service';
               @if (reportMsg()) { <p class="ok-msg">{{ reportMsg() }}</p> }
               @if (reportErr()) { <p class="err-msg">{{ reportErr() }}</p> }
               <select class="ah-input" name="reportReason" [(ngModel)]="reportReason">
-                <option value="SuspiciousPrice">Suspicious price</option>
-                <option value="FakeOrStolenPhotos">Fake or stolen photos</option>
-                <option value="AlreadyRented">Already rented</option>
-                <option value="AsksForMoneyBeforeViewing">Asks for money before viewing</option>
-                <option value="Other">Other</option>
+                <option [ngValue]="1">Suspicious price</option>
+                <option [ngValue]="2">Fake or stolen photos</option>
+                <option [ngValue]="3">Already rented</option>
+                <option [ngValue]="4">Asks for money before viewing</option>
+                <option [ngValue]="5">Other</option>
               </select>
               <textarea class="ah-input" name="reportNote" [(ngModel)]="reportNote" rows="2" placeholder="Optional note"></textarea>
               <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SUBMIT' | translate }}</button>
@@ -169,7 +169,7 @@ export class ListingDetailComponent implements OnInit {
   readonly isFavorited = signal(false);
   readonly showReport = signal(false);
 
-  reportReason = 'SuspiciousPrice';
+  reportReason: number | string = 1;
   reportNote = '';
   readonly reportMsg = signal('');
   readonly reportErr = signal('');
@@ -200,17 +200,24 @@ export class ListingDetailComponent implements OnInit {
 
   toggleFavorite(): void {
     const id = this.id();
+    this.reportErr.set('');
     if (this.isFavorited()) {
-      this.listingService.removeFavorite(id).subscribe({ next: () => this.isFavorited.set(false) });
+      this.listingService.removeFavorite(id).subscribe({
+        next: () => this.isFavorited.set(false),
+        error: (err) => this.reportErr.set(err?.error?.detail || 'Could not remove favorite.')
+      });
     } else {
-      this.listingService.addFavorite(id).subscribe({ next: () => this.isFavorited.set(true) });
+      this.listingService.addFavorite(id).subscribe({
+        next: () => this.isFavorited.set(true),
+        error: (err) => this.reportErr.set(err?.error?.detail || 'Could not save favorite.')
+      });
     }
   }
 
   submitReport(): void {
     this.reportMsg.set('');
     this.reportErr.set('');
-    this.listingService.reportListing(this.id(), { reason: this.reportReason, note: this.reportNote || undefined }).subscribe({
+    this.listingService.reportListing(this.id(), { reason: Number(this.reportReason) as unknown as string, note: this.reportNote || undefined }).subscribe({
       next: () => this.reportMsg.set('Report submitted.'),
       error: (err) => this.reportErr.set(err?.error?.detail || 'Could not submit report.')
     });

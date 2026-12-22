@@ -12,8 +12,17 @@
     </button>
 
     <nav class="nav-links" [class.open]="menuOpen()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+        {{ 'NAV.LANDING' | translate }}
+      </a>
       <a routerLink="/listings" routerLinkActive="active" (click)="closeMenu()">
         {{ 'NAV.HOME' | translate }}
+      </a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
+        {{ 'NAV.ABOUT' | translate }}
+      </a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">
+        {{ 'NAV.CONTACT' | translate }}
       </a>
 
       @if (auth.isSeeker()) {
@@ -75,24 +84,21 @@
       }
 
       <div class="nav-controls">
-        <div class="pill-switch" role="group" [attr.aria-label]="'THEME.LABEL' | translate">
-          <button type="button" [class.active]="theme.preference() === 'light'" (click)="switchTheme('light')">
-            {{ 'THEME.LIGHT' | translate }}
-          </button>
-          <button type="button" [class.active]="theme.preference() === 'dark'" (click)="switchTheme('dark')">
-            {{ 'THEME.DARK' | translate }}
-          </button>
-          <button type="button" [class.active]="theme.preference() === 'system'" (click)="switchTheme('system')">
-            {{ 'THEME.SYSTEM' | translate }}
-          </button>
-        </div>
+        <button
+          type="button"
+          class="ah-btn ah-btn-outline"
+          (click)="switchTheme(theme.preference() === 'dark' ? 'light' : 'dark')"
+          [attr.aria-label]="theme.preference() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+          style="padding: 4px 10px; font-size: 1rem;">
+          {{ theme.preference() === 'dark' ? '☀' : '☾' }}
+        </button>
 
         <div class="pill-switch" role="group" aria-label="Language">
           <button type="button" [class.active]="auth.currentLang() === 'en'" (click)="switchLanguage('en')">
-            {{ 'LANG.EN' | translate }}
+            EN
           </button>
           <button type="button" [class.active]="auth.currentLang() === 'am'" (click)="switchLanguage('am')">
-            {{ 'LANG.AM' | translate }}
+            አማ
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CheckerService } from '../../core/services/checker.service';
@@ -7,39 +8,71 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
 @Component({
   selector: 'app-checker-dashboard',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [DatePipe, FormsModule, TranslatePipe],
   template: `
-    <section class="ah-container" style="padding: var(--space-8) var(--space-4);">
-      <h1 class="ah-section-title">{{ 'CHECKER.TITLE' | translate }}</h1>
-      <p class="ah-muted" style="margin-bottom: var(--space-6);">{{ 'CHECKER.SUBTITLE' | translate }}</p>
+    <section class="ah-container" style="padding: var(--ah-space-5) var(--ah-space-4);">
+      <h1 style="margin: 0 0 var(--ah-space-1);">{{ 'CHECKER.TITLE' | translate }}</h1>
+      <p style="margin: 0 0 var(--ah-space-5); color: var(--ah-text-muted);">{{ 'CHECKER.SUBTITLE' | translate }}</p>
+
+      <div class="stats-grid">
+        <div class="ah-card stat-card"><span class="stat-label">Assigned</span><strong class="stat-val">{{ assignedCount() }}</strong></div>
+        <div class="ah-card stat-card"><span class="stat-label">Express</span><strong class="stat-val">{{ expressCount() }}</strong></div>
+        <div class="ah-card stat-card"><span class="stat-label">Completed</span><strong class="stat-val">{{ completedCount() }}</strong></div>
+        <div class="ah-card stat-card"><span class="stat-label">Rejected</span><strong class="stat-val">{{ rejectedCount() }}</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button type="button" class="ah-btn" [class.ah-btn-primary]="tab() === 'active'" [class.ah-btn-outline]="tab() !== 'active'" (click)="tab.set('active')">Active</button>
+          <button type="button" class="ah-btn" [class.ah-btn-primary]="tab() === 'completed'" [class.ah-btn-outline]="tab() !== 'completed'" (click)="tab.set('completed')">Completed</button>
+          <button type="button" class="ah-btn" [class.ah-btn-primary]="tab() === 'history'" [class.ah-btn-outline]="tab() !== 'history'" (click)="tab.set('history')">History</button>
+        </div>
+        <input class="ah-input" style="max-width: 260px;" type="text" [(ngModel)]="searchTerm" placeholder="Search title or neighborhood..." />
+      </div>
 
       @if (message()) {
-        <div class="ah-alert ah-alert-success" style="margin-bottom: var(--space-4);">{{ message() }}</div>
+        <div class="ok-msg">{{ message() }}</div>
       }
       @if (error()) {
-        <div class="ah-alert ah-alert-error" style="margin-bottom: var(--space-4);">{{ error() }}</div>
+        <div class="err-msg">{{ error() }}</div>
       }
 
       @if (loading()) {
-        <p class="ah-muted">{{ 'COMMON.LOADING' | translate }}</p>
-      } @else if (assignments().length === 0) {
-        <div class="ah-card" style="padding: var(--space-6);">
-          <p class="ah-muted">{{ 'CHECKER.NO_ASSIGNMENTS' | translate }}</p>
+        <p style="color: var(--ah-text-muted);">{{ 'COMMON.LOADING' | translate }}</p>
+      } @else if (filteredAssignments().length === 0) {
+        <div class="ah-card" style="padding: var(--ah-space-5);">
+          <p style="margin: 0; color: var(--ah-text-muted);">{{ 'CHECKER.NO_ASSIGNMENTS' | translate }}</p>
         </div>
       } @else {
-        <div style="display: grid; gap: var(--space-4);">
-          @for (item of assignments(); track item.inspectionId) {
-            <div class="ah-card" style="padding: var(--space-5);">
-              <div style="display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;">
+        <div style="display: grid; gap: var(--ah-space-4);">
+          @for (item of filteredAssignments(); track item.inspectionId) {
+            <div class="ah-card" style="padding: var(--ah-space-5);">
+              <div style="display: flex; justify-content: space-between; gap: var(--ah-space-4); flex-wrap: wrap;">
                 <div>
-                  <h2 style="margin: 0 0 var(--space-1);">{{ item.listingTitle }}</h2>
-                  <p class="ah-muted" style="margin: 0;">
-                    {{ item.neighborhood }} &middot; {{ item.purpose }} &middot; {{ item.priceEtb }} ETB
-                    @if (item.areaSqm) { &middot; {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }
+                  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <h2 style="margin: 0;">{{ item.listingTitle }}</h2>
+                    @if (item.isExpress) {
+                      <span class="ah-badge" style="background: var(--ah-primary); color: var(--ah-on-primary);">{{ 'PAYMENT.URGENT_BADGE' | translate }}</span>
+                    }
+                    <span class="ah-badge">{{ item.status }}</span>
+                  </div>
+                  <p style="margin: 4px 0 0; color: var(--ah-text-muted);">
+                    {{ item.neighborhood }} · {{ item.purpose }} · {{ item.priceEtb.toLocaleString() }} ETB
+                    @if (item.areaSqm) { · {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }
                   </p>
+                  @if (item.ownerName) {
+                    <p style="margin: 4px 0 0; font-size: 0.9rem;">
+                      <strong>{{ item.posterType || 'Owner' }}:</strong> {{ item.ownerName }}
+                      @if (item.ownerPhone) { · {{ item.ownerPhone }} }
+                    </p>
+                  }
+                  @if (item.isExpress && item.expressInspectionDeadlineUtc) {
+                    <p style="margin: 4px 0 0; font-size: 0.85rem; color: var(--ah-warning);">
+                      Deadline: {{ item.expressInspectionDeadlineUtc | date:'medium' }}
+                    </p>
+                  }
                 </div>
-                <div style="display: flex; align-items: center; gap: var(--space-3);">
-                  <span class="ah-badge">{{ item.status }}</span>
+                <div style="display: flex; align-items: center; gap: var(--ah-space-3);">
                   <button type="button" class="ah-btn ah-btn-primary" (click)="select(item)">
                     {{ 'CHECKER.INSPECT_BTN' | translate }}
                   </button>
@@ -47,38 +80,38 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
               </div>
 
               @if (selectedListingId() === item.listingId) {
-                <form (ngSubmit)="submit(item.listingId)" style="margin-top: var(--space-5); border-top: 1px solid var(--color-border); padding-top: var(--space-4); display: grid; gap: var(--space-3);">
-                  <label class="ah-label">
+                <form (ngSubmit)="submit(item.listingId)" class="inspect-form">
+                  <label class="field">
                     {{ 'CHECKER.VISIT_DATE' | translate }}
                     <input type="date" class="ah-input" name="visitDate" [(ngModel)]="visitDate" required />
                   </label>
-                  <label style="display: flex; gap: var(--space-2); align-items: center;">
+                  <label class="check">
                     <input type="checkbox" name="availabilityConfirmed" [(ngModel)]="availabilityConfirmed" />
                     {{ 'CHECKER.AVAILABILITY_CONFIRMED' | translate }}
                   </label>
-                  <label style="display: flex; gap: var(--space-2); align-items: center;">
+                  <label class="check">
                     <input type="checkbox" name="priceConfirmed" [(ngModel)]="priceConfirmed" />
                     {{ 'CHECKER.PRICE_CONFIRMED' | translate }}
                   </label>
-                  <label style="display: flex; gap: var(--space-2); align-items: center;">
+                  <label class="check">
                     <input type="checkbox" name="rightToTransactConfirmed" [(ngModel)]="rightToTransactConfirmed" />
                     {{ 'CHECKER.RIGHT_TO_TRANSACT' | translate }}
                   </label>
-                  <label class="ah-label">
+                  <label class="field">
                     {{ 'CHECKER.CORRECT_AREA' | translate }}
                     <input type="number" min="0.01" step="0.01" class="ah-input" name="correctedAreaSqm" [(ngModel)]="correctedAreaSqm" />
                   </label>
                   @if (correctedAreaSqm) {
-                    <label class="ah-label">
+                    <label class="field">
                       {{ 'CHECKER.CORRECTION_REASON' | translate }}
                       <input type="text" class="ah-input" name="correctionReason" [(ngModel)]="correctionReason" required />
                     </label>
                   }
-                  <label class="ah-label">
+                  <label class="field">
                     {{ 'CHECKER.NOTES' | translate }}
                     <textarea class="ah-input" name="notes" rows="3" [(ngModel)]="notes"></textarea>
                   </label>
-                  <label class="ah-label">
+                  <label class="field">
                     {{ 'CHECKER.DECISION' | translate }}
                     <select class="ah-input" name="approve" [(ngModel)]="approve">
                       <option [ngValue]="true">{{ 'CHECKER.APPROVE' | translate }}</option>
@@ -86,16 +119,16 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
                     </select>
                   </label>
                   @if (!approve) {
-                    <label class="ah-label">
+                    <label class="field">
                       {{ 'CHECKER.REJECTION_REASON' | translate }}
                       <input type="text" class="ah-input" name="rejectionReason" [(ngModel)]="rejectionReason" required />
                     </label>
                   }
-                  <div style="display: flex; gap: var(--space-3);">
+                  <div style="display: flex; gap: var(--ah-space-3);">
                     <button type="submit" class="ah-btn ah-btn-primary" [disabled]="submitting()">
                       {{ 'CHECKER.SUBMIT' | translate }}
                     </button>
-                    <button type="button" class="ah-btn ah-btn-secondary" (click)="selectedListingId.set(null)">
+                    <button type="button" class="ah-btn ah-btn-outline" (click)="selectedListingId.set(null)">
                       {{ 'COMMON.CANCEL' | translate }}
                     </button>
                   </div>
@@ -106,7 +139,20 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
         </div>
       }
     </section>
-  `
+  `,
+  styles: [`
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ah-space-3); margin-bottom: var(--ah-space-4); }
+    .stat-card { display: flex; flex-direction: column; gap: 4px; }
+    .stat-label { color: var(--ah-text-muted); font-size: 0.85rem; }
+    .stat-val { font-size: 1.6rem; color: var(--ah-primary); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--ah-space-3); flex-wrap: wrap; margin-bottom: var(--ah-space-4); }
+    .tabs { display: flex; gap: var(--ah-space-2); }
+    .inspect-form { margin-top: var(--ah-space-4); border-top: 1px solid var(--ah-border); padding-top: var(--ah-space-4); display: grid; gap: var(--ah-space-3); }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 500; }
+    .check { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; }
+    .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-3); }
+    .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-3); }
+  `]
 })
 export class CheckerDashboardComponent implements OnInit {
   private readonly checkerService = inject(CheckerService);
@@ -117,6 +163,27 @@ export class CheckerDashboardComponent implements OnInit {
   readonly selectedListingId = signal<string | null>(null);
   readonly message = signal<string | null>(null);
   readonly error = signal<string | null>(null);
+  readonly tab = signal<'active' | 'completed' | 'history'>('active');
+  searchTerm = '';
+
+  readonly assignedCount = computed(() => this.assignments().filter((x) => x.status === 'Assigned' || x.status === 'PendingAssignment').length);
+  readonly expressCount = computed(() => this.assignments().filter((x) => x.isExpress && x.status === 'Assigned').length);
+  readonly completedCount = computed(() => this.assignments().filter((x) => x.status === 'Approved').length);
+  readonly rejectedCount = computed(() => this.assignments().filter((x) => x.status === 'Rejected').length);
+
+  readonly filteredAssignments = computed(() => {
+    const q = this.searchTerm.trim().toLowerCase();
+    return this.assignments().filter((x) => {
+      const inTab = this.tab() === 'active'
+        ? (x.status === 'Assigned' || x.status === 'PendingAssignment')
+        : this.tab() === 'completed'
+          ? x.status === 'Approved'
+          : (x.status === 'Approved' || x.status === 'Rejected');
+      if (!inTab) return false;
+      if (!q) return true;
+      return x.listingTitle.toLowerCase().includes(q) || x.neighborhood.toLowerCase().includes(q);
+    });
+  });
 
   visitDate = new Date().toISOString().slice(0, 10);
   availabilityConfirmed = true;

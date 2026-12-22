@@ -43,7 +43,13 @@ export interface CheckerAssignment {
   priceEtb: number;
   areaSqm?: number;
   status: string;
+  posterType?: string;
+  ownerName?: string;
+  ownerPhone?: string | null;
+  isExpress?: boolean;
+  expressInspectionDeadlineUtc?: string | null;
   assignedAtUtc: string;
+  inspectedAtUtc?: string | null;
 }
 
 export interface SubmitInspectionPayload {

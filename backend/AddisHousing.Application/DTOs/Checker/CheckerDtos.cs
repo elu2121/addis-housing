@@ -67,5 +67,11 @@ public class CheckerAssignmentDto
     public decimal PriceEtb { get; set; }
     public decimal AreaSqm { get; set; }
     public string Status { get; set; } = string.Empty;
+    public string PosterType { get; set; } = string.Empty;
+    public string OwnerName { get; set; } = string.Empty;
+    public string? OwnerPhone { get; set; }
+    public bool IsExpress { get; set; }
+    public DateTime? ExpressInspectionDeadlineUtc { get; set; }
     public DateTime AssignedAtUtc { get; set; }
+    public DateTime? InspectedAtUtc { get; set; }
 }

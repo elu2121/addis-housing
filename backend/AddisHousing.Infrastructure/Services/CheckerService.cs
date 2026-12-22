@@ -106,6 +106,23 @@ public class CheckerService : ICheckerService
             CreatedAtUtc = now
         });
 
+        _dbContext.Notifications.Add(new Notification
+        {
+            Id = Guid.NewGuid(),
+            UserId = checker.Id,
+            Type = "CheckerAssigned",
+            ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                listingId,
+                listingTitle = listing.Title,
+                isExpress = listing.IsExpress,
+                deadlineUtc = listing.ExpressInspectionDeadlineUtc
+            }),
+            LinkUrl = "/checker",
+            IsRead = false,
+            CreatedAtUtc = now
+        });
+
         await _dbContext.SaveChangesAsync(cancellationToken);
         return ServiceResult<bool>.Ok(true);
     }
@@ -117,8 +134,10 @@ public class CheckerService : ICheckerService
         var items = await _dbContext.ListingInspections
             .AsNoTracking()
             .Include(x => x.Listing).ThenInclude(l => l.Neighborhood)
+            .Include(x => x.Listing).ThenInclude(l => l.Owner)
             .Where(x => x.CheckerId == checkerId)
-            .OrderByDescending(x => x.CreatedAtUtc)
+            .OrderByDescending(x => x.Listing.IsExpress)
+            .ThenByDescending(x => x.CreatedAtUtc)
             .Select(x => new CheckerAssignmentDto
             {
                 InspectionId = x.Id,
@@ -129,7 +148,13 @@ public class CheckerService : ICheckerService
                 PriceEtb = x.Listing.PriceEtb,
                 AreaSqm = x.Listing.AreaSqm,
                 Status = x.Status.ToString(),
-                AssignedAtUtc = x.CreatedAtUtc
+                PosterType = x.Listing.PosterType.ToString(),
+                OwnerName = x.Listing.Owner.FullName,
+                OwnerPhone = x.Listing.Owner.Phone,
+                IsExpress = x.Listing.IsExpress,
+                ExpressInspectionDeadlineUtc = x.Listing.ExpressInspectionDeadlineUtc,
+                AssignedAtUtc = x.CreatedAtUtc,
+                InspectedAtUtc = x.InspectedAtUtc
             })
             .ToListAsync(cancellationToken);
 

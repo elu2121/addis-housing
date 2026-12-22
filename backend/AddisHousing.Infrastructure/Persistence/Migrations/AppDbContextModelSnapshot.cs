@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222111807_AddContactMessages";
+    public override string LastMigrationId => "20261222112151_AddSeekerAvailabilityChecks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1096,6 +1096,74 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.SeekerAvailabilityCheck", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("AmountEtb")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid?>("AssignedCheckerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool?>("AvailableNow")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("CheckedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool?>("HouseExists")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsPaid")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Notes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool?>("OwnerMet")
+                    .HasColumnType("bit");
+
+                b.Property<string>("PhotoUrlsJson")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool?>("PriceConfirmed")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("SeekerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("TxRef")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId");
+
+                b.HasIndex("SeekerId");
+
+                b.ToTable("SeekerAvailabilityChecks");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.User", b =>
             {
                 b.Property<Guid>("Id")
@@ -1512,6 +1580,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.SeekerAvailabilityCheck", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.User", "Seeker")
+                    .WithMany()
+                    .HasForeignKey("SeekerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Listing");
+
+                b.Navigation("Seeker");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.VerificationSubmission", b =>

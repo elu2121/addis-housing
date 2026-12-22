@@ -32,6 +32,7 @@ public class AppDbContext : DbContext
     public DbSet<ListingReport> ListingReports => Set<ListingReport>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+    public DbSet<SeekerAvailabilityCheck> SeekerAvailabilityChecks => Set<SeekerAvailabilityCheck>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

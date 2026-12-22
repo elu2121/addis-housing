@@ -57,6 +57,14 @@ import { ListingService } from '../../core/services/listing.service';
           <div class="safety-notice">
             <strong>{{ 'LISTINGS.SAFETY_TITLE' | translate }}:</strong>
             {{ auth.currentLang() === 'am' ? item.safetyNoticeAm : item.safetyNoticeEn }}
+            @if (auth.isSeeker()) {
+              <div style="margin-top: var(--ah-space-2);">
+                <span>{{ 'SEEKER_CHECK.PROMPT' | translate }}</span>
+                <button type="button" class="ah-btn ah-btn-outline" style="margin-inline-start: 8px;" (click)="requestSeekerCheck()">
+                  {{ 'SEEKER_CHECK.BTN' | translate }}
+                </button>
+              </div>
+            }
           </div>
         </section>
 
@@ -237,5 +245,21 @@ export class ListingDetailComponent implements OnInit {
       next: () => this.inqMsg.set('Inquiry sent.'),
       error: (err) => this.inqErr.set(err?.error?.detail || 'Could not send inquiry.')
     });
+  }
+
+  requestSeekerCheck(): void {
+    this.reportErr.set('');
+    this.reportMsg.set('');
+    const returnUrl = encodeURIComponent(`${window.location.origin}/payments/verify`);
+    fetch(`${this.listingService.photoUrl('/api/seeker-checks/listings/' + this.id())}?returnUrl=${returnUrl}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${this.auth.getToken() || ''}` }
+    })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body?.detail || 'Could not start availability check.');
+        if (body?.checkoutUrl) window.location.href = body.checkoutUrl;
+      })
+      .catch((e) => this.reportErr.set(e?.message || 'Could not start availability check.'));
   }
 }

@@ -254,6 +254,10 @@
     "SUBJECT": "Subject",
     "MESSAGE": "Message"
   },
+  "SEEKER_CHECK": {
+    "PROMPT": "Want us to check it for you?",
+    "BTN": "Check this house for me (150 ETB)"
+  },
   "CHECKER": {
     "TITLE": "Checker Dashboard",
     "SUBTITLE": "Inspect assigned listings and submit your verification report.",

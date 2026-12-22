@@ -263,6 +263,17 @@
     "PROMPT": "Want us to check it for you?",
     "BTN": "Check this house for me (150 ETB)"
   },
+  "CHECK_PAGE": {
+    "TITLE": "Property Checker",
+    "SUBTITLE": "Enter a listing code to check if it was verified by Addis Housing and is still available.",
+    "PLACEHOLDER": "Listing code (GUID)",
+    "BTN": "Check",
+    "CHECKED_LABEL": "Checked by Addis Housing",
+    "CHECKED_DATE": "Check date",
+    "AVAILABLE_LABEL": "Currently available",
+    "YES": "Yes",
+    "NO": "No"
+  },
   "CHECKER": {
     "TITLE": "Checker Dashboard",
     "SUBTITLE": "Inspect assigned listings and submit your verification report.",

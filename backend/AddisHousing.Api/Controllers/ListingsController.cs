@@ -3,6 +3,7 @@ using AddisHousing.Application.DTOs.Listings;
 using AddisHousing.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AddisHousing.Api.Controllers;
 
@@ -217,5 +218,34 @@ public class ListingsController : ControllerBase
         }
 
         return StatusCode(result.StatusCode);
+    }
+
+    [HttpGet("{id:guid}/public-check")]
+    [AllowAnonymous]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> PublicCheck(
+        Guid id,
+        [FromServices] AddisHousing.Infrastructure.Persistence.AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var listing = await db.Listings
+            .Where(x => x.Id == id)
+            .Select(x => new
+            {
+                listingId = x.Id,
+                checkedByAddisHousing = x.InspectionStatus == AddisHousing.Domain.Enums.InspectionStatus.Approved,
+                checkedDateUtc = x.ApprovedAtUtc,
+                isAvailable = x.Status == AddisHousing.Domain.Enums.ListingStatus.Approved
+                    && !x.IsHiddenForUnconfirmedAvailability
+                    && (x.ExpiresAtUtc == null || x.ExpiresAtUtc > now),
+                availabilityConfirmedAtUtc = x.AvailabilityConfirmedAtUtc
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (listing is null)
+            return Problem(title: "Not Found", detail: "Listing code not found.", statusCode: StatusCodes.Status404NotFound);
+
+        return Ok(listing);
     }
 }

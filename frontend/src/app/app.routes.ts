@@ -13,6 +13,7 @@ import { VerifyEmailComponent } from './features/auth/verify-email.component';
 import { VerifyPhoneComponent } from './features/auth/verify-phone.component';
 import { AboutComponent } from './features/info/about.component';
 import { ContactComponent } from './features/info/contact.component';
+import { PublicCheckComponent } from './features/info/public-check.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
@@ -31,6 +32,7 @@ export const routes: Routes = [
   { path: '', component: LandingComponent },
   { path: 'about', component: AboutComponent },
   { path: 'contact', component: ContactComponent },
+  { path: 'check', component: PublicCheckComponent },
   { path: 'listings', component: ListingSearchComponent },
   { path: 'listings/:id', canActivate: [authGuard], component: ListingDetailComponent },
   { path: 'login', component: LoginComponent },

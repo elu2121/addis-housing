@@ -69,6 +69,10 @@ export class OwnerService {
     return this.http.get<VerifyPaymentResponse>(`${this.base}/api/payments/verify/${encodeURIComponent(txRef)}`);
   }
 
+  simulateFakePayment(txRef: string, success: boolean): Observable<{ txRef: string; success: boolean }> {
+    return this.http.post<{ txRef: string; success: boolean }>(`${this.base}/api/payments/fake/simulate`, { txRef, success });
+  }
+
   getListingInquiries(listingId: string): Observable<OwnerInquiry[]> {
     return this.http.get<OwnerInquiry[]>(`${this.base}/api/inquiries/listing/${listingId}`);
   }

@@ -231,7 +231,11 @@
     "ALREADY_VERIFIED": "ይህ ክፍያ ቀደም ብሎ ተረጋግጧል።",
     "BACK_TO_LISTING": "ወደ ዝርዝር ይመለሱ",
     "MISSING_REF": "የግብይት መለያ አልተሰጠም።",
-    "TARGET_PUBLICATION": "የታቀደ የማተሚያ ጊዜ፡ ከክፍያ እና ከፍተሻ በኋላ በ2 የስራ ቀናት ውስጥ።"
+    "TARGET_PUBLICATION": "የታቀደ የማተሚያ ጊዜ፡ ከክፍያ እና ከፍተሻ በኋላ በ2 የስራ ቀናት ውስጥ።",
+    "FAKE_TITLE": "የልማት ሙከራ ክፍያ",
+    "FAKE_NOTICE": "የሙከራ ክፍያ፣ እውነተኛ ገንዘብ አይደለም",
+    "SIMULATE_SUCCESS": "ስኬትን አስመስል",
+    "SIMULATE_FAILURE": "ውድቀትን አስመስል"
   },
   "CHECKER": {
     "TITLE": "የተቆጣጣሪ ዳሽቦርድ",

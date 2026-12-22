@@ -231,7 +231,11 @@
     "ALREADY_VERIFIED": "This payment was already verified.",
     "BACK_TO_LISTING": "Back to Listing",
     "MISSING_REF": "No transaction reference was provided.",
-    "TARGET_PUBLICATION": "Target publication: within 2 working days after payment and inspection."
+    "TARGET_PUBLICATION": "Target publication: within 2 working days after payment and inspection.",
+    "FAKE_TITLE": "Development Test Payment",
+    "FAKE_NOTICE": "Test payment, no money",
+    "SIMULATE_SUCCESS": "Simulate success",
+    "SIMULATE_FAILURE": "Simulate failure"
   },
   "CHECKER": {
     "TITLE": "Checker Dashboard",

@@ -38,7 +38,8 @@ Start both servers before testing:
 4. Change status to `Shortlisted`, `Contacted`, or `Selected` → confirm Seeker phone/email become visible.
 
 ## 6. Payment, Checker Inspection & Availability (`feat/inspection-payment`)
-1. **Owner Payment:** Open `/owner/listings/:id/edit` → switch duration between `30`, `60`, and `90` days → confirm base fee, owner discount %, and total update. Click **Pay with Chapa** → after redirect to `/payments/verify?tx_ref=...`, confirm status is verified (and retry works if pending).
+1. **Fake Payment Mode (Development only):** `appsettings.Development.json` sets `"Chapa:UseFake": true`. Open `/owner/listings/:id/edit` → verify 15-day fee (`100` ETB rent / `250` ETB sale) and discount → click **Pay with Chapa** → redirected to `/payments/fake` showing **"Test payment, no money"**. Click **Simulate success** or **Simulate failure** → redirected to `/payments/verify?tx_ref=...` which runs the same server-side verify & idempotency path as real Chapa. In Production, `Chapa:UseFake` is ignored and logged as an error.
+2. **Owner Payment:** On `/owner/listings/:id/edit`, verify only the 15-day period is offered and owner discount % updates after prior paid listings.
 2. **Admin Checker Management:** Log in as Admin → `/admin` → create a Checker account, copy the returned ID, select a pending listing from the queue (verify **Payment** and **Inspection** columns are visible), and assign the Checker.
 3. **Checker Inspection:** Log in as the Checker (`checker1@demo.example`) → open `/checker` → click **Inspect** on the assigned listing → fill visit date, checkboxes, notes, and Approve or Reject with reason.
 4. **Admin Approval:** Log in as Admin → approve the paid & checker-approved listing → confirm `Expires on` and `Availability confirmed on <date>` appear on the listing detail page.

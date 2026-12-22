@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
+import { FakePaymentComponent } from './features/payments/fake-payment.component';
 import { PaymentVerifyComponent } from './features/payments/payment-verify.component';
 import { ForgotPasswordComponent } from './features/auth/forgot-password.component';
 import { LoginComponent } from './features/auth/login.component';
@@ -45,6 +46,7 @@ export const routes: Routes = [
   { path: 'owner/listings/new', canActivate: [ownerGuard], component: OwnerListingEditorComponent },
   { path: 'owner/listings/:id/edit', canActivate: [ownerGuard], component: OwnerListingEditorComponent },
   { path: 'owner/listings/:id/inquiries', canActivate: [ownerGuard], component: OwnerInquiriesComponent },
+  { path: 'payments/fake', canActivate: [authGuard], component: FakePaymentComponent },
   { path: 'payments/verify', canActivate: [authGuard], component: PaymentVerifyComponent },
   { path: 'checker', canActivate: [checkerGuard], component: CheckerDashboardComponent },
   {

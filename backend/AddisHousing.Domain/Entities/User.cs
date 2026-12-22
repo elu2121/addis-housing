@@ -13,6 +13,11 @@ public class User
     public bool IsOwner { get; set; }
     public bool IsAdmin { get; set; }
     public bool IsChecker { get; set; }
+    public bool IsTrustedOrganization { get; set; }
+    public string? TrustedOrgName { get; set; }
+    public Guid? TrustedOrgApprovedByAdminId { get; set; }
+    public DateTime? TrustedOrgApprovedAtUtc { get; set; }
+    public string? TrustedOrgApprovalReason { get; set; }
     public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.None;
     public string PreferredLanguage { get; set; } = "en";
     public bool IsEmailVerified { get; set; } = true;

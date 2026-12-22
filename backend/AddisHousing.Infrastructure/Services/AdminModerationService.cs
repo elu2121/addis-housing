@@ -167,7 +167,7 @@ public class AdminModerationService : IAdminModerationService
                 {
                     return ServiceResult<bool>.Fail(400, "Payment Required", "Listing fee must be paid and verified before approval.");
                 }
-                if (listing.InspectionStatus != InspectionStatus.Approved)
+                if (listing.InspectionStatus != InspectionStatus.Approved && !listing.Owner.IsTrustedOrganization)
                 {
                     return ServiceResult<bool>.Fail(400, "Inspection Required", "Listing must be approved by a checker before Admin approval.");
                 }

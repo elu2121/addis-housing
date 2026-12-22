@@ -183,4 +183,44 @@ public class AdminController : ControllerBase
 
         return Ok(checkers);
     }
+
+    [HttpPatch("users/{userId:guid}/trusted-org")]
+    public async Task<IActionResult> SetTrustedOrganization(
+        Guid userId,
+        [FromBody] SetTrustedOrgRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null)
+            return Problem(title: "Not Found", detail: "User not found.", statusCode: StatusCodes.Status404NotFound);
+
+        if (string.IsNullOrWhiteSpace(request.Reason))
+            return Problem(title: "Validation Error", detail: "Reason is required.", statusCode: StatusCodes.Status400BadRequest);
+
+        var now = DateTime.UtcNow;
+        user.IsTrustedOrganization = request.IsTrustedOrganization;
+        user.TrustedOrgName = request.IsTrustedOrganization ? request.OrganizationName?.Trim() : null;
+        user.TrustedOrgApprovedByAdminId = request.IsTrustedOrganization ? adminId : null;
+        user.TrustedOrgApprovedAtUtc = request.IsTrustedOrganization ? now : null;
+        user.TrustedOrgApprovalReason = request.Reason.Trim();
+
+        _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = request.IsTrustedOrganization ? "GrantTrustedOrganization" : "RevokeTrustedOrganization",
+            TargetType = "User",
+            TargetId = userId.ToString(),
+            Reason = request.Reason.Trim(),
+            CreatedAtUtc = now
+        });
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return NoContent();
+    }
 }
+
+public record SetTrustedOrgRequest(bool IsTrustedOrganization, string? OrganizationName, string Reason);

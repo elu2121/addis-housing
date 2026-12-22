@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222113610_AddTierAddOnAndExpress";
+    public override string LastMigrationId => "20261222125644_AddTrustedOrganizations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1247,6 +1247,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsSeeker")
                     .HasColumnType("bit");
 
+                b.Property<bool>("IsTrustedOrganization")
+                    .HasColumnType("bit");
+
                 b.Property<string>("PasswordHash")
                     .IsRequired()
                     .HasMaxLength(512)
@@ -1262,6 +1265,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(5)
                     .HasColumnType("nvarchar(5)")
                     .HasDefaultValue("en");
+
+                b.Property<string>("TrustedOrgApprovalReason")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("TrustedOrgApprovedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("TrustedOrgApprovedByAdminId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("TrustedOrgName")
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("VerificationStatus")
                     .IsRequired()

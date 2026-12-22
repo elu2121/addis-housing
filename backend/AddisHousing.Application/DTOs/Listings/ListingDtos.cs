@@ -50,6 +50,14 @@ public class CreateListingRequest
     [Required]
     public PosterType PosterType { get; set; }
 
+    public bool IsDorm { get; set; }
+    public int? DormTotalBeds { get; set; }
+    public decimal? DormPricePerBed { get; set; }
+    [MaxLength(20)]
+    public string? DormGenderPolicy { get; set; }
+    [MaxLength(200)]
+    public string? DormAllowedPurposes { get; set; }
+
     public List<int> FacilityIds { get; set; } = [];
 }
 
@@ -108,6 +116,11 @@ public class ListingDetailDto : ListingSummaryDto
     public DateTime? ExpiresAtUtc { get; set; }
     public DateTime? AvailabilityConfirmedAtUtc { get; set; }
     public bool IsHiddenForUnconfirmedAvailability { get; set; }
+    public bool IsDorm { get; set; }
+    public int? DormTotalBeds { get; set; }
+    public decimal? DormPricePerBed { get; set; }
+    public string? DormGenderPolicy { get; set; }
+    public string? DormAllowedPurposes { get; set; }
     public bool OwnerVerified { get; set; }
     public string? OwnerPhone { get; set; } // Masked for unauthenticated guests (FR-INQ-04)
     public string SafetyNoticeEn { get; set; } = string.Empty;

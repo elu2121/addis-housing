@@ -27,6 +27,9 @@ import { ListingService } from '../../core/services/listing.service';
         <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === 'ForSale'" [class.ah-btn-outline]="purpose !== 'ForSale'" (click)="setPurpose('ForSale')">
           {{ 'LISTINGS.FOR_SALE' | translate }}
         </button>
+        <button type="button" class="ah-btn" [class.ah-btn-outline]="true" (click)="setPurpose('ForRent')">
+          {{ 'LISTINGS.SHORT_TERM' | translate }}
+        </button>
       </div>
 
       <div class="primary-row">

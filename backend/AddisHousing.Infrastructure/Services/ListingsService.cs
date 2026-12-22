@@ -148,6 +148,11 @@ public class ListingsService : IListingsService
             AvailableFrom = request.AvailableFrom,
             AvailableUntil = request.AvailableUntil,
             PosterType = request.PosterType,
+            IsDorm = request.IsDorm,
+            DormTotalBeds = request.DormTotalBeds,
+            DormPricePerBed = request.DormPricePerBed,
+            DormGenderPolicy = request.DormGenderPolicy,
+            DormAllowedPurposes = request.DormAllowedPurposes,
             Status = ListingStatus.Pending,
             Tier = ListingTier.Free,
             CreatedAtUtc = now,
@@ -227,6 +232,11 @@ public class ListingsService : IListingsService
         listing.AvailableFrom = request.AvailableFrom;
         listing.AvailableUntil = request.AvailableUntil;
         listing.PosterType = request.PosterType;
+        listing.IsDorm = request.IsDorm;
+        listing.DormTotalBeds = request.DormTotalBeds;
+        listing.DormPricePerBed = request.DormPricePerBed;
+        listing.DormGenderPolicy = request.DormGenderPolicy;
+        listing.DormAllowedPurposes = request.DormAllowedPurposes;
         listing.UpdatedAtUtc = DateTime.UtcNow;
 
         listing.Facilities.Clear();
@@ -629,6 +639,11 @@ public class ListingsService : IListingsService
         ExpiresAtUtc = x.ExpiresAtUtc,
         AvailabilityConfirmedAtUtc = x.AvailabilityConfirmedAtUtc,
         IsHiddenForUnconfirmedAvailability = x.IsHiddenForUnconfirmedAvailability,
+        IsDorm = x.IsDorm,
+        DormTotalBeds = x.DormTotalBeds,
+        DormPricePerBed = x.DormPricePerBed,
+        DormGenderPolicy = x.DormGenderPolicy,
+        DormAllowedPurposes = x.DormAllowedPurposes,
         OwnerVerified = x.Owner.VerificationStatus == VerificationStatus.Verified,
         OwnerPhone = includeOwnerPhone ? x.Owner.Phone : null,
         SafetyNoticeEn = "Before you pay or sign anything, visit the property and meet the owner in person. Addis Housing cannot take responsibility for agreements between owners and seekers. Report anything suspicious.",

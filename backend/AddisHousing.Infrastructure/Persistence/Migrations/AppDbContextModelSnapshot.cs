@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222112151_AddSeekerAvailabilityChecks";
+    public override string LastMigrationId => "20261222112854_AddDormFields";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -439,6 +439,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(4000)
                     .HasColumnType("nvarchar(4000)");
 
+                b.Property<string>("DormAllowedPurposes")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("DormGenderPolicy")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<decimal?>("DormPricePerBed")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int?>("DormTotalBeds")
+                    .HasColumnType("int");
+
                 b.Property<DateTime?>("ExpiresAtUtc")
                     .HasColumnType("datetime2");
 
@@ -447,6 +459,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("InspectionStatus")
                     .HasColumnType("int");
+
+                b.Property<bool>("IsDorm")
+                    .HasColumnType("bit");
 
                 b.Property<bool>("IsHiddenForUnconfirmedAvailability")
                     .HasColumnType("bit");

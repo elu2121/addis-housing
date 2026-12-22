@@ -41,6 +41,11 @@ public class Listing
     public DateTime? AvailabilityReminderSentAtUtc { get; set; }
     public bool IsHiddenForUnconfirmedAvailability { get; set; }
     public bool RequiresNewInspectionOnRenew { get; set; }
+    public bool IsDorm { get; set; }
+    public int? DormTotalBeds { get; set; }
+    public decimal? DormPricePerBed { get; set; }
+    public string? DormGenderPolicy { get; set; }
+    public string? DormAllowedPurposes { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 

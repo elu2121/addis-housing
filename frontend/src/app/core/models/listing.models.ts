@@ -33,6 +33,11 @@ export interface ListingDetail extends ListingSummary {
   expiresAtUtc?: string | null;
   availabilityConfirmedAtUtc?: string | null;
   isHiddenForUnconfirmedAvailability?: boolean;
+  isDorm?: boolean;
+  dormTotalBeds?: number | null;
+  dormPricePerBed?: number | null;
+  dormGenderPolicy?: string | null;
+  dormAllowedPurposes?: string | null;
   ownerVerified: boolean;
   ownerPhone?: string | null;
   safetyNoticeEn: string;

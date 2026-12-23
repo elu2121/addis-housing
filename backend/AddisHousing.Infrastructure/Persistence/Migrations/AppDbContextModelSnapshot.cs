@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222125644_AddTrustedOrganizations";
+    public override string LastMigrationId => "20261223081039_AddFeeSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -249,6 +249,67 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ListingId");
 
                 b.ToTable("Favorites");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.FeeSetting", b =>
+            {
+                b.Property<string>("Key")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<bool>("IsPercent")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("UpdatedByAdminId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Value")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Key");
+
+                b.ToTable("FeeSettings");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.FeeSettingChangeLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("ChangedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("ChangedByAdminId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<decimal>("NewValue")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("OldValue")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.HasKey("Id");
+
+                b.ToTable("FeeSettingChangeLogs");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.HousingNeed", b =>

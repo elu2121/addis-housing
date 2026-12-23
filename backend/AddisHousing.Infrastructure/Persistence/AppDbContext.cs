@@ -33,6 +33,8 @@ public class AppDbContext : DbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<SeekerAvailabilityCheck> SeekerAvailabilityChecks => Set<SeekerAvailabilityCheck>();
+    public DbSet<FeeSetting> FeeSettings => Set<FeeSetting>();
+    public DbSet<FeeSettingChangeLog> FeeSettingChangeLogs => Set<FeeSettingChangeLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

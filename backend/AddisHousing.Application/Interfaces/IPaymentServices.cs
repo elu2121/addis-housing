@@ -21,7 +21,7 @@ public interface IChapaPaymentService
 
 public interface IPaymentService
 {
-    Task<ServiceResult<FeeQuoteDto>> GetFeeQuoteAsync(Guid ownerId, Guid listingId, int periodDays, CancellationToken cancellationToken = default);
+    Task<ServiceResult<FeeQuoteDto>> GetFeeQuoteAsync(Guid ownerId, Guid listingId, int periodDays, string tier = "Free", bool isExpress = false, CancellationToken cancellationToken = default);
     Task<ServiceResult<InitializePaymentResponse>> InitializePaymentAsync(Guid ownerId, Guid listingId, InitializePaymentRequest request, CancellationToken cancellationToken = default);
     Task<ServiceResult<VerifyPaymentResponse>> VerifyPaymentAsync(Guid requesterId, string txRef, CancellationToken cancellationToken = default);
 }

@@ -20,12 +20,17 @@ public class PaymentsController : ControllerBase
 
     [HttpGet("listings/{id:guid}/fee-quote")]
     [Authorize(Policy = "OwnerOnly")]
-    public async Task<IActionResult> GetFeeQuote(Guid id, [FromQuery] int periodDays = 30, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetFeeQuote(
+        Guid id,
+        [FromQuery] int periodDays = 15,
+        [FromQuery] string tier = "Free",
+        [FromQuery] bool isExpress = false,
+        CancellationToken cancellationToken = default)
     {
         if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
             return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
 
-        var result = await _paymentService.GetFeeQuoteAsync(ownerId, id, periodDays, cancellationToken);
+        var result = await _paymentService.GetFeeQuoteAsync(ownerId, id, periodDays, tier, isExpress, cancellationToken);
         if (!result.Succeeded)
             return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
 

@@ -28,6 +28,8 @@ public class PaymentService : IPaymentService
         Guid ownerId,
         Guid listingId,
         int periodDays,
+        string tier = "Free",
+        bool isExpress = false,
         CancellationToken cancellationToken = default)
     {
         if (periodDays != 15)
@@ -42,8 +44,31 @@ public class PaymentService : IPaymentService
         if (listing.OwnerId != ownerId)
             return ServiceResult<FeeQuoteDto>.Fail(403, "Forbidden", "You do not own this listing.");
 
+        var parsedTier = Enum.TryParse<ListingTier>(tier, ignoreCase: true, out var t) ? t : ListingTier.Free;
+        var purposeKey = listing.Purpose == ListingPurpose.ForSale ? "Sale" : "Rent";
         var baseAmount = GetBaseFee(listing.Purpose, periodDays);
-        // Discount counts distinct previously paid listings (not renewals).
+        var tierAddOn = parsedTier switch
+        {
+            ListingTier.Featured => _configuration.GetValue($"Fees:TierAddOn:{purposeKey}:Featured", listing.Purpose == ListingPurpose.ForSale ? 100m : 50m),
+            ListingTier.Premium => _configuration.GetValue($"Fees:TierAddOn:{purposeKey}:Premium", listing.Purpose == ListingPurpose.ForSale ? 200m : 100m),
+            _ => 0m
+        };
+
+        if (isExpress)
+        {
+            var dailyLimit = _configuration.GetValue("Express:DailyLimit", 10);
+            var todayStart = DateTime.UtcNow.Date;
+            var usedToday = await _dbContext.ListingPayments
+                .CountAsync(x => x.IsExpress && x.Status != PaymentStatus.Failed && x.CreatedAtUtc >= todayStart, cancellationToken);
+            if (usedToday >= dailyLimit)
+                return ServiceResult<FeeQuoteDto>.Fail(400, "Express Unavailable", "Express unavailable today.");
+        }
+
+        var expressAddOn = isExpress
+            ? _configuration.GetValue($"Fees:Express:{purposeKey}", listing.Purpose == ListingPurpose.ForSale ? 600m : 300m)
+            : 0m;
+
+        // Discount counts distinct previously paid listings (not renewals) and applies to (base + tier) only, never Express.
         var priorDistinctPaid = await _dbContext.ListingPayments
             .Where(x => x.OwnerId == ownerId && x.Status == PaymentStatus.Paid && !x.IsRenewal && x.ListingId != listingId)
             .Select(x => x.ListingId)
@@ -51,7 +76,9 @@ public class PaymentService : IPaymentService
             .CountAsync(cancellationToken);
 
         var discountPercent = CalculateDiscountPercent(priorDistinctPaid);
-        var finalAmount = Math.Round(baseAmount * (100 - discountPercent) / 100m, 2);
+        var discountableSubtotal = baseAmount + tierAddOn;
+        var discountedSubtotal = Math.Round(discountableSubtotal * (100 - discountPercent) / 100m, 2);
+        var finalAmount = discountedSubtotal + expressAddOn;
 
         return ServiceResult<FeeQuoteDto>.Ok(new FeeQuoteDto
         {
@@ -59,6 +86,10 @@ public class PaymentService : IPaymentService
             PeriodDays = periodDays,
             BaseAmountEtb = baseAmount,
             DiscountPercent = discountPercent,
+            SelectedTier = parsedTier.ToString(),
+            TierAddOnAmountEtb = tierAddOn,
+            IsExpress = isExpress,
+            ExpressAddOnAmountEtb = expressAddOn,
             FinalAmountEtb = finalAmount,
             PriorPaidDistinctListingsCount = priorDistinctPaid,
             Currency = "ETB"
@@ -71,7 +102,7 @@ public class PaymentService : IPaymentService
         InitializePaymentRequest request,
         CancellationToken cancellationToken = default)
     {
-        var quoteResult = await GetFeeQuoteAsync(ownerId, listingId, request.PeriodDays, cancellationToken);
+        var quoteResult = await GetFeeQuoteAsync(ownerId, listingId, request.PeriodDays, request.Tier, request.IsExpress, cancellationToken);
         if (!quoteResult.Succeeded || quoteResult.Data is null)
             return ServiceResult<InitializePaymentResponse>.Fail(quoteResult.StatusCode, quoteResult.ErrorTitle!, quoteResult.ErrorDetail!);
 
@@ -108,6 +139,7 @@ public class PaymentService : IPaymentService
         if (!init.Succeeded || string.IsNullOrWhiteSpace(init.CheckoutUrl))
             return ServiceResult<InitializePaymentResponse>.Fail(502, "Payment Provider Error", init.ErrorMessage ?? "Could not initialize payment.");
 
+        var parsedTier = Enum.TryParse<ListingTier>(quote.SelectedTier, ignoreCase: true, out var pt) ? pt : ListingTier.Free;
         var payment = new ListingPayment
         {
             Id = Guid.NewGuid(),
@@ -117,6 +149,10 @@ public class PaymentService : IPaymentService
             PeriodDays = request.PeriodDays,
             BaseAmountEtb = quote.BaseAmountEtb,
             DiscountPercent = quote.DiscountPercent,
+            RequestedTier = parsedTier,
+            TierAddOnAmountEtb = quote.TierAddOnAmountEtb,
+            IsExpress = quote.IsExpress,
+            ExpressAddOnAmountEtb = quote.ExpressAddOnAmountEtb,
             AmountEtb = quote.FinalAmountEtb,
             Currency = "ETB",
             Status = PaymentStatus.Pending,
@@ -145,6 +181,50 @@ public class PaymentService : IPaymentService
         string txRef,
         CancellationToken cancellationToken = default)
     {
+        if (txRef.StartsWith("SC-", StringComparison.Ordinal))
+        {
+            var check = await _dbContext.SeekerAvailabilityChecks
+                .FirstOrDefaultAsync(x => x.TxRef == txRef, cancellationToken);
+            if (check is null)
+                return ServiceResult<VerifyPaymentResponse>.Fail(404, "Not Found", "Seeker availability check payment not found.");
+            if (check.SeekerId != requesterId)
+                return ServiceResult<VerifyPaymentResponse>.Fail(403, "Forbidden", "You are not authorized to verify this payment.");
+
+            if (check.IsPaid)
+            {
+                return ServiceResult<VerifyPaymentResponse>.Ok(new VerifyPaymentResponse
+                {
+                    PaymentId = check.Id,
+                    ListingId = check.ListingId,
+                    TxRef = check.TxRef,
+                    AmountEtb = check.AmountEtb,
+                    Currency = check.Currency,
+                    Status = "Paid",
+                    AlreadyVerified = true
+                });
+            }
+
+            var scVerify = await _chapa.VerifyAsync(txRef, cancellationToken);
+            if (!scVerify.Succeeded || !scVerify.IsPaid || scVerify.Amount != check.AmountEtb)
+                return ServiceResult<VerifyPaymentResponse>.Fail(400, "Payment Verification Failed", scVerify.ErrorMessage ?? "Payment could not be verified.");
+
+            check.IsPaid = true;
+            check.Status = SeekerCheckStatus.PendingAssignment;
+            check.UpdatedAtUtc = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return ServiceResult<VerifyPaymentResponse>.Ok(new VerifyPaymentResponse
+            {
+                PaymentId = check.Id,
+                ListingId = check.ListingId,
+                TxRef = check.TxRef,
+                AmountEtb = check.AmountEtb,
+                Currency = check.Currency,
+                Status = "Paid",
+                AlreadyVerified = false
+            });
+        }
+
         var payment = await _dbContext.ListingPayments
             .Include(x => x.Listing)
             .FirstOrDefaultAsync(x => x.TxRef == txRef, cancellationToken);

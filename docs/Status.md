@@ -48,9 +48,19 @@ Checked against actual repository code on branch `feat/must-completion`.
 
 | Area | Backend | Frontend | Notes |
 |---|---|---|---|
-| Payment & Fees (30/60/90d, discount) | done | done | Chapa initialize/verify (`Chapa:SecretKey`), distinct-listing discounts (20%/40%), `/payments/verify` |
-| Checker Role & Inspection | done | done | `IsChecker`, `CheckerOnly`, Admin create/assign checker, `/checker` dashboard & inspection form |
-| 10-day Free Resubmit | done | done | Single free correction within 10 days of rejection; deadline shown on editor |
+| Payment & Fees (15d, discount) | done | done | Chapa initialize/verify (`Chapa:SecretKey`), 15-day period (rent 100, sale 250 ETB), distinct-listing discounts (20%/40%), `/payments/verify` |
+| Development Fake Payment Mode | done | done | `Chapa:UseFake` in Development only (`/payments/fake`), ignored & logged as error outside Development |
+| Checker Role & Inspection | done | done | `IsChecker`, `CheckerOnly`, Admin create/assign checker, `/checker` dashboard with summary cards/tabs/search |
+| Checker Edit Restrictions & `AreaSqm` | done | done | Price edits blocked (400); area (m² / ካሬ) & availability editable with audit log + owner notification |
+| Admin Checker Workload | done | api | `GET /api/admin/checkers/workload` (open, completed, rejected counts) |
+| 10-day Free Resubmit | done | done | Single free correction within 10 days of rejection; deadline + `ListingRejected` notification |
+| Owner History Tab | done | done | Active & History tabs (`Rented`, `Sold`, `Inactive`) in EN/AM |
 | Expiry & Availability Confirmation | done | done | 5-day expiry reminder, 14d (rent) / 30d (sale) prompts, 7d grace hide, `Confirm Availability`, `"Availability confirmed on <date>"` |
+| Contact Us | done | done | `ContactMessage` entity, honeypot + rate-limited `POST /api/contact`, Admin GET/PATCH, `/contact` form |
+| Seeker Paid Availability Check | done | done | `SeekerAvailabilityCheck` (150 ETB), Admin assign, Checker report (`CannotVisit` -> `RefundNeeded`), detail CTA |
+| Dorms & Short-Term | done | done | Dorm fields on `Listing`, Short-term tab, `PerDay`/`PerWeek` price types |
+| Tier Add-On & Express (Urgent) | done | api | Config, schema, `ExpressBoostUntilUtc` ordering, EN/AM keys (`AddTierAddOnAndExpress` migration) |
+| Public Property Checker (`/check`) | done | done | Rate-limited `GET /api/listings/{id}/public-check` (no private data) + `/check` page |
+| Trusted Organizations | done | api | `IsTrustedOrganization` skips inspection (still requires payment + Admin approval), `PATCH /api/admin/users/{id}/trusted-org` |
 | Legacy Approved Listings | done | done | Listings with `ExpiresAtUtc == null` remain visible in search, detail, and favorites |
 | Demo Data | done | n/a | Checker user (`checker1@demo.example`), `@demo.example` emails never receive real email |

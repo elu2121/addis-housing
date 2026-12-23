@@ -121,6 +121,8 @@ public class AdminFeesController : ControllerBase
             new() { Key = "Booking:CommissionPercent", Value = 5m, Description = "Dorm booking commission (%)", IsPercent = true, UpdatedAtUtc = now },
             new() { Key = "Discount:Tier2Percent", Value = 20m, Description = "Discount for 2nd-4th paid listing (%)", IsPercent = true, UpdatedAtUtc = now },
             new() { Key = "Discount:Tier3Percent", Value = 40m, Description = "Discount for 5th+ paid listing (%)", IsPercent = true, UpdatedAtUtc = now },
+            new() { Key = "Discount:Tier2MinListings", Value = 1m, Description = "Prior paid listings required for tier 2 discount", IsPercent = false, UpdatedAtUtc = now },
+            new() { Key = "Discount:Tier3MinListings", Value = 4m, Description = "Prior paid listings required for tier 3 discount", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Price:MinRent", Value = 1000m, Description = "Minimum rent price (ETB)", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Price:MinSale", Value = 500000m, Description = "Minimum sale price (ETB)", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Price:IncreaseApprovalPercent", Value = 10m, Description = "Price increase requiring Admin approval (%)", IsPercent = true, UpdatedAtUtc = now }

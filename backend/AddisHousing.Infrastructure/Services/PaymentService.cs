@@ -46,17 +46,24 @@ public class PaymentService : IPaymentService
 
         var parsedTier = Enum.TryParse<ListingTier>(tier, ignoreCase: true, out var t) ? t : ListingTier.Free;
         var purposeKey = listing.Purpose == ListingPurpose.ForSale ? "Sale" : "Rent";
-        var baseAmount = GetBaseFee(listing.Purpose, periodDays);
+        var dbSettings = await _dbContext.FeeSettings
+            .AsNoTracking()
+            .ToDictionaryAsync(x => x.Key, x => x.Value, cancellationToken);
+
+        decimal GetSetting(string key, decimal fallback) =>
+            dbSettings.TryGetValue(key, out var val) ? val : _configuration.GetValue(key, fallback);
+
+        var baseAmount = GetSetting($"Fees:{purposeKey}:15", GetBaseFee(listing.Purpose, periodDays));
         var tierAddOn = parsedTier switch
         {
-            ListingTier.Featured => _configuration.GetValue($"Fees:TierAddOn:{purposeKey}:Featured", listing.Purpose == ListingPurpose.ForSale ? 100m : 50m),
-            ListingTier.Premium => _configuration.GetValue($"Fees:TierAddOn:{purposeKey}:Premium", listing.Purpose == ListingPurpose.ForSale ? 200m : 100m),
+            ListingTier.Featured => GetSetting($"Fees:TierAddOn:{purposeKey}:Featured", listing.Purpose == ListingPurpose.ForSale ? 100m : 50m),
+            ListingTier.Premium => GetSetting($"Fees:TierAddOn:{purposeKey}:Premium", listing.Purpose == ListingPurpose.ForSale ? 200m : 100m),
             _ => 0m
         };
 
         if (isExpress)
         {
-            var dailyLimit = _configuration.GetValue("Express:DailyLimit", 10);
+            var dailyLimit = (int)GetSetting("Express:DailyLimit", 10m);
             var todayStart = DateTime.UtcNow.Date;
             var usedToday = await _dbContext.ListingPayments
                 .CountAsync(x => x.IsExpress && x.Status != PaymentStatus.Failed && x.CreatedAtUtc >= todayStart, cancellationToken);
@@ -65,7 +72,7 @@ public class PaymentService : IPaymentService
         }
 
         var expressAddOn = isExpress
-            ? _configuration.GetValue($"Fees:Express:{purposeKey}", listing.Purpose == ListingPurpose.ForSale ? 600m : 300m)
+            ? GetSetting($"Fees:Express:{purposeKey}", listing.Purpose == ListingPurpose.ForSale ? 600m : 300m)
             : 0m;
 
         // Discount counts distinct previously paid listings (not renewals) and applies to (base + tier) only, never Express.
@@ -75,7 +82,11 @@ public class PaymentService : IPaymentService
             .Distinct()
             .CountAsync(cancellationToken);
 
-        var discountPercent = CalculateDiscountPercent(priorDistinctPaid);
+        var tier2Min = (int)GetSetting("Discount:Tier2MinListings", 1m);
+        var tier3Min = (int)GetSetting("Discount:Tier3MinListings", 4m);
+        var tier2Pct = (int)GetSetting("Discount:Tier2Percent", 20m);
+        var tier3Pct = (int)GetSetting("Discount:Tier3Percent", 40m);
+        var discountPercent = priorDistinctPaid >= tier3Min ? tier3Pct : (priorDistinctPaid >= tier2Min ? tier2Pct : 0);
         var discountableSubtotal = baseAmount + tierAddOn;
         var discountedSubtotal = Math.Round(discountableSubtotal * (100 - discountPercent) / 100m, 2);
         var finalAmount = discountedSubtotal + expressAddOn;

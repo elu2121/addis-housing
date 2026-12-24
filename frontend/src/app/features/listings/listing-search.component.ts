@@ -113,11 +113,7 @@ import { ListingService } from '../../core/services/listing.service';
         @for (item of listings(); track item.id) {
           <a class="ah-card listing-card" [routerLink]="['/listings', item.id]">
             <div class="thumb-wrap">
-              @if (item.primaryPhotoUrl) {
-                <img [src]="listingService.photoUrl(item.primaryPhotoUrl)" [alt]="item.title" />
-              } @else {
-                <div class="thumb-placeholder">{{ 'LISTINGS.NO_PHOTO' | translate }}</div>
-              }
+              <img [src]="demoPhoto(item, $index)" [alt]="item.title" />
               <span class="ah-badge tier-badge" [attr.data-tier]="item.tier">
                 {{ ('TIER.' + item.tier.toUpperCase()) | translate }}
               </span>
@@ -181,7 +177,7 @@ export class ListingSearchComponent implements OnInit {
   readonly listings = signal<ListingSummary[]>([]);
   readonly selectedFacilities = signal<number[]>([]);
   readonly loading = signal(false);
-  readonly showMore = signal(false);
+  readonly showMore = signal(true);
   readonly filterError = signal('');
 
   purpose = '';
@@ -275,6 +271,44 @@ export class ListingSearchComponent implements OnInit {
       },
       error: () => this.loading.set(false)
     });
+  }
+
+  private readonly demoPhotos = [
+    '/demo-photos/apartment-2bed.jpg',
+    '/demo-photos/luxury-villa.jpg',
+    '/demo-photos/compound-residence.jpg',
+    '/demo-photos/apartment-1bed.jpg',
+    '/demo-photos/penthouse.jpg',
+    '/demo-photos/townhouse.jpg',
+    '/demo-photos/duplex.jpg',
+    '/demo-photos/furnished-house-1.jpg',
+    '/demo-photos/condominium.jpg',
+    '/demo-photos/house-with-parking.jpg',
+    '/demo-photos/furnished-house-2.jpg',
+    '/demo-photos/apartment.jpg',
+    '/demo-photos/shop.jpg',
+    '/demo-photos/event-hall.jpg',
+    '/demo-photos/warehouse.jpg'
+  ];
+
+  demoPhoto(item: ListingSummary, index: number): string {
+    if (item.primaryPhotoUrl && !item.title.startsWith('[Demo]')) {
+      return this.listingService.photoUrl(item.primaryPhotoUrl);
+    }
+    const t = (item.title + ' ' + item.propertyType).toLowerCase();
+    if (t.includes('villa')) return '/demo-photos/luxury-villa.jpg';
+    if (t.includes('g+2') || t.includes('compound')) return '/demo-photos/compound-residence.jpg';
+    if (t.includes('penthouse')) return '/demo-photos/penthouse.jpg';
+    if (t.includes('townhouse')) return '/demo-photos/townhouse.jpg';
+    if (t.includes('duplex')) return '/demo-photos/duplex.jpg';
+    if (t.includes('condo')) return '/demo-photos/condominium.jpg';
+    if (t.includes('furnished')) return '/demo-photos/furnished-house-1.jpg';
+    if (t.includes('shop')) return '/demo-photos/shop.jpg';
+    if (t.includes('hall')) return '/demo-photos/event-hall.jpg';
+    if (t.includes('warehouse')) return '/demo-photos/warehouse.jpg';
+    if (t.includes('1br') || t.includes('studio')) return '/demo-photos/apartment-1bed.jpg';
+    if (t.includes('2br')) return '/demo-photos/apartment-2bed.jpg';
+    return this.demoPhotos[index % this.demoPhotos.length];
   }
 
   reset(): void {

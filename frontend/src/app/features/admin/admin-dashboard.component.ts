@@ -1,6 +1,9 @@
+import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { API_CONFIG } from '../../core/config/api.config';
 import {
   AdminDashboard,
   AdminListingQueueItem,
@@ -9,222 +12,335 @@ import {
 } from '../../core/models/verification-admin.models';
 import { AdminService } from '../../core/services/admin.service';
 
+type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifications' | 'users' | 'messages' | 'fees';
+
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [DatePipe, FormsModule, TranslatePipe],
   template: `
-    <div class="hub-header">
-      <h1>{{ 'PAGES.ADMIN_TITLE' | translate }}</h1>
-      <p class="subtitle">{{ 'PAGES.ADMIN_DESC' | translate }}</p>
-    </div>
+    <div class="admin-shell">
+      <aside class="ah-card admin-sidebar">
+        <div class="sidebar-title">{{ 'PAGES.ADMIN_TITLE' | translate }}</div>
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <button type="button" [class.active]="section() === 'overview'" (click)="section.set('overview')">Overview</button>
+          <button type="button" [class.active]="section() === 'listings'" (click)="section.set('listings')">Listings & Publish</button>
+          <button type="button" [class.active]="section() === 'checkers'" (click)="section.set('checkers')">Manage Checkers</button>
+          <button type="button" [class.active]="section() === 'reports'" (click)="section.set('reports')">Reports & Export</button>
+          <button type="button" [class.active]="section() === 'verifications'" (click)="section.set('verifications')">Verifications</button>
+          <button type="button" [class.active]="section() === 'users'" (click)="section.set('users')">Users</button>
+          <button type="button" [class.active]="section() === 'messages'" (click)="section.set('messages')">Messages</button>
+          <button type="button" [class.active]="section() === 'fees'" (click)="section.set('fees')">Fees & Pricing</button>
+        </nav>
+      </aside>
 
-    @if (dashboard(); as d) {
-      <div class="stats-grid">
-        <div class="ah-card stat-card">
-          <span class="stat-label">{{ 'ADMIN.PENDING_LISTINGS' | translate }}</span>
-          <strong class="stat-val">{{ d.pendingListingsCount }}</strong>
+      <main class="admin-main">
+        <div class="hub-header">
+          <div>
+            <h1>{{ 'PAGES.ADMIN_TITLE' | translate }}</h1>
+            <p class="subtitle">{{ 'PAGES.ADMIN_DESC' | translate }}</p>
+          </div>
+          <button type="button" class="ah-btn ah-btn-outline" (click)="exportReportsCsv()">
+            Download Reports CSV
+          </button>
         </div>
-        <div class="ah-card stat-card">
-          <span class="stat-label">{{ 'ADMIN.SUSPENDED_LISTINGS' | translate }}</span>
-          <strong class="stat-val">{{ d.suspendedListingsCount }}</strong>
-        </div>
-        <div class="ah-card stat-card">
-          <span class="stat-label">{{ 'ADMIN.PENDING_VERIFICATIONS' | translate }}</span>
-          <strong class="stat-val">{{ d.pendingVerificationsCount }}</strong>
-        </div>
-        <div class="ah-card stat-card">
-          <span class="stat-label">{{ 'ADMIN.OPEN_REPORTS' | translate }}</span>
-          <strong class="stat-val">{{ d.openReportsCount }}</strong>
-        </div>
-      </div>
-    }
 
-    @if (msg()) { <div class="ok-msg">{{ msg() }}</div> }
-    @if (err()) { <div class="err-msg">{{ err() }}</div> }
+        @if (msg()) { <div class="ok-msg">{{ msg() }}</div> }
+        @if (err()) { <div class="err-msg">{{ err() }}</div> }
 
-    <div class="admin-grid">
-      <section class="ah-card form-card">
-        <h2>{{ 'ADMIN.MODERATE_LISTING' | translate }}</h2>
-        <input class="ah-input" type="text" [(ngModel)]="listingId" placeholder="Listing ID (GUID)" />
-        <select class="ah-input" [(ngModel)]="listingAction">
-          <option value="Approve">Approve</option>
-          <option value="Reject">Reject</option>
-          <option value="Suspend">Suspend</option>
-          <option value="Restore">Restore</option>
-        </select>
-        <input class="ah-input" type="text" [(ngModel)]="listingReason" placeholder="Reason (required for Reject/Suspend)" />
-        <button class="ah-btn ah-btn-primary" type="button" (click)="moderateListing()">{{ 'COMMON.SUBMIT' | translate }}</button>
-      </section>
-
-      <section class="ah-card form-card">
-        <h2>{{ 'ADMIN.ASSIGN_TIER' | translate }}</h2>
-        <input class="ah-input" type="text" [(ngModel)]="tierListingId" placeholder="Listing ID (GUID)" />
-        <select class="ah-input" [(ngModel)]="tierValue">
-          <option value="Free">Free</option>
-          <option value="Featured">Featured</option>
-          <option value="Premium">Premium</option>
-        </select>
-        <button class="ah-btn ah-btn-primary" type="button" (click)="assignTier()">{{ 'COMMON.SAVE' | translate }}</button>
-      </section>
-
-      <section class="ah-card form-card">
-        <h2>{{ 'ADMIN.REVIEW_VERIFICATION' | translate }}</h2>
-        <input class="ah-input" type="text" [(ngModel)]="submissionId" placeholder="Submission ID (GUID)" />
-        <select class="ah-input" [(ngModel)]="verApprove">
-          <option [ngValue]="true">Approve</option>
-          <option [ngValue]="false">Reject</option>
-        </select>
-        <input class="ah-input" type="text" [(ngModel)]="verReason" placeholder="Rejection reason (if rejecting)" />
-        <button class="ah-btn ah-btn-primary" type="button" (click)="reviewVerification()">{{ 'COMMON.SUBMIT' | translate }}</button>
-      </section>
-
-      <section class="ah-card form-card">
-        <h2>{{ 'ADMIN.USER_STATUS' | translate }}</h2>
-        <input class="ah-input" type="text" [(ngModel)]="targetUserId" placeholder="User ID (GUID)" />
-        <select class="ah-input" [(ngModel)]="userActive">
-          <option [ngValue]="true">Activate</option>
-          <option [ngValue]="false">Deactivate</option>
-        </select>
-        <input class="ah-input" type="text" [(ngModel)]="userReason" placeholder="Reason (optional)" />
-        <button class="ah-btn ah-btn-primary" type="button" (click)="setUserActive()">{{ 'COMMON.SAVE' | translate }}</button>
-      </section>
-
-      <section class="ah-card form-card">
-        <h2>{{ 'ADMIN_CHECKER.CREATE_TITLE' | translate }}</h2>
-        <input class="ah-input" type="text" [(ngModel)]="checkerName" [placeholder]="'ADMIN_CHECKER.FULL_NAME' | translate" />
-        <input class="ah-input" type="email" [(ngModel)]="checkerEmail" [placeholder]="'ADMIN_CHECKER.EMAIL' | translate" />
-        <input class="ah-input" type="text" [(ngModel)]="checkerPhone" [placeholder]="'ADMIN_CHECKER.PHONE' | translate" />
-        <input class="ah-input" type="password" [(ngModel)]="checkerPassword" [placeholder]="'ADMIN_CHECKER.PASSWORD' | translate" />
-        <button class="ah-btn ah-btn-primary" type="button" (click)="createChecker()">{{ 'ADMIN_CHECKER.CREATE_BTN' | translate }}</button>
-      </section>
-
-      <section class="ah-card form-card">
-        <h2>{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</h2>
-        <input class="ah-input" type="text" [(ngModel)]="assignListingId" placeholder="Listing ID (GUID)" />
-        <input class="ah-input" type="text" [(ngModel)]="assignCheckerId" [placeholder]="'ADMIN_CHECKER.ASSIGN_PLACEHOLDER' | translate" />
-        <button class="ah-btn ah-btn-primary" type="button" (click)="assignChecker()">{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</button>
-      </section>
-    </div>
-
-    <div class="queues">
-      <section class="ah-card queue-card">
-        <h2>{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
-        @if (pendingListings().length === 0) {
-          <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
-        } @else {
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{{ 'OWNER.TITLE' | translate }}</th>
-                  <th>{{ 'OWNER.POSTER_TYPE' | translate }}</th>
-                  <th>{{ 'VERIFICATION.STATUS' | translate }}</th>
-                  <th>{{ 'ADMIN_CHECKER.PAYMENT_COL' | translate }}</th>
-                  <th>{{ 'ADMIN_CHECKER.INSPECTION_COL' | translate }}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of pendingListings(); track item.id) {
-                  <tr>
-                    <td>{{ item.title }}</td>
-                    <td>{{ item.posterType }}</td>
-                    <td><span class="ah-badge">{{ item.status }}</span></td>
-                    <td><span class="ah-badge">{{ (item.isPaid ? 'OWNER_FLOW.PAID' : 'OWNER_FLOW.UNPAID') | translate }}</span></td>
-                    <td><span class="ah-badge">{{ item.inspectionStatus || 'None' }}</span></td>
-                    <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.id)">{{ 'ADMIN.SELECT' | translate }}</button></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+        @if (section() === 'overview') {
+          @if (dashboard(); as d) {
+            <div class="stats-grid">
+              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.PENDING_LISTINGS' | translate }}</span><strong class="stat-val">{{ d.pendingListingsCount }}</strong></div>
+              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.SUSPENDED_LISTINGS' | translate }}</span><strong class="stat-val">{{ d.suspendedListingsCount }}</strong></div>
+              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.PENDING_VERIFICATIONS' | translate }}</span><strong class="stat-val">{{ d.pendingVerificationsCount }}</strong></div>
+              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.OPEN_REPORTS' | translate }}</span><strong class="stat-val">{{ d.openReportsCount }}</strong></div>
+            </div>
+          }
+          <div class="ah-card">
+            <h2>Quick Controls</h2>
+            <p class="muted">Use the left sidebar to publish listings, manage checkers, review seeker reports, verify IDs, answer contact messages, and view fee settings.</p>
           </div>
         }
-      </section>
 
-      <section class="ah-card queue-card">
-        <h2>{{ 'ADMIN.VERIFICATION_QUEUE' | translate }}</h2>
-        @if (pendingVerifications().length === 0) {
-          <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
-        } @else {
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{{ 'AUTH.FULL_NAME' | translate }}</th>
-                  <th>{{ 'VERIFICATION.DOC_TYPE' | translate }}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of pendingVerifications(); track item.id) {
-                  <tr>
-                    <td>{{ item.userName }}</td>
-                    <td>{{ item.documentType }}</td>
-                    <td><button class="ah-btn ah-btn-outline" type="button" (click)="submissionId = item.id">{{ 'ADMIN.SELECT' | translate }}</button></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </section>
+        @if (section() === 'listings') {
+          <div class="admin-grid">
+            <section class="ah-card form-card">
+              <h2>{{ 'ADMIN.MODERATE_LISTING' | translate }}</h2>
+              <input class="ah-input" type="text" [(ngModel)]="listingId" placeholder="Listing ID (GUID)" />
+              <select class="ah-input" [(ngModel)]="listingAction">
+                <option value="Approve">Approve & Publish</option>
+                <option value="Reject">Reject</option>
+                <option value="Suspend">Suspend</option>
+                <option value="Restore">Restore</option>
+              </select>
+              <input class="ah-input" type="text" [(ngModel)]="listingReason" placeholder="Reason (required for Reject/Suspend)" />
+              <button class="ah-btn ah-btn-primary" type="button" (click)="moderateListing()">{{ 'COMMON.SUBMIT' | translate }}</button>
+            </section>
 
-      <section class="ah-card queue-card">
-        <h2>{{ 'ADMIN.REPORT_QUEUE' | translate }}</h2>
-        @if (openReports().length === 0) {
-          <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
-        } @else {
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{{ 'OWNER.TITLE' | translate }}</th>
-                  <th>{{ 'ADMIN.REASON' | translate }}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of openReports(); track item.id) {
-                  <tr>
-                    <td>{{ item.listingTitle }}</td>
-                    <td>{{ item.reason }}</td>
-                    <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.listingId)">{{ 'ADMIN.SELECT' | translate }}</button></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+            <section class="ah-card form-card">
+              <h2>{{ 'ADMIN.ASSIGN_TIER' | translate }}</h2>
+              <input class="ah-input" type="text" [(ngModel)]="tierListingId" placeholder="Listing ID (GUID)" />
+              <select class="ah-input" [(ngModel)]="tierValue">
+                <option value="Free">Free</option>
+                <option value="Featured">Featured</option>
+                <option value="Premium">Premium</option>
+              </select>
+              <button class="ah-btn ah-btn-primary" type="button" (click)="assignTier()">{{ 'COMMON.SAVE' | translate }}</button>
+            </section>
           </div>
+
+          <section class="ah-card queue-card">
+            <h2>{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
+            @if (pendingListings().length === 0) {
+              <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{{ 'OWNER.TITLE' | translate }}</th>
+                      <th>{{ 'OWNER.POSTER_TYPE' | translate }}</th>
+                      <th>{{ 'VERIFICATION.STATUS' | translate }}</th>
+                      <th>{{ 'ADMIN_CHECKER.PAYMENT_COL' | translate }}</th>
+                      <th>{{ 'ADMIN_CHECKER.INSPECTION_COL' | translate }}</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of pendingListings(); track item.id) {
+                      <tr>
+                        <td>{{ item.title }}</td>
+                        <td>{{ item.posterType }}</td>
+                        <td><span class="ah-badge">{{ item.status }}</span></td>
+                        <td><span class="ah-badge">{{ (item.isPaid ? 'OWNER_FLOW.PAID' : 'OWNER_FLOW.UNPAID') | translate }}</span></td>
+                        <td><span class="ah-badge">{{ item.inspectionStatus || 'None' }}</span></td>
+                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.id)">{{ 'ADMIN.SELECT' | translate }}</button></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
         }
-      </section>
+
+        @if (section() === 'checkers') {
+          <div class="admin-grid">
+            <section class="ah-card form-card">
+              <h2>{{ 'ADMIN_CHECKER.CREATE_TITLE' | translate }}</h2>
+              <input class="ah-input" type="text" [(ngModel)]="checkerName" [placeholder]="'ADMIN_CHECKER.FULL_NAME' | translate" />
+              <input class="ah-input" type="email" [(ngModel)]="checkerEmail" [placeholder]="'ADMIN_CHECKER.EMAIL' | translate" />
+              <input class="ah-input" type="text" [(ngModel)]="checkerPhone" [placeholder]="'ADMIN_CHECKER.PHONE' | translate" />
+              <input class="ah-input" type="password" [(ngModel)]="checkerPassword" [placeholder]="'ADMIN_CHECKER.PASSWORD' | translate" />
+              <button class="ah-btn ah-btn-primary" type="button" (click)="createChecker()">{{ 'ADMIN_CHECKER.CREATE_BTN' | translate }}</button>
+            </section>
+
+            <section class="ah-card form-card">
+              <h2>{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</h2>
+              <input class="ah-input" type="text" [(ngModel)]="assignListingId" placeholder="Listing ID (GUID)" />
+              <input class="ah-input" type="text" [(ngModel)]="assignCheckerId" [placeholder]="'ADMIN_CHECKER.ASSIGN_PLACEHOLDER' | translate" />
+              <button class="ah-btn ah-btn-primary" type="button" (click)="assignChecker()">{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</button>
+            </section>
+          </div>
+
+          <section class="ah-card queue-card">
+            <h2>Checker Workload</h2>
+            @if (workload().length === 0) {
+              <p class="muted">No checker accounts created yet.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Name</th><th>Email</th><th>Open</th><th>Completed</th><th>Rejected</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    @for (c of workload(); track c.id) {
+                      <tr>
+                        <td>{{ c.fullName }}</td>
+                        <td>{{ c.email }}</td>
+                        <td>{{ c.openCount }}</td>
+                        <td>{{ c.completedCount }}</td>
+                        <td>{{ c.rejectedCount }}</td>
+                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="assignCheckerId = c.id">Select</button></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+
+        @if (section() === 'reports') {
+          <section class="ah-card queue-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+              <h2 style="margin: 0;">Seeker Reports</h2>
+              <button type="button" class="ah-btn ah-btn-primary" (click)="exportReportsCsv()">Export CSV Report</button>
+            </div>
+            @if (openReports().length === 0) {
+              <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Listing</th><th>Reason</th><th>Status</th><th>Date</th><th></th></tr></thead>
+                  <tbody>
+                    @for (item of openReports(); track item.id) {
+                      <tr>
+                        <td>{{ item.listingTitle }}</td>
+                        <td>{{ item.reason }}</td>
+                        <td><span class="ah-badge">{{ item.status }}</span></td>
+                        <td>{{ item.createdAtUtc | date:'mediumDate' }}</td>
+                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.listingId); section.set('listings')">Moderate</button></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+
+        @if (section() === 'verifications') {
+          <section class="ah-card form-card" style="margin-bottom: 16px;">
+            <h2>{{ 'ADMIN.REVIEW_VERIFICATION' | translate }}</h2>
+            <input class="ah-input" type="text" [(ngModel)]="submissionId" placeholder="Submission ID (GUID)" />
+            <select class="ah-input" [(ngModel)]="verApprove">
+              <option [ngValue]="true">Approve</option>
+              <option [ngValue]="false">Reject</option>
+            </select>
+            <input class="ah-input" type="text" [(ngModel)]="verReason" placeholder="Rejection reason (if rejecting)" />
+            <button class="ah-btn ah-btn-primary" type="button" (click)="reviewVerification()">{{ 'COMMON.SUBMIT' | translate }}</button>
+          </section>
+
+          <section class="ah-card queue-card">
+            <h2>Pending Verifications</h2>
+            @if (pendingVerifications().length === 0) {
+              <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>User</th><th>Document</th><th>Status</th><th></th></tr></thead>
+                  <tbody>
+                    @for (v of pendingVerifications(); track v.id) {
+                      <tr>
+                        <td>{{ v.userName }}</td>
+                        <td>{{ v.documentType }}</td>
+                        <td><span class="ah-badge">{{ v.status }}</span></td>
+                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="submissionId = v.id">Select</button></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+
+        @if (section() === 'users') {
+          <section class="ah-card form-card">
+            <h2>{{ 'ADMIN.USER_STATUS' | translate }}</h2>
+            <input class="ah-input" type="text" [(ngModel)]="targetUserId" placeholder="User ID (GUID)" />
+            <select class="ah-input" [(ngModel)]="userActive">
+              <option [ngValue]="true">Activate</option>
+              <option [ngValue]="false">Deactivate</option>
+            </select>
+            <input class="ah-input" type="text" [(ngModel)]="userReason" placeholder="Reason (optional)" />
+            <button class="ah-btn ah-btn-primary" type="button" (click)="setUserActive()">{{ 'COMMON.SAVE' | translate }}</button>
+          </section>
+        }
+
+        @if (section() === 'messages') {
+          <section class="ah-card queue-card">
+            <h2>Contact Messages</h2>
+            @if (contactMessages().length === 0) {
+              <p class="muted">No messages yet.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Contact</th><th>Subject</th><th>Message</th><th>Status</th></tr></thead>
+                  <tbody>
+                    @for (m of contactMessages(); track m.id) {
+                      <tr>
+                        <td>{{ m.name }}</td>
+                        <td>{{ m.contactInfo }}</td>
+                        <td>{{ m.subject }}</td>
+                        <td>{{ m.message }}</td>
+                        <td><span class="ah-badge">{{ m.status }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+
+        @if (section() === 'fees') {
+          <section class="ah-card queue-card">
+            <h2>Fees & Pricing (DB-Backed)</h2>
+            @if (feeSettings().length === 0) {
+              <p class="muted">No fee settings loaded.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Setting</th><th>Description</th><th>Value</th></tr></thead>
+                  <tbody>
+                    @for (f of feeSettings(); track f.key) {
+                      <tr>
+                        <td><code>{{ f.key }}</code></td>
+                        <td>{{ f.description }}</td>
+                        <td><strong>{{ f.value }}{{ f.isPercent ? '%' : ' ETB' }}</strong></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+      </main>
     </div>
   `,
   styles: [`
-    .hub-header { margin: var(--ah-space-4) 0; }
+    .admin-shell { display: grid; grid-template-columns: 240px 1fr; gap: var(--ah-space-4); margin: var(--ah-space-3) 0; align-items: start; }
+    .admin-sidebar { position: sticky; top: 16px; padding: var(--ah-space-3); display: flex; flex-direction: column; gap: var(--ah-space-2); }
+    .sidebar-title { font-family: var(--ah-font-heading); font-weight: 700; font-size: 1.15rem; padding: var(--ah-space-2); border-bottom: 1px solid var(--ah-border); color: var(--ah-primary); }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-nav button { text-align: left; background: transparent; border: none; color: var(--ah-text); padding: 9px 12px; border-radius: var(--ah-radius-sm); cursor: pointer; font: inherit; font-weight: 500; }
+    .sidebar-nav button:hover, .sidebar-nav button.active { background: var(--ah-primary); color: var(--ah-on-primary); }
+    .admin-main { display: flex; flex-direction: column; gap: var(--ah-space-4); min-width: 0; }
+    .hub-header { display: flex; justify-content: space-between; align-items: center; gap: var(--ah-space-3); flex-wrap: wrap; }
     .subtitle { color: var(--ah-text-muted); margin: 0; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ah-space-3); margin-bottom: var(--ah-space-5); }
-    .stat-card { display: flex; flex-direction: column; gap: var(--ah-space-1); }
-    .stat-label { color: var(--ah-text-muted); font-size: 0.875rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ah-space-3); }
+    .stat-card { display: flex; flex-direction: column; gap: 4px; }
+    .stat-label { color: var(--ah-text-muted); font-size: 0.85rem; }
     .stat-val { font-size: 1.75rem; color: var(--ah-primary); }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--ah-space-4); }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ah-space-4); }
     .form-card { display: flex; flex-direction: column; gap: var(--ah-space-3); }
-    .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4); }
-    .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-4); }
-    .queues { display: flex; flex-direction: column; gap: var(--ah-space-4); margin-top: var(--ah-space-5); }
+    .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); }
+    .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); }
     .queue-card { overflow: hidden; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: var(--ah-space-2); border-bottom: 1px solid var(--ah-border); font-size: 0.9rem; }
     .muted { color: var(--ah-text-muted); margin: 0; }
+    @media (max-width: 860px) { .admin-shell { grid-template-columns: 1fr; } .admin-sidebar { position: static; } .sidebar-nav { flex-direction: row; flex-wrap: wrap; } }
   `]
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly adminService = inject(AdminService);
+  private readonly http = inject(HttpClient);
+  private readonly base = API_CONFIG.baseUrl;
 
+  readonly section = signal<AdminSection>('overview');
   readonly dashboard = signal<AdminDashboard | null>(null);
   readonly pendingListings = signal<AdminListingQueueItem[]>([]);
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
   readonly openReports = signal<AdminReportQueueItem[]>([]);
+  readonly workload = signal<Array<{ id: string; fullName: string; email: string; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+  readonly contactMessages = signal<Array<{ id: string; name: string; contactInfo: string; subject: string; message: string; status: string }>>([]);
+  readonly feeSettings = signal<Array<{ key: string; description: string; value: number; isPercent: boolean }>>([]);
   readonly msg = signal('');
   readonly err = signal('');
 
@@ -259,6 +375,22 @@ export class AdminDashboardComponent implements OnInit {
     this.adminService.getPendingListings().subscribe((d) => this.pendingListings.set(d));
     this.adminService.getPendingVerifications().subscribe((d) => this.pendingVerifications.set(d));
     this.adminService.getOpenReports().subscribe((d) => this.openReports.set(d));
+    this.http.get<Array<{ id: string; fullName: string; email: string; openCount: number; completedCount: number; rejectedCount: number }>>(`${this.base}/api/admin/checkers/workload`).subscribe({ next: (d) => this.workload.set(d), error: () => {} });
+    this.http.get<Array<{ id: string; name: string; contactInfo: string; subject: string; message: string; status: string }>>(`${this.base}/api/admin/contact-messages`).subscribe({ next: (d) => this.contactMessages.set(d), error: () => {} });
+    this.http.get<Array<{ key: string; description: string; value: number; isPercent: boolean }>>(`${this.base}/api/admin/fees`).subscribe({ next: (d) => this.feeSettings.set(d), error: () => {} });
+  }
+
+  exportReportsCsv(): void {
+    const rows = [
+      ['ReportId', 'ListingTitle', 'Reason', 'Status', 'CreatedAtUtc'],
+      ...this.openReports().map((r) => [r.id, `"${(r.listingTitle || '').replace(/"/g, '""')}"`, r.reason, r.status, r.createdAtUtc])
+    ];
+    const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `addis-housing-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   selectListing(id: string): void {
@@ -270,10 +402,7 @@ export class AdminDashboardComponent implements OnInit {
   moderateListing(): void {
     this.clearFeedback();
     this.adminService.moderateListing(this.listingId, this.listingAction, this.listingReason).subscribe({
-      next: () => {
-        this.msg.set('Listing moderation updated.');
-        this.loadDashboard();
-      },
+      next: () => { this.msg.set('Listing moderation updated.'); this.loadDashboard(); },
       error: (e) => this.err.set(e?.error?.detail || 'Moderation failed.')
     });
   }
@@ -289,10 +418,7 @@ export class AdminDashboardComponent implements OnInit {
   reviewVerification(): void {
     this.clearFeedback();
     this.adminService.reviewVerification(this.submissionId, this.verApprove, this.verReason).subscribe({
-      next: () => {
-        this.msg.set('Verification reviewed.');
-        this.loadDashboard();
-      },
+      next: () => { this.msg.set('Verification reviewed.'); this.loadDashboard(); },
       error: (e) => this.err.set(e?.error?.detail || 'Verification review failed.')
     });
   }
@@ -320,6 +446,7 @@ export class AdminDashboardComponent implements OnInit {
         this.checkerEmail = '';
         this.checkerPhone = '';
         this.checkerPassword = '';
+        this.loadDashboard();
       },
       error: (e) => this.err.set(e?.error?.detail || 'Could not create checker.')
     });
@@ -328,10 +455,7 @@ export class AdminDashboardComponent implements OnInit {
   assignChecker(): void {
     this.clearFeedback();
     this.adminService.assignChecker(this.assignListingId, this.assignCheckerId).subscribe({
-      next: () => {
-        this.msg.set('Checker assigned to listing.');
-        this.loadDashboard();
-      },
+      next: () => { this.msg.set('Checker assigned to listing.'); this.loadDashboard(); },
       error: (e) => this.err.set(e?.error?.detail || 'Could not assign checker.')
     });
   }

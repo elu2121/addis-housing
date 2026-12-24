@@ -143,13 +143,28 @@ public static class DemoDataSeeder
                 UpdatedAtUtc = now.AddHours(-i)
             };
 
+            var demoPhotoDir = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "frontend", "public", "demo-photos"));
+            var availableJpgs = Directory.Exists(demoPhotoDir)
+                ? Directory.GetFiles(demoPhotoDir, "*.jpg").Where(f => !Path.GetFileName(f).Equals("hero.jpg", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f).ToArray()
+                : [];
+
             var photoCount = (i % 2 == 0) ? 3 : 2;
             for (var p = 1; p <= photoCount; p++)
             {
                 var photoId = Guid.NewGuid();
-                await using var ms = new MemoryStream(PlaceholderPng);
-                var path = await storage.SavePhotoAsync(listingId, photoId, new PhotoUploadFile($"demo-{p}.png", "image/png", ms.Length, ms), cancellationToken);
-                listing.Photos.Add(new ListingPhoto { Id = photoId, ListingId = listingId, StoragePath = path, DisplayOrder = p });
+                if (availableJpgs.Length > 0)
+                {
+                    var selectedFile = availableJpgs[(i + p - 1) % availableJpgs.Length];
+                    await using var fs = File.OpenRead(selectedFile);
+                    var path = await storage.SavePhotoAsync(listingId, photoId, new PhotoUploadFile(Path.GetFileName(selectedFile), "image/jpeg", fs.Length, fs), cancellationToken);
+                    listing.Photos.Add(new ListingPhoto { Id = photoId, ListingId = listingId, StoragePath = path, DisplayOrder = p });
+                }
+                else
+                {
+                    await using var ms = new MemoryStream(PlaceholderPng);
+                    var path = await storage.SavePhotoAsync(listingId, photoId, new PhotoUploadFile($"demo-{p}.png", "image/png", ms.Length, ms), cancellationToken);
+                    listing.Photos.Add(new ListingPhoto { Id = photoId, ListingId = listingId, StoragePath = path, DisplayOrder = p });
+                }
             }
 
             foreach (var fid in s.Facs)

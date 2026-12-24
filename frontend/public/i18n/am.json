@@ -6,6 +6,7 @@
   "NAV": {
     "LANDING": "መነሻ",
     "HOME": "ቤቶች",
+    "DASHBOARD": "ዳሽቦርድ",
     "ABOUT": "ስለ እኛ",
     "CONTACT": "ያግኙን",
     "HOUSING_NEEDS": "የቤት ፍላጎቶች",
@@ -89,15 +90,18 @@
     "LOGIN_TO_SEE_DETAILS": "ዝርዝሩን ለማየት እባክዎ ይመዝገቡ ወይም ይግቡ።"
   },
   "LISTINGS": {
+    "BATHS": "መታጠቢያ",
+    "PRICE_UPDATED_ON": "ዋጋ የተሻሻለበት ቀን",
     "AREA_SQM": "ስፋት (ካሬ)",
     "MIN_AREA": "ዝቅተኛ ስፋት (ካሬ)",
     "MAX_AREA": "ከፍተኛ ስፋት (ካሬ)",
     "SQM_UNIT": "ካሬ",
     "AVAILABILITY_CONFIRMED_ON": "መኖሩ የተረጋገጠበት ቀን",
     "PURPOSE": "ዓላማ",
-    "FOR_RENT": "ለኪራይ",
-    "FOR_SALE": "ለሽያጭ",
-    "SHORT_TERM": "ለአጭር ጊዜ",
+    "FOR_RENT": "ኪራይ",
+    "FOR_SALE": "ሽያጭ",
+    "SHORT_TERM": "አጭር ቆይታ",
+    "GUESTHOUSE": "ጌስት ሃውስ",
     "PROPERTY_TYPE": "የንብረት ዓይነት",
     "NEIGHBORHOOD": "ሰፈር",
     "MIN_BEDROOMS": "ዝቅተኛ መኝታ ክፍል",
@@ -203,8 +207,8 @@
     "REASON": "ምክንያት"
   },
   "LANDING": {
-    "HERO_TITLE": "ቤትዎን የሚሉትን ቦታ ያግኙ",
-    "HERO_SUB": "በአዲስ አበባ ውስጥ ያሉ ቤቶችን፣ አፓርታማዎችን እና የኪራይ ቦታዎችን ያግኙ። ቀላል እና ግልጽ በሆነ መንገድ ትክክለኛውን ቦታ ይምረጡ።",
+    "HERO_TITLE": "ቤትዎ የሚሆነውን ቦታ ያግኙ",
+    "HERO_SUB": "በአዲስ አበባ መኖሪያዎን በልበ ሙሉነት ያግኙ።",
     "BROWSE_LISTINGS": "ዝርዝሮችን ይመልከቱ",
     "TRUST_1_TITLE": "የተረጋገጡ ዝርዝሮች",
     "TRUST_1_DESC": "እምነትን ለማሳደግ በተዘጋጀ የማረጋገጫ እና የግምገማ ሂደት የተፈተሹ ዝርዝሮችን ይመልከቱ።",
@@ -215,7 +219,12 @@
     "NEIGHBORHOODS_TITLE": "ታዋቂ የአዲስ አበባ ሰፈሮች",
     "EXPLORE": "ይመልከቱ",
     "FEATURED_LISTINGS": "ተለይተው የቀረቡ ዝርዝሮች",
-    "VIEW_ALL": "ሁሉንም ይመልከቱ"
+    "VIEW_ALL": "ሁሉንም ይመልከቱ",
+    "QUOTE": "የሚታመን ቤት የሚጀምረው በጉብኝት ነው።",
+    "LOOKING_TO": "ምን ይፈልጋሉ",
+    "BROWSE_TYPES": "በንብረት ዓይነት ይመልከቱ",
+    "CTA_TITLE": "ቤት ለመፈለግ ወይም ለማስተዋወቅ ዝግጁ ነዎት?",
+    "CTA_DESC": "በአዲስ አበባ ያሉ ፈላጊዎችን፣ የተረጋገጡ ባለቤቶችን እና ተቆጣጣሪዎችን ይቀላቀሉ።"
   },
   "PAYMENT": {
     "TITLE": "የዝርዝር ክፍያ",
@@ -264,7 +273,7 @@
     "BTN": "ይህን ቤት አጣሩልኝ (150 ETB)"
   },
   "CHECK_PAGE": {
-    "TITLE": "የቤት ማረጋገጫ",
+    "TITLE": "ዝርዝር ይፈትሹ",
     "SUBTITLE": "ቤቱ በአዲስ ሀውሲንግ መረጋገጡንና አሁንም መኖሩን ለማየት የዝርዝር ኮድ ያስገቡ።",
     "PLACEHOLDER": "የዝርዝር ኮድ (GUID)",
     "BTN": "ፈትሽ",
@@ -303,7 +312,12 @@
     "UNPAID": "አልተከፈለም",
     "TAB_ACTIVE": "ንቁ",
     "TAB_HISTORY": "ታሪክ",
-    "EMPTY_HISTORY": "እስካሁን የተከራዩ፣ የተሸጡ፣ ያበቁ ወይም የተደበቁ ዝርዝሮች የሉም።"
+    "EMPTY_HISTORY": "እስካሁን የተከራዩ፣ የተሸጡ፣ ያበቁ ወይም የተደበቁ ዝርዝሮች የሉም።",
+    "STEP_SAVED": "ተቀምጧል",
+    "STEP_PAYMENT": "ክፍያ በመጠባበቅ",
+    "STEP_INSPECTION": "ፍተሻ በመጠባበቅ",
+    "STEP_REVIEW": "የአስተዳዳሪ ግምገማ",
+    "STEP_PUBLISHED": "ታትሟል"
   },
   "ADMIN_CHECKER": {
     "CREATE_TITLE": "የተቆጣጣሪ መለያ ፍጠር",

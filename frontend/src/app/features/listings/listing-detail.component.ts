@@ -6,11 +6,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ListingDetail } from '../../core/models/listing.models';
 import { AuthService } from '../../core/services/auth.service';
 import { ListingService } from '../../core/services/listing.service';
+import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-map.component';
 
 @Component({
   selector: 'app-listing-detail',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe, NeighborhoodMapComponent],
   template: `
     @if (loading()) {
       <p class="status-msg">{{ 'COMMON.LOADING' | translate }}</p>
@@ -40,7 +41,7 @@ import { ListingService } from '../../core/services/listing.service';
           @if (item.photoUrls.length > 0) {
             <div class="gallery">
               @for (url of item.photoUrls; track url) {
-                <img [src]="listingService.photoUrl(url)" [alt]="item.title" />
+                <img [src]="galleryPhoto(item, url, $index)" [alt]="item.title" />
               }
             </div>
           }
@@ -56,6 +57,8 @@ import { ListingService } from '../../core/services/listing.service';
               }
             </div>
           }
+
+          <app-neighborhood-map [neighborhood]="item.neighborhood" />
 
           <div class="safety-notice">
             <strong>{{ 'LISTINGS.SAFETY_TITLE' | translate }}:</strong>
@@ -83,8 +86,14 @@ import { ListingService } from '../../core/services/listing.service';
 
             @if (auth.isAuthenticated()) {
               <div class="action-row">
-                <button class="ah-btn ah-btn-outline" type="button" (click)="toggleFavorite()">
-                  {{ (isFavorited() ? 'LISTINGS.UNFAVORITE' : 'LISTINGS.FAVORITE') | translate }}
+                <button
+                  class="ah-btn ah-btn-outline fav-btn"
+                  [class.fav-active]="isFavorited()"
+                  type="button"
+                  (click)="toggleFavorite()"
+                  [attr.aria-label]="(isFavorited() ? 'LISTINGS.UNFAVORITE' : 'LISTINGS.FAVORITE') | translate"
+                  [title]="(isFavorited() ? 'LISTINGS.UNFAVORITE' : 'LISTINGS.FAVORITE') | translate">
+                  <span class="heart" aria-hidden="true">{{ isFavorited() ? '♥' : '♡' }}</span>
                 </button>
                 <button class="ah-btn ah-btn-outline" type="button" (click)="showReport.set(!showReport())">
                   {{ 'LISTINGS.REPORT' | translate }}
@@ -160,6 +169,10 @@ import { ListingService } from '../../core/services/listing.service';
     .side-col { display: flex; flex-direction: column; gap: var(--ah-space-4); }
     .side-card { display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .action-row { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
+    .fav-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .fav-btn .heart { font-size: 1.15rem; line-height: 1; }
+    .fav-btn.fav-active .heart { color: #e11d48; }
+    .fav-btn.fav-active { border-color: #e11d48; color: #e11d48; }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
     .check { display: inline-flex; align-items: center; gap: var(--ah-space-2); }
     .ok-msg { color: var(--ah-success); margin: 0; }
@@ -207,6 +220,33 @@ export class ListingDetailComponent implements OnInit {
         next: (favs) => this.isFavorited.set(favs.some((f) => f.id === this.id()))
       });
     }
+  }
+
+  private readonly demoGalleryFallback = [
+    '/demo-photos/luxury-villa.jpg',
+    '/demo-photos/furnished-house-1.jpg',
+    '/demo-photos/furnished-house-2.jpg',
+    '/demo-photos/apartment-2bed.jpg',
+    '/demo-photos/apartment-1bed.jpg',
+    '/demo-photos/compound-residence.jpg'
+  ];
+
+  galleryPhoto(item: ListingDetail, url: string, index: number): string {
+    if (!item.title.startsWith('[Demo]')) {
+      return this.listingService.photoUrl(url);
+    }
+    const t = (item.title + ' ' + item.propertyType).toLowerCase();
+    if (index === 0) {
+      if (t.includes('villa')) return '/demo-photos/luxury-villa.jpg';
+      if (t.includes('g+2') || t.includes('compound')) return '/demo-photos/compound-residence.jpg';
+      if (t.includes('penthouse')) return '/demo-photos/penthouse.jpg';
+      if (t.includes('townhouse')) return '/demo-photos/townhouse.jpg';
+      if (t.includes('duplex')) return '/demo-photos/duplex.jpg';
+      if (t.includes('condo')) return '/demo-photos/condominium.jpg';
+      if (t.includes('1br') || t.includes('studio')) return '/demo-photos/apartment-1bed.jpg';
+      if (t.includes('2br')) return '/demo-photos/apartment-2bed.jpg';
+    }
+    return this.demoGalleryFallback[index % this.demoGalleryFallback.length];
   }
 
   toggleFavorite(): void {

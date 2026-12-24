@@ -1,34 +1,35 @@
 /* Addis Housing Design System v1.0 */
+@import 'leaflet/dist/leaflet.css';
 
 :root {
-  /* Raw Palette — Luxury Real Estate */
-  --ah-palette-bronze: #a67c37;
-  --ah-palette-bronze-hover: #8c6629;
-  --ah-palette-gold: #d4af6a;
-  --ah-palette-gold-hover: #e2c385;
-  --ah-palette-alabaster: #faf8f5;
-  --ah-palette-sand: #f3ede4;
-  --ah-palette-obsidian-text: #141a21;
-  --ah-palette-stone-muted: #5a626a;
-  --ah-palette-border-light: #e5e0d5;
-  --ah-palette-midnight: #0e1116;
-  --ah-palette-surface-dark: #161b22;
-  --ah-palette-subtle-dark: #1f2630;
+  /* Raw Palette — Cream, Beige, Gold, Bronze & Dark Brown */
+  --ah-palette-cream: #f8f3e9;
+  --ah-palette-beige: #ebddc0;
+  --ah-palette-gold: #c5a46d;
+  --ah-palette-bronze: #7a5a26;
+  --ah-palette-brown: #2e1d14;
+  --ah-palette-brown-hover: #21140d;
   --ah-palette-white: #ffffff;
-  --ah-palette-ivory: #f5f2ec;
-  --ah-palette-silver: #a6adb5;
-  --ah-palette-border-dark: #262d36;
+  --ah-palette-muted: #5c4b39;
+  --ah-palette-dark-bg: #17120e;
+  --ah-palette-dark-surface: #221b15;
+  --ah-palette-dark-accent: #2e241c;
+  --ah-palette-dark-border: #4a3a28;
+  --ah-palette-dark-text: #f8f3e9;
+  --ah-palette-dark-muted: #c9bba5;
 
   /* Semantic Tokens — Light Theme (Default) */
-  --ah-primary: var(--ah-palette-bronze);
-  --ah-primary-dark: var(--ah-palette-bronze-hover);
+  --ah-primary: var(--ah-palette-brown);
+  --ah-primary-dark: var(--ah-palette-brown-hover);
   --ah-on-primary: var(--ah-palette-white);
-  --ah-bg: var(--ah-palette-alabaster);
+  --ah-gold: var(--ah-palette-gold);
+  --ah-gold-text: var(--ah-palette-bronze);
+  --ah-bg: var(--ah-palette-cream);
   --ah-surface: var(--ah-palette-white);
-  --ah-text: var(--ah-palette-obsidian-text);
-  --ah-text-muted: var(--ah-palette-stone-muted);
-  --ah-border: var(--ah-palette-border-light);
-  --ah-accent: var(--ah-palette-sand);
+  --ah-text: var(--ah-palette-brown);
+  --ah-text-muted: var(--ah-palette-muted);
+  --ah-border: var(--ah-palette-gold);
+  --ah-accent: var(--ah-palette-beige);
 
   /* Semantic Status Colors (Light) */
   --ah-success: #1f6f4a;
@@ -69,14 +70,16 @@
 
 [data-theme='dark'] {
   --ah-primary: var(--ah-palette-gold);
-  --ah-primary-dark: var(--ah-palette-gold-hover);
-  --ah-on-primary: var(--ah-palette-midnight);
-  --ah-bg: var(--ah-palette-midnight);
-  --ah-surface: var(--ah-palette-surface-dark);
-  --ah-text: var(--ah-palette-ivory);
-  --ah-text-muted: var(--ah-palette-silver);
-  --ah-border: var(--ah-palette-border-dark);
-  --ah-accent: var(--ah-palette-subtle-dark);
+  --ah-primary-dark: var(--ah-palette-beige);
+  --ah-on-primary: var(--ah-palette-brown);
+  --ah-gold: var(--ah-palette-gold);
+  --ah-gold-text: var(--ah-palette-gold);
+  --ah-bg: var(--ah-palette-dark-bg);
+  --ah-surface: var(--ah-palette-dark-surface);
+  --ah-text: var(--ah-palette-dark-text);
+  --ah-text-muted: var(--ah-palette-dark-muted);
+  --ah-border: var(--ah-palette-dark-border);
+  --ah-accent: var(--ah-palette-dark-accent);
 
   /* Semantic Status Colors (Dark) */
   --ah-success: #6ee7b7;
@@ -119,6 +122,11 @@ h1, h2, h3, h4 {
   line-height: 1.25;
 }
 
+html[lang='am'],
+html[lang='am'] * {
+  font-style: normal !important;
+}
+
 h1 { font-size: 2rem; }     /* 32px */
 h2 { font-size: 1.5rem; }   /* 24px */
 h3 { font-size: 1.125rem; } /* 18px */
@@ -143,7 +151,7 @@ h3 { font-size: 1.125rem; } /* 18px */
 .ah-container {
   max-width: var(--ah-container-max);
   margin: 0 auto;
-  padding: var(--ah-space-4);
+  padding: 0 var(--ah-space-4) var(--ah-space-4);
 }
 
 .ah-card {

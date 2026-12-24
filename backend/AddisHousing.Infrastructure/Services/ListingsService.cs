@@ -146,6 +146,8 @@ public class ListingsService : IListingsService
             Bedrooms = request.Bedrooms,
             Bathrooms = request.Bathrooms,
             AreaSqm = request.AreaSqm,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
             AvailableFrom = request.AvailableFrom,
             AvailableUntil = request.AvailableUntil,
             PosterType = request.PosterType,
@@ -281,6 +283,8 @@ public class ListingsService : IListingsService
         listing.Bedrooms = request.Bedrooms;
         listing.Bathrooms = request.Bathrooms;
         listing.AreaSqm = request.AreaSqm;
+        listing.Latitude = request.Latitude;
+        listing.Longitude = request.Longitude;
         listing.AvailableFrom = request.AvailableFrom;
         listing.AvailableUntil = request.AvailableUntil;
         listing.PosterType = request.PosterType;
@@ -550,7 +554,7 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
         }
 
-        return ServiceResult<ListingDetailDto>.Ok(MapDetail(listing, includeOwnerPhone: isAuthenticated));
+        return ServiceResult<ListingDetailDto>.Ok(MapDetail(listing, includeOwnerPhone: isAuthenticated, includeExactLocation: false));
     }
 
     public async Task<(Stream? Stream, string? ContentType)> GetPhotoAsync(
@@ -667,10 +671,36 @@ public class ListingsService : IListingsService
             .Include(x => x.Facilities).ThenInclude(f => f.Facility)
             .FirstAsync(x => x.Id == listingId && x.OwnerId == ownerId, cancellationToken);
 
-        return ServiceResult<ListingDetailDto>.Ok(MapDetail(listing, includeOwnerPhone: true), statusCode);
+        return ServiceResult<ListingDetailDto>.Ok(MapDetail(listing, includeOwnerPhone: true, includeExactLocation: true), statusCode);
     }
 
-    private static ListingDetailDto MapDetail(Listing x, bool includeOwnerPhone) => new()
+    public static (double Lat, double Lng) GetApproximateLocation(Guid listingId, double lat, double lng)
+    {
+        var bytes = listingId.ToByteArray();
+        var angle = (bytes[0] / 255.0) * 2.0 * Math.PI;
+        var distMeters = 120.0 + (bytes[1] / 255.0) * 140.0; // stable 120m..260m offset within ~300m circle
+        var dLat = (distMeters * Math.Cos(angle)) / 111_320.0;
+        var dLng = (distMeters * Math.Sin(angle)) / (111_320.0 * Math.Cos(lat * Math.PI / 180.0));
+        return (Math.Round(lat + dLat, 6), Math.Round(lng + dLng, 6));
+    }
+
+    private static ListingDetailDto MapDetail(Listing x, bool includeOwnerPhone, bool includeExactLocation = false)
+    {
+        double? outLat = x.Latitude;
+        double? outLng = x.Longitude;
+        var isApprox = false;
+        int? approxRadius = null;
+
+        if (!includeExactLocation && x.Latitude.HasValue && x.Longitude.HasValue)
+        {
+            var (aLat, aLng) = GetApproximateLocation(x.Id, x.Latitude.Value, x.Longitude.Value);
+            outLat = aLat;
+            outLng = aLng;
+            isApprox = true;
+            approxRadius = 300;
+        }
+
+        return new()
     {
         Id = x.Id,
         Title = x.Title,
@@ -705,6 +735,10 @@ public class ListingsService : IListingsService
         DormGenderPolicy = x.DormGenderPolicy,
         DormAllowedPurposes = x.DormAllowedPurposes,
         OwnerVerified = x.Owner.VerificationStatus == VerificationStatus.Verified,
+        Latitude = outLat,
+        Longitude = outLng,
+        IsApproximateLocation = isApprox,
+        ApproxRadiusMeters = approxRadius,
         OwnerPhone = includeOwnerPhone ? x.Owner.Phone : null,
         SafetyNoticeEn = "Before you pay or sign anything, visit the property and meet the owner in person. Addis Housing cannot take responsibility for agreements between owners and seekers. Report anything suspicious.",
         SafetyNoticeAm = "ገንዘብ ከመክፈልዎ ወይም ከመፈረምዎ በፊት ቤቱን በአካል ይጎብኙ። Addis Housing በባለቤቶችና በፈላጊዎች መካከል ለሚደረግ ስምምነት ኃላፊነት አይወስድም። አጠራጣሪ ነገር ካዩ ሪፖርት ያድርጉ።",
@@ -717,4 +751,5 @@ public class ListingsService : IListingsService
             NameAm = f.Facility.NameAm
         }).ToList()
     };
+    }
 }

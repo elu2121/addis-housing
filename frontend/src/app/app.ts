@@ -16,6 +16,7 @@ export class App {
   protected readonly notif = inject(NotificationService);
   protected readonly theme = inject(ThemeService);
   protected readonly menuOpen = signal(false);
+  protected readonly dashboardOpen = signal(false);
 
   constructor() {
     if (this.auth.isAuthenticated()) {
@@ -25,10 +26,18 @@ export class App {
 
   toggleMenu(): void {
     this.menuOpen.update((v) => !v);
+    if (!this.menuOpen()) {
+      this.dashboardOpen.set(false);
+    }
+  }
+
+  toggleDashboard(): void {
+    this.dashboardOpen.update((v) => !v);
   }
 
   closeMenu(): void {
     this.menuOpen.set(false);
+    this.dashboardOpen.set(false);
   }
 
   switchLanguage(lang: 'en' | 'am'): void {

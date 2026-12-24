@@ -6,6 +6,7 @@
   "NAV": {
     "LANDING": "Home",
     "HOME": "Listings",
+    "DASHBOARD": "Dashboard",
     "ABOUT": "About us",
     "CONTACT": "Contact",
     "HOUSING_NEEDS": "Housing Needs",
@@ -89,6 +90,8 @@
     "LOGIN_TO_SEE_DETAILS": "Please register or log in to see details."
   },
   "LISTINGS": {
+    "BATHS": "Baths",
+    "PRICE_UPDATED_ON": "Price updated on",
     "AREA_SQM": "Area (m²)",
     "MIN_AREA": "Min Area (m²)",
     "MAX_AREA": "Max Area (m²)",
@@ -98,6 +101,7 @@
     "FOR_RENT": "For Rent",
     "FOR_SALE": "For Sale",
     "SHORT_TERM": "Short-term",
+    "GUESTHOUSE": "Guesthouse",
     "PROPERTY_TYPE": "Property Type",
     "NEIGHBORHOOD": "Neighborhood",
     "MIN_BEDROOMS": "Min Bedrooms",
@@ -204,7 +208,7 @@
   },
   "LANDING": {
     "HERO_TITLE": "Find a Place to Call Home",
-    "HERO_SUB": "Discover houses, apartments, and rental spaces across Addis Ababa. Find the right place with a simpler and more transparent housing experience.",
+    "HERO_SUB": "Find your place in Addis Ababa, with confidence.",
     "BROWSE_LISTINGS": "Browse Listings",
     "TRUST_1_TITLE": "Verified Listings",
     "TRUST_1_DESC": "Explore listings with a verification and review process designed to improve trust.",
@@ -215,7 +219,12 @@
     "NEIGHBORHOODS_TITLE": "Popular Addis Ababa Neighborhoods",
     "EXPLORE": "Explore",
     "FEATURED_LISTINGS": "Featured Listings",
-    "VIEW_ALL": "View All"
+    "VIEW_ALL": "View All",
+    "QUOTE": "A home you can trust starts with a visit.",
+    "LOOKING_TO": "Looking to",
+    "BROWSE_TYPES": "Browse by Property Type",
+    "CTA_TITLE": "Ready to find or list a property?",
+    "CTA_DESC": "Join seekers, verified owners, and inspectors across Addis Ababa."
   },
   "PAYMENT": {
     "TITLE": "Listing Fee & Payment",
@@ -264,7 +273,7 @@
     "BTN": "Check this house for me (150 ETB)"
   },
   "CHECK_PAGE": {
-    "TITLE": "Property Checker",
+    "TITLE": "Check a listing",
     "SUBTITLE": "Enter a listing code to check if it was verified by Addis Housing and is still available.",
     "PLACEHOLDER": "Listing code (GUID)",
     "BTN": "Check",
@@ -303,7 +312,12 @@
     "UNPAID": "Unpaid",
     "TAB_ACTIVE": "Active",
     "TAB_HISTORY": "History",
-    "EMPTY_HISTORY": "No rented, sold, expired, or hidden listings yet."
+    "EMPTY_HISTORY": "No rented, sold, expired, or hidden listings yet.",
+    "STEP_SAVED": "Saved",
+    "STEP_PAYMENT": "Awaiting payment",
+    "STEP_INSPECTION": "Awaiting inspection",
+    "STEP_REVIEW": "Admin review",
+    "STEP_PUBLISHED": "Published"
   },
   "ADMIN_CHECKER": {
     "CREATE_TITLE": "Create Checker Account",

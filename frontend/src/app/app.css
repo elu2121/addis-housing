@@ -79,7 +79,60 @@
 .notif-badge {
   background: var(--ah-primary);
   color: var(--ah-on-primary);
-  margin-left: var(--ah-space-1);
+  margin-left: 2px;
+  font-size: 0.7rem;
+  padding: 1px 6px;
+}
+
+.bell-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  background: var(--ah-surface);
+  border: 1px solid var(--ah-border);
+  border-radius: var(--ah-radius-md);
+  box-shadow: var(--ah-shadow-md);
+  padding: var(--ah-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 100;
+}
+
+.dropdown-menu a {
+  padding: var(--ah-space-2) var(--ah-space-3);
+  border-radius: var(--ah-radius-sm);
+  color: var(--ah-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.dropdown-menu a:hover,
+.dropdown-menu a.active {
+  background: var(--ah-accent);
+  color: var(--ah-primary);
+}
+
+.theme-btn {
+  padding: 4px 10px;
+  font-size: 1rem;
 }
 
 .pill-switch {

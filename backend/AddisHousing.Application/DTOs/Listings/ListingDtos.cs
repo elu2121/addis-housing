@@ -45,6 +45,12 @@ public class CreateListingRequest
     [Range(0.01, 1000000, ErrorMessage = "Area in square meters must be greater than 0.")]
     public decimal AreaSqm { get; set; }
 
+    [Range(-90, 90)]
+    public double? Latitude { get; set; }
+
+    [Range(-180, 180)]
+    public double? Longitude { get; set; }
+
     [Required]
     public DateOnly AvailableFrom { get; set; }
 
@@ -130,6 +136,10 @@ public class ListingDetailDto : ListingSummaryDto
     public string? DormGenderPolicy { get; set; }
     public string? DormAllowedPurposes { get; set; }
     public bool OwnerVerified { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public bool IsApproximateLocation { get; set; }
+    public int? ApproxRadiusMeters { get; set; }
     public string? OwnerPhone { get; set; } // Masked for unauthenticated guests (FR-INQ-04)
     public string SafetyNoticeEn { get; set; } = string.Empty;
     public string SafetyNoticeAm { get; set; } = string.Empty;

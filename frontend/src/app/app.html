@@ -11,85 +11,102 @@
       ☰
     </button>
 
-    <nav class="nav-links" [class.open]="menuOpen()">
+    <nav class="nav-links" [class.open]="menuOpen()" (keydown.escape)="dashboardOpen.set(false)">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
         {{ 'NAV.LANDING' | translate }}
       </a>
       <a routerLink="/listings" routerLinkActive="active" (click)="closeMenu()">
         {{ 'NAV.HOME' | translate }}
       </a>
-      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.ABOUT' | translate }}
-      </a>
-      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.CONTACT' | translate }}
-      </a>
 
-      @if (auth.isSeeker()) {
-        <a routerLink="/seeker/needs" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'NAV.HOUSING_NEEDS' | translate }}
+      @if (!auth.isAuthenticated()) {
+        <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.ABOUT' | translate }}
         </a>
-        <a routerLink="/seeker/matches" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'SEEKER.MATCH_ALERTS_TITLE' | translate }}
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.CONTACT' | translate }}
         </a>
-        <a routerLink="/seeker/inquiries" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'SEEKER.MY_INQUIRIES' | translate }}
-        </a>
-        <a routerLink="/seeker/favorites" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'SEEKER.FAVORITES' | translate }}
-        </a>
-      }
-
-      @if (auth.isOwner()) {
-        <a routerLink="/owner/listings" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'NAV.MY_LISTINGS' | translate }}
-        </a>
-      }
-
-      @if (auth.isChecker()) {
-        <a routerLink="/checker" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'NAV.CHECKER' | translate }}
-        </a>
-      }
-
-      @if (auth.isAdmin()) {
-        <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'NAV.ADMIN' | translate }}
-        </a>
-      }
-
-      @if (auth.isAuthenticated()) {
-        <a routerLink="/notifications" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'NOTIF.TITLE' | translate }}
-          @if (notif.unreadCount() > 0) {
-            <span class="ah-badge notif-badge">{{ notif.unreadCount() }}</span>
-          }
-        </a>
-        <a routerLink="/verification" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'VERIFICATION.NAV' | translate }}
-        </a>
-        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
-          {{ 'NAV.PROFILE' | translate }}
-        </a>
-        <button class="link-btn" type="button" (click)="logout()">
-          {{ 'NAV.LOGOUT' | translate }}
-        </button>
-      } @else {
         <a routerLink="/login" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.LOGIN' | translate }}
         </a>
         <a routerLink="/register" routerLinkActive="active" (click)="closeMenu()">
           {{ 'NAV.REGISTER' | translate }}
         </a>
+      } @else {
+        @if (!auth.isAdmin()) {
+        <div class="dropdown">
+          <button
+            type="button"
+            class="link-btn dropdown-trigger"
+            [attr.aria-expanded]="dashboardOpen()"
+            aria-haspopup="menu"
+            (click)="toggleDashboard()">
+            {{ 'NAV.DASHBOARD' | translate }} ▾
+          </button>
+
+          @if (dashboardOpen()) {
+            <div class="dropdown-menu" role="menu">
+              @if (auth.isSeeker()) {
+                <a role="menuitem" routerLink="/seeker/needs" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'NAV.HOUSING_NEEDS' | translate }}
+                </a>
+                <a role="menuitem" routerLink="/seeker/matches" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'SEEKER.MATCH_ALERTS_TITLE' | translate }}
+                </a>
+                <a role="menuitem" routerLink="/seeker/inquiries" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'SEEKER.MY_INQUIRIES' | translate }}
+                </a>
+                <a role="menuitem" routerLink="/seeker/favorites" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'SEEKER.FAVORITES' | translate }}
+                </a>
+              }
+              @if (auth.isOwner()) {
+                <a role="menuitem" routerLink="/owner/listings" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'NAV.MY_LISTINGS' | translate }}
+                </a>
+              }
+              @if (auth.isChecker()) {
+                <a role="menuitem" routerLink="/checker" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'NAV.CHECKER' | translate }}
+                </a>
+              }
+              @if (auth.isAdmin()) {
+                <a role="menuitem" routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'NAV.ADMIN' | translate }}
+                </a>
+              }
+              <a role="menuitem" routerLink="/verification" routerLinkActive="active" (click)="closeMenu()">
+                {{ 'VERIFICATION.NAV' | translate }}
+              </a>
+            </div>
+          }
+        </div>
+        }
+
+        <a class="bell-link" routerLink="/notifications" routerLinkActive="active" (click)="closeMenu()" [attr.aria-label]="'NOTIF.TITLE' | translate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          @if (notif.unreadCount() > 0) {
+            <span class="ah-badge notif-badge">{{ notif.unreadCount() }}</span>
+          }
+        </a>
+
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.PROFILE' | translate }}
+        </a>
+        <button class="link-btn" type="button" (click)="logout()">
+          {{ 'NAV.LOGOUT' | translate }}
+        </button>
       }
 
       <div class="nav-controls">
         <button
           type="button"
-          class="ah-btn ah-btn-outline"
+          class="ah-btn ah-btn-outline theme-btn"
           (click)="switchTheme(theme.preference() === 'dark' ? 'light' : 'dark')"
-          [attr.aria-label]="theme.preference() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-          style="padding: 4px 10px; font-size: 1rem;">
+          [attr.aria-label]="theme.preference() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
           {{ theme.preference() === 'dark' ? '☀' : '☾' }}
         </button>
 

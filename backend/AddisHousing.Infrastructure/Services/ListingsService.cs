@@ -144,6 +144,7 @@ public class ListingsService : IListingsService
             PriceEtb = request.PriceEtb,
             PriceType = request.PriceType,
             Bedrooms = request.Bedrooms,
+            Bathrooms = request.Bathrooms,
             AreaSqm = request.AreaSqm,
             AvailableFrom = request.AvailableFrom,
             AvailableUntil = request.AvailableUntil,
@@ -220,14 +221,65 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Area in square meters must be greater than 0.");
         }
 
+        var now = DateTime.UtcNow;
+        if (request.PriceEtb != listing.PriceEtb)
+        {
+            if (listing.PriceChangeCount >= 2)
+            {
+                return ServiceResult<ListingDetailDto>.Fail(400, "Price Limit Reached", "At most 2 price changes are allowed per posting period.");
+            }
+
+            var approvalSetting = await _dbContext.FeeSettings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Key == "Price:IncreaseApprovalPercent", cancellationToken);
+            var approvalPct = approvalSetting?.Value ?? 10m;
+            var pctIncrease = listing.PriceEtb > 0
+                ? (request.PriceEtb - listing.PriceEtb) / listing.PriceEtb * 100m
+                : 0m;
+
+            if (pctIncrease > approvalPct)
+            {
+                listing.PendingPriceEtb = request.PriceEtb;
+                _dbContext.AuditLogs.Add(new AuditLog
+                {
+                    Id = Guid.NewGuid(),
+                    ActorUserId = ownerId,
+                    Action = "PriceIncreasePendingApproval",
+                    TargetType = nameof(Listing),
+                    TargetId = listing.Id.ToString(),
+                    Reason = $"Requested price {listing.PriceEtb} -> {request.PriceEtb} ({pctIncrease:0.#}% increase)",
+                    CreatedAtUtc = now
+                });
+            }
+            else
+            {
+                var oldPrice = listing.PriceEtb;
+                listing.PriceEtb = request.PriceEtb;
+                listing.PriceUpdatedAtUtc = now;
+                listing.PriceChangeCount++;
+                listing.PendingPriceEtb = null;
+
+                _dbContext.AuditLogs.Add(new AuditLog
+                {
+                    Id = Guid.NewGuid(),
+                    ActorUserId = ownerId,
+                    Action = "PriceChanged",
+                    TargetType = nameof(Listing),
+                    TargetId = listing.Id.ToString(),
+                    Reason = $"Price {oldPrice} -> {request.PriceEtb}",
+                    CreatedAtUtc = now
+                });
+            }
+        }
+
         listing.Title = request.Title.Trim();
         listing.Description = request.Description.Trim();
         listing.Purpose = request.Purpose;
         listing.PropertyTypeId = request.PropertyTypeId;
         listing.NeighborhoodId = request.NeighborhoodId;
-        listing.PriceEtb = request.PriceEtb;
         listing.PriceType = request.PriceType;
         listing.Bedrooms = request.Bedrooms;
+        listing.Bathrooms = request.Bathrooms;
         listing.AreaSqm = request.AreaSqm;
         listing.AvailableFrom = request.AvailableFrom;
         listing.AvailableUntil = request.AvailableUntil;
@@ -424,6 +476,7 @@ public class ListingsService : IListingsService
         if (query.MinPriceEtb.HasValue) q = q.Where(x => x.PriceEtb >= query.MinPriceEtb.Value);
         if (query.MaxPriceEtb.HasValue) q = q.Where(x => x.PriceEtb <= query.MaxPriceEtb.Value);
         if (query.MinBedrooms.HasValue) q = q.Where(x => x.Bedrooms >= query.MinBedrooms.Value);
+        if (query.MinBathrooms.HasValue) q = q.Where(x => x.Bathrooms >= query.MinBathrooms.Value);
         if (query.MinAreaSqm.HasValue) q = q.Where(x => x.AreaSqm >= query.MinAreaSqm.Value);
         if (query.MaxAreaSqm.HasValue) q = q.Where(x => x.AreaSqm <= query.MaxAreaSqm.Value);
         if (query.Tier.HasValue) q = q.Where(x => x.Tier == query.Tier.Value);
@@ -461,7 +514,9 @@ public class ListingsService : IListingsService
             PriceEtb = x.PriceEtb,
             PriceType = x.PriceType.ToString(),
             Bedrooms = x.Bedrooms,
+            Bathrooms = x.Bathrooms,
             AreaSqm = x.AreaSqm,
+            PriceUpdatedAtUtc = x.PriceUpdatedAtUtc,
             Tier = x.Tier.ToString(),
             Status = x.Status.ToString(),
             PosterType = x.PosterType.ToString(),
@@ -628,7 +683,11 @@ public class ListingsService : IListingsService
         PriceEtb = x.PriceEtb,
         PriceType = x.PriceType.ToString(),
         Bedrooms = x.Bedrooms,
+        Bathrooms = x.Bathrooms,
         AreaSqm = x.AreaSqm,
+        PriceUpdatedAtUtc = x.PriceUpdatedAtUtc,
+        PriceChangeCount = x.PriceChangeCount,
+        PendingPriceEtb = x.PendingPriceEtb,
         AvailableFrom = x.AvailableFrom,
         AvailableUntil = x.AvailableUntil,
         Tier = x.Tier.ToString(),

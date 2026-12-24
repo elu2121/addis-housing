@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223081039_AddFeeSettings";
+    public override string LastMigrationId => "20261224012157_AddBathroomsAndPriceEditing";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -489,6 +489,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("AvailableUntil")
                     .HasColumnType("date");
 
+                b.Property<int>("Bathrooms")
+                    .HasColumnType("int");
+
                 b.Property<int>("Bedrooms")
                     .HasColumnType("int");
 
@@ -548,6 +551,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("OwnerId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<decimal?>("PendingPriceEtb")
+                    .HasColumnType("decimal(18,2)");
+
                 b.Property<int>("PeriodDays")
                     .HasColumnType("int");
 
@@ -556,6 +562,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
 
+                b.Property<int>("PriceChangeCount")
+                    .HasColumnType("int");
+
                 b.Property<decimal>("PriceEtb")
                     .HasColumnType("decimal(18,2)");
 
@@ -563,6 +572,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
+
+                b.Property<DateTime?>("PriceUpdatedAtUtc")
+                    .HasColumnType("datetime2");
 
                 b.Property<int>("PropertyTypeId")
                     .HasColumnType("int");

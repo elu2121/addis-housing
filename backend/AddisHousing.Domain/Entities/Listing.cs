@@ -20,7 +20,11 @@ public class Listing
     public decimal PriceEtb { get; set; }
     public PriceType PriceType { get; set; }
     public int Bedrooms { get; set; }
+    public int Bathrooms { get; set; }
     public decimal AreaSqm { get; set; }
+    public int PriceChangeCount { get; set; }
+    public DateTime? PriceUpdatedAtUtc { get; set; }
+    public decimal? PendingPriceEtb { get; set; }
     public DateOnly AvailableFrom { get; set; }
     public DateOnly? AvailableUntil { get; set; }
     public PosterType PosterType { get; set; }

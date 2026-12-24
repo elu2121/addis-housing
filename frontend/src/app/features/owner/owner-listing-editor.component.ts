@@ -77,6 +77,11 @@ import { OwnerService } from '../../core/services/owner.service';
           </label>
 
           <label class="field">
+            <span>{{ 'LISTINGS.BATHS' | translate }}</span>
+            <input class="ah-input" type="number" min="0" max="20" name="bathrooms" [(ngModel)]="bathrooms" required />
+          </label>
+
+          <label class="field">
             <span>{{ 'LISTINGS.AREA_SQM' | translate }}</span>
             <input class="ah-input" type="number" min="0.01" step="0.01" name="areaSqm" [(ngModel)]="areaSqm" required />
           </label>
@@ -122,6 +127,13 @@ import { OwnerService } from '../../core/services/owner.service';
 
       @if (id() && listing(); as item) {
         <div class="flow-section">
+          <div class="stepper" aria-label="Listing status stepper">
+            <span class="step done">{{ 'OWNER_FLOW.STEP_SAVED' | translate }}</span>
+            <span class="step" [class.done]="item.status !== 'Draft'">{{ 'OWNER_FLOW.STEP_PAYMENT' | translate }}</span>
+            <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_INSPECTION' | translate }}</span>
+            <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_REVIEW' | translate }}</span>
+            <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_PUBLISHED' | translate }}</span>
+          </div>
           <h2>{{ 'PAYMENT.TITLE' | translate }}</h2>
           @if (flowMsg()) { <div class="ok-msg">{{ flowMsg() }}</div> }
 
@@ -180,6 +192,9 @@ import { OwnerService } from '../../core/services/owner.service';
     .form-stack { display: flex; flex-direction: column; gap: var(--ah-space-4); }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ah-space-3); }
     .flow-section { margin-top: var(--ah-space-5); padding-top: var(--ah-space-4); border-top: 1px solid var(--ah-border); display: flex; flex-direction: column; gap: var(--ah-space-3); }
+    .stepper { display: flex; flex-wrap: wrap; gap: var(--ah-space-2); font-size: 0.8rem; }
+    .step { padding: 4px 10px; border-radius: var(--ah-radius-sm); border: 1px solid var(--ah-border); color: var(--ah-text-muted); }
+    .step.done { background: var(--ah-success-bg); color: var(--ah-success); border-color: var(--ah-success); font-weight: 600; }
     .status-meta { display: flex; flex-wrap: wrap; gap: var(--ah-space-3); align-items: center; font-size: 0.9rem; }
     .fee-row { display: flex; flex-wrap: wrap; gap: var(--ah-space-4); align-items: flex-end; }
     .quote-box { padding: var(--ah-space-3); border: 1px solid var(--ah-border); border-radius: var(--ah-radius-sm); font-size: 0.9rem; display: flex; gap: var(--ah-space-4); flex-wrap: wrap; }
@@ -218,6 +233,7 @@ export class OwnerListingEditorComponent implements OnInit {
   priceEtb = 20000;
   priceType = 'PerMonth';
   bedrooms = 1;
+  bathrooms = 1;
   areaSqm = 80;
   availableFrom = new Date().toISOString().slice(0, 10);
   posterType = 'Owner';
@@ -238,6 +254,7 @@ export class OwnerListingEditorComponent implements OnInit {
           this.priceEtb = d.priceEtb;
           this.priceType = d.priceType;
           this.bedrooms = d.bedrooms;
+          this.bathrooms = d.bathrooms ?? 1;
           this.areaSqm = d.areaSqm ?? 80;
           this.availableFrom = d.availableFrom;
           this.posterType = d.posterType;
@@ -347,6 +364,7 @@ export class OwnerListingEditorComponent implements OnInit {
         priceEtb: this.priceEtb,
         priceType: this.priceType,
         bedrooms: this.bedrooms,
+        bathrooms: this.bathrooms,
         areaSqm: this.areaSqm,
         availableFrom: this.availableFrom,
         posterType: this.posterType,
@@ -367,6 +385,7 @@ export class OwnerListingEditorComponent implements OnInit {
     formData.append('PriceEtb', String(this.priceEtb));
     formData.append('PriceType', this.priceType);
     formData.append('Bedrooms', String(this.bedrooms));
+    formData.append('Bathrooms', String(this.bathrooms));
     formData.append('AreaSqm', String(this.areaSqm));
     formData.append('AvailableFrom', this.availableFrom);
     formData.append('PosterType', this.posterType);

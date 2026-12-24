@@ -16,7 +16,9 @@ export interface ListingSummary {
   priceEtb: number;
   priceType: string;
   bedrooms: number;
+  bathrooms?: number;
   areaSqm?: number;
+  priceUpdatedAtUtc?: string | null;
   tier: string;
   status: string;
   posterType: string;
@@ -29,6 +31,8 @@ export interface ListingDetail extends ListingSummary {
   availableFrom: string;
   availableUntil?: string | null;
   rejectionReason?: string | null;
+  priceChangeCount?: number;
+  pendingPriceEtb?: number | null;
   resubmitDeadlineUtc?: string | null;
   expiresAtUtc?: string | null;
   availabilityConfirmedAtUtc?: string | null;
@@ -53,6 +57,7 @@ export interface ListingSearchParams {
   minPriceEtb?: number;
   maxPriceEtb?: number;
   minBedrooms?: number;
+  minBathrooms?: number;
   minAreaSqm?: number;
   maxAreaSqm?: number;
   facilityIds?: number[];

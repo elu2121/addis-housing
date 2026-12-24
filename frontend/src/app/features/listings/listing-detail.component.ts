@@ -28,10 +28,13 @@ import { ListingService } from '../../core/services/listing.service';
           </div>
 
           <h1>{{ item.title }}</h1>
-          <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}@if (item.areaSqm) { · {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }</p>
+          <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}@if (item.bathrooms != null) { · {{ item.bathrooms }} {{ 'LISTINGS.BATHS' | translate }} }@if (item.areaSqm) { · {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }</p>
           <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span>/ {{ ('PRICE_TYPE.' + item.priceType) | translate }}</span></p>
           @if (item.availabilityConfirmedAtUtc) {
             <p class="meta">{{ 'LISTINGS.AVAILABILITY_CONFIRMED_ON' | translate }}: {{ item.availabilityConfirmedAtUtc | date:'mediumDate' }}</p>
+          }
+          @if (item.priceUpdatedAtUtc) {
+            <p class="meta">{{ 'LISTINGS.PRICE_UPDATED_ON' | translate }}: {{ item.priceUpdatedAtUtc | date:'mediumDate' }}</p>
           }
 
           @if (item.photoUrls.length > 0) {

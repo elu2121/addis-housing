@@ -60,6 +60,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<LocalPhotoStorage>();
 builder.Services.AddScoped<IListingsService, ListingsService>();
 builder.Services.AddScoped<IInquiryService, InquiryService>();
+builder.Services.AddScoped<StayRequestService>();
+builder.Services.AddScoped<SimulatedRegistryService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IMatchingService, MatchingService>();
 builder.Services.AddScoped<IHousingNeedService, HousingNeedService>();

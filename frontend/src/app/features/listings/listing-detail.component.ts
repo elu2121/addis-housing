@@ -1,8 +1,10 @@
 import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { API_CONFIG } from '../../core/config/api.config';
 import { ListingDetail } from '../../core/models/listing.models';
 import { AuthService } from '../../core/services/auth.service';
 import { ListingService } from '../../core/services/listing.service';
@@ -70,7 +72,40 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
           <div class="safety-notice">
             <strong>{{ 'LISTINGS.SAFETY_TITLE' | translate }}:</strong>
             {{ auth.currentLang() === 'am' ? item.safetyNoticeAm : item.safetyNoticeEn }}
-            @if (auth.isSeeker()) {
+            @if (isShortTerm(item)) {
+            <div class="ah-card side-card">
+              <h3>{{ 'STAY.REQUEST_TITLE' | translate }}</h3>
+              @if (!auth.isAuthenticated()) {
+                <p class="meta">{{ 'STAY.LOGIN_PROMPT' | translate }}</p>
+                <a class="ah-btn ah-btn-primary" routerLink="/login">{{ 'NAV.LOGIN' | translate }}</a>
+              } @else {
+                @if (stayMsg()) {
+                  <p class="ok-msg">{{ stayMsg() }} <a routerLink="/seeker/stay-requests">{{ 'STAY.MY_REQUESTS' | translate }}</a></p>
+                }
+                @if (stayErr()) { <p class="err-msg">{{ stayErr() }}</p> }
+                <form (ngSubmit)="submitStayRequest()" novalidate style="display: flex; flex-direction: column; gap: var(--ah-space-2);">
+                  <label class="field">
+                    <span>{{ 'SHORT_TERM.CHECK_IN' | translate }}</span>
+                    <input class="ah-input" type="date" name="stayCheckIn" [(ngModel)]="stayCheckIn" required />
+                  </label>
+                  <label class="field">
+                    <span>{{ 'SHORT_TERM.CHECK_OUT' | translate }}</span>
+                    <input class="ah-input" type="date" name="stayCheckOut" [(ngModel)]="stayCheckOut" required />
+                  </label>
+                  <label class="field">
+                    <span>{{ 'SHORT_TERM.PEOPLE' | translate }}</span>
+                    <input class="ah-input" type="number" min="1" name="stayPeople" [(ngModel)]="stayPeople" required />
+                  </label>
+                  <textarea class="ah-input" name="stayMessage" [(ngModel)]="stayMessage" rows="2" placeholder="Optional message"></textarea>
+                  <button class="ah-btn ah-btn-primary" type="submit" [disabled]="staySending()">
+                    {{ (staySending() ? 'COMMON.LOADING' : 'STAY.SUBMIT') | translate }}
+                  </button>
+                </form>
+              }
+            </div>
+          }
+
+          @if (auth.isSeeker()) {
               <div style="margin-top: var(--ah-space-2);">
                 <span>{{ 'SEEKER_CHECK.PROMPT' | translate }}</span>
                 <button type="button" class="ah-btn ah-btn-outline" style="margin-inline-start: 8px;" (click)="requestSeekerCheck()">
@@ -124,6 +159,39 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
               <textarea class="ah-input" name="reportNote" [(ngModel)]="reportNote" rows="2" placeholder="Optional note"></textarea>
               <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SUBMIT' | translate }}</button>
             </form>
+          }
+
+          @if (isShortTerm(item)) {
+            <div class="ah-card side-card">
+              <h3>{{ 'STAY.REQUEST_TITLE' | translate }}</h3>
+              @if (!auth.isAuthenticated()) {
+                <p class="meta">{{ 'STAY.LOGIN_PROMPT' | translate }}</p>
+                <a class="ah-btn ah-btn-primary" routerLink="/login">{{ 'NAV.LOGIN' | translate }}</a>
+              } @else {
+                @if (stayMsg()) {
+                  <p class="ok-msg">{{ stayMsg() }} <a routerLink="/seeker/stay-requests">{{ 'STAY.MY_REQUESTS' | translate }}</a></p>
+                }
+                @if (stayErr()) { <p class="err-msg">{{ stayErr() }}</p> }
+                <form (ngSubmit)="submitStayRequest()" novalidate style="display: flex; flex-direction: column; gap: var(--ah-space-2);">
+                  <label class="field">
+                    <span>{{ 'SHORT_TERM.CHECK_IN' | translate }}</span>
+                    <input class="ah-input" type="date" name="stayCheckIn" [(ngModel)]="stayCheckIn" required />
+                  </label>
+                  <label class="field">
+                    <span>{{ 'SHORT_TERM.CHECK_OUT' | translate }}</span>
+                    <input class="ah-input" type="date" name="stayCheckOut" [(ngModel)]="stayCheckOut" required />
+                  </label>
+                  <label class="field">
+                    <span>{{ 'SHORT_TERM.PEOPLE' | translate }}</span>
+                    <input class="ah-input" type="number" min="1" name="stayPeople" [(ngModel)]="stayPeople" required />
+                  </label>
+                  <textarea class="ah-input" name="stayMessage" [(ngModel)]="stayMessage" rows="2" placeholder="Optional message"></textarea>
+                  <button class="ah-btn ah-btn-primary" type="submit" [disabled]="staySending()">
+                    {{ (staySending() ? 'COMMON.LOADING' : 'STAY.SUBMIT') | translate }}
+                  </button>
+                </form>
+              }
+            </div>
           }
 
           @if (auth.isSeeker()) {
@@ -194,6 +262,52 @@ export class ListingDetailComponent implements OnInit {
 
   protected readonly auth = inject(AuthService);
   protected readonly listingService = inject(ListingService);
+  private readonly http = inject(HttpClient);
+  private readonly translate = inject(TranslateService);
+
+  stayCheckIn = '';
+  stayCheckOut = '';
+  stayPeople = 1;
+  stayMessage = '';
+  readonly staySending = signal(false);
+  readonly stayMsg = signal('');
+  readonly stayErr = signal('');
+
+  isShortTerm(item: ListingDetail): boolean {
+    return item.status === 'Approved' && (item.priceType === 'PerDay' || item.priceType === 'PerWeek' || !!item.isDorm);
+  }
+
+  submitStayRequest(): void {
+    if (this.staySending()) return;
+    this.stayMsg.set('');
+    this.stayErr.set('');
+    if (!this.stayCheckIn || !this.stayCheckOut || this.stayCheckOut <= this.stayCheckIn) {
+      this.stayErr.set(this.translate.instant('STAY.INVALID_DATES'));
+      return;
+    }
+    if (!this.stayPeople || this.stayPeople < 1) {
+      this.stayErr.set(this.translate.instant('STAY.PEOPLE_MIN'));
+      return;
+    }
+    this.staySending.set(true);
+    this.http.post(`${API_CONFIG.baseUrl}/api/stay-requests`, {
+      listingId: this.id(),
+      checkIn: this.stayCheckIn,
+      checkOut: this.stayCheckOut,
+      people: this.stayPeople,
+      message: this.stayMessage.trim() || null
+    }).subscribe({
+      next: () => {
+        this.staySending.set(false);
+        this.stayMessage = '';
+        this.stayMsg.set(this.translate.instant('STAY.SENT'));
+      },
+      error: (err) => {
+        this.staySending.set(false);
+        this.stayErr.set(err?.error?.detail || this.translate.instant('STAY.INVALID_DATES'));
+      }
+    });
+  }
 
   readonly listing = signal<ListingDetail | null>(null);
   readonly loading = signal(true);

@@ -60,6 +60,15 @@ public class Listing
     public decimal? DormPricePerBed { get; set; }
     public string? DormGenderPolicy { get; set; }
     public string? DormAllowedPurposes { get; set; }
+    public string? OwnerFullName { get; set; }
+    public string? OwnerNationalIdPending { get; set; }
+    public string? OwnerNationalIdLast4 { get; set; }
+    public string? HouseNumber { get; set; }
+    public bool OwnerConsentAccepted { get; set; }
+    public RegistryStatus RegistryStatus { get; set; } = RegistryStatus.None;
+    public string? RegistryResultNote { get; set; }
+    public DateTime? RegistryRequestedAtUtc { get; set; }
+    public DateTime? RegistryRespondedAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 

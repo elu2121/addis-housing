@@ -3,6 +3,28 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "REGISTRY": {
+    "TITLE": "Simulated Registry Queue",
+    "BANNER": "Simulation - not a government system",
+    "EMPTY": "No paid listings awaiting registry check.",
+    "ID_LAST4": "ID (last 4)",
+    "CHECKED_AT": "Checked",
+    "SEND_BTN": "Send to registry",
+    "ASSIGN_CHECKER": "Assign checker",
+    "OWNER_FULL_NAME": "Owner full name",
+    "FAKE_ID_LABEL": "National ID (Demo: do not enter a real ID)",
+    "HOUSE_NUMBER": "House number"
+  },
+  "STAY": {
+    "REQUEST_TITLE": "Request a Stay",
+    "SUBMIT": "Send Stay Request",
+    "SENT": "Stay request sent. You can track it in My Stay Requests.",
+    "LOGIN_PROMPT": "Please log in to request a stay.",
+    "MY_REQUESTS": "My Stay Requests",
+    "NO_REQUESTS": "You have not sent any stay requests yet.",
+    "INVALID_DATES": "Choose a check-out date after check-in.",
+    "PEOPLE_MIN": "Enter at least 1 person."
+  },
   "SHORT_TERM": {
     "TITLE": "Short-Term Stays & Dorms",
     "DESC": "Find daily/weekly houses, guesthouses, and university/organization dorms in Addis Ababa.",
@@ -20,6 +42,8 @@
     "MY_LISTINGS": "My Listings",
     "POST_NEW": "Post New",
     "PAYMENTS": "Payments",
+    "STAY_REQUESTS": "Stay Requests",
+    "NO_REQUESTS": "No stay requests yet.",
     "HISTORY": "History",
     "NOTIFICATIONS": "Notifications",
     "SETTINGS": "Settings",

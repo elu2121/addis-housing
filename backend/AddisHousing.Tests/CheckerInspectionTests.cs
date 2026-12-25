@@ -52,6 +52,7 @@ public class CheckerInspectionTests
             AvailableFrom = DateOnly.FromDateTime(now),
             PosterType = PosterType.Owner,
             Status = ListingStatus.Pending,
+            RegistryStatus = RegistryStatus.Match,
             Tier = ListingTier.Free,
             IsPaid = false,
             InspectionStatus = InspectionStatus.None,

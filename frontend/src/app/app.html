@@ -62,6 +62,9 @@
                 <a role="menuitem" routerLink="/seeker/favorites" routerLinkActive="active" (click)="closeMenu()">
                   {{ 'SEEKER.FAVORITES' | translate }}
                 </a>
+                <a role="menuitem" routerLink="/seeker/stay-requests" routerLinkActive="active" (click)="closeMenu()">
+                  {{ 'STAY.MY_REQUESTS' | translate }}
+                </a>
               }
               @if (auth.isOwner()) {
                 <a role="menuitem" routerLink="/owner/listings" routerLinkActive="active" (click)="closeMenu()">

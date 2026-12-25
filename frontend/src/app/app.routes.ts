@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
+import { AdminRegistryComponent } from './features/admin/admin-registry.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
 import { FakePaymentComponent } from './features/payments/fake-payment.component';
 import { PaymentVerifyComponent } from './features/payments/payment-verify.component';
@@ -27,9 +28,11 @@ import { OwnerLayoutComponent } from './features/owner/owner-layout.component';
 import { OwnerListingEditorComponent } from './features/owner/owner-listing-editor.component';
 import { OwnerListingsComponent } from './features/owner/owner-listings.component';
 import { OwnerPaymentsComponent } from './features/owner/owner-payments.component';
+import { OwnerStayRequestsComponent } from './features/owner/owner-stay-requests.component';
 import { HousingNeedsComponent } from './features/seeker/housing-needs.component';
 import { MatchAlertsComponent } from './features/seeker/match-alerts.component';
 import { SeekerFavoritesComponent } from './features/seeker/seeker-favorites.component';
+import { SeekerStayRequestsComponent } from './features/seeker/seeker-stay-requests.component';
 import { SeekerInquiriesComponent } from './features/seeker/seeker-inquiries.component';
 import { PlaceholderPageComponent } from './shared/components/placeholder-page.component';
 
@@ -54,6 +57,7 @@ export const routes: Routes = [
   { path: 'seeker/matches', canActivate: [seekerGuard], component: MatchAlertsComponent },
   { path: 'seeker/inquiries', canActivate: [seekerGuard], component: SeekerInquiriesComponent },
   { path: 'seeker/favorites', canActivate: [seekerGuard], component: SeekerFavoritesComponent },
+  { path: 'seeker/stay-requests', canActivate: [seekerGuard], component: SeekerStayRequestsComponent },
   {
     path: 'owner',
     canActivate: [ownerGuard],
@@ -66,6 +70,7 @@ export const routes: Routes = [
       { path: 'listings/:id/edit', component: OwnerListingEditorComponent },
       { path: 'listings/:id/inquiries', component: OwnerInquiriesComponent },
       { path: 'payments', component: OwnerPaymentsComponent },
+      { path: 'stay-requests', component: OwnerStayRequestsComponent },
       { path: 'history', component: OwnerHistoryComponent },
       { path: 'notifications', component: NotificationsComponent },
       { path: 'settings', component: ProfileComponent }
@@ -78,6 +83,11 @@ export const routes: Routes = [
     path: 'admin',
     canActivate: [adminGuard],
     component: AdminDashboardComponent
+  },
+  {
+    path: 'admin/registry',
+    canActivate: [adminGuard],
+    component: AdminRegistryComponent
   },
   { path: '**', redirectTo: '' }
 ];

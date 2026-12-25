@@ -27,6 +27,7 @@ public class AppDbContext : DbContext
     public DbSet<MatchAlert> MatchAlerts => Set<MatchAlert>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Inquiry> Inquiries => Set<Inquiry>();
+    public DbSet<StayRequest> StayRequests => Set<StayRequest>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<VerificationSubmission> VerificationSubmissions => Set<VerificationSubmission>();
     public DbSet<ListingReport> ListingReports => Set<ListingReport>();

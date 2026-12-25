@@ -171,6 +171,21 @@ import { OwnerService } from '../../core/services/owner.service';
           @if (showError('phone'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
         </label>
 
+        <div class="grid-3">
+          <label class="field">
+            <span>{{ 'REGISTRY.OWNER_FULL_NAME' | translate }}</span>
+            <input class="ah-input" type="text" name="ownerFullName" [(ngModel)]="ownerFullName" />
+          </label>
+          <label class="field">
+            <span>{{ 'REGISTRY.FAKE_ID_LABEL' | translate }}</span>
+            <input class="ah-input" type="text" name="ownerNationalId" [(ngModel)]="ownerNationalId" placeholder="FAKE-1000-0001" />
+          </label>
+          <label class="field">
+            <span>{{ 'REGISTRY.HOUSE_NUMBER' | translate }}</span>
+            <input class="ah-input" type="text" name="houseNumber" [(ngModel)]="houseNumber" placeholder="H-101" />
+          </label>
+        </div>
+
         <div class="field">
           <label class="consent-row" [class.is-invalid]="showError('consent')">
             <input type="checkbox" name="consentAccepted" [(ngModel)]="consentAccepted" (change)="touch('consent')" />
@@ -337,6 +352,9 @@ export class OwnerListingEditorComponent implements OnInit {
   minimumStayDays: number | null = null;
   posterType = 'Owner';
   contactPhone = '';
+  ownerFullName = '';
+  ownerNationalId = '';
+  houseNumber = '';
   consentAccepted = false;
   selectedFiles: File[] = [];
 
@@ -599,6 +617,10 @@ export class OwnerListingEditorComponent implements OnInit {
         capacity: this.capacity ?? null,
         minimumStayDays: this.minimumStayDays ?? null,
         posterType: this.posterType,
+        ownerFullName: this.ownerFullName || null,
+        ownerNationalId: this.ownerNationalId || null,
+        houseNumber: this.houseNumber || null,
+        ownerConsentAccepted: this.consentAccepted,
         facilityIds: []
       }).subscribe({
         next: (updated) => {
@@ -632,6 +654,10 @@ export class OwnerListingEditorComponent implements OnInit {
     if (this.capacity != null) formData.append('Capacity', String(this.capacity));
     if (this.minimumStayDays != null) formData.append('MinimumStayDays', String(this.minimumStayDays));
     formData.append('PosterType', this.posterType);
+    if (this.ownerFullName) formData.append('OwnerFullName', this.ownerFullName);
+    if (this.ownerNationalId) formData.append('OwnerNationalId', this.ownerNationalId);
+    if (this.houseNumber) formData.append('HouseNumber', this.houseNumber);
+    formData.append('OwnerConsentAccepted', String(this.consentAccepted));
     for (const file of this.selectedFiles) {
       formData.append('photos', file);
     }

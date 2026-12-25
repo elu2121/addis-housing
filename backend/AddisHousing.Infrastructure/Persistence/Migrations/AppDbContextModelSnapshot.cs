@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225143038_AddShortTermCapacityAndMinStay";
+    public override string LastMigrationId => "20261225223812_AddSimulatedRegistry";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -536,6 +536,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("ExpressRefundNeeded")
                     .HasColumnType("bit");
 
+                b.Property<string>("HouseNumber")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<int>("InspectionStatus")
                     .HasColumnType("int");
 
@@ -566,8 +569,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("NeighborhoodId")
                     .HasColumnType("int");
 
+                b.Property<bool>("OwnerConsentAccepted")
+                    .HasColumnType("bit");
+
+                b.Property<string>("OwnerFullName")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<Guid>("OwnerId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("OwnerNationalIdLast4")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("OwnerNationalIdPending")
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<decimal?>("PendingPriceEtb")
                     .HasColumnType("decimal(18,2)");
@@ -601,6 +616,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
+
+                b.Property<DateTime?>("RegistryRequestedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("RegistryRespondedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("RegistryResultNote")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("RegistryStatus")
+                    .HasColumnType("int");
 
                 b.Property<DateTime?>("RejectedAtUtc")
                     .HasColumnType("datetime2");
@@ -1294,6 +1321,51 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SeekerAvailabilityChecks");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.StayRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("CheckIn")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("CheckOut")
+                    .HasColumnType("date");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("ListingId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<int>("People")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("SeekerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId");
+
+                b.HasIndex("SeekerId");
+
+                b.ToTable("StayRequests");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.User", b =>
             {
                 b.Property<Guid>("Id")
@@ -1739,6 +1811,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("SeekerId")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Listing");
+
+                b.Navigation("Seeker");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.StayRequest", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Listing", "Listing")
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.User", "Seeker")
+                    .WithMany()
+                    .HasForeignKey("SeekerId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Listing");

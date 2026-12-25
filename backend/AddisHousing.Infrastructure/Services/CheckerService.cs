@@ -68,9 +68,14 @@ public class CheckerService : ICheckerService
         AssignCheckerRequest request,
         CancellationToken cancellationToken = default)
     {
-        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        var listing = await _dbContext.Listings
+            .Include(x => x.Owner)
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
         if (listing is null)
             return ServiceResult<bool>.Fail(404, "Not Found", "Listing not found.");
+
+        if (!listing.Owner.IsTrustedOrganization && listing.RegistryStatus != RegistryStatus.Match)
+            return ServiceResult<bool>.Fail(400, "Registry Match Required", "A checker can only be assigned after a Registry Match (or for Trusted Organizations).");
 
         var checker = await _dbContext.Users.FirstOrDefaultAsync(x => x.Id == request.CheckerId && x.IsChecker && x.IsActive, cancellationToken);
         if (checker is null)
@@ -167,7 +172,9 @@ public class CheckerService : ICheckerService
         SubmitInspectionRequest request,
         CancellationToken cancellationToken = default)
     {
-        var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        var listing = await _dbContext.Listings
+            .Include(x => x.Owner)
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
         if (listing is null)
             return ServiceResult<bool>.Fail(404, "Not Found", "Listing not found.");
 

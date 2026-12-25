@@ -21,6 +21,7 @@ import { TranslatePipe } from '@ngx-translate/core';
           <a routerLink="/owner/listings" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.MY_LISTINGS' | translate }}</a>
           <a routerLink="/owner/listings/new" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.POST_NEW' | translate }}</a>
           <a routerLink="/owner/payments" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.PAYMENTS' | translate }}</a>
+          <a routerLink="/owner/stay-requests" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.STAY_REQUESTS' | translate }}</a>
           <a routerLink="/owner/history" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.HISTORY' | translate }}</a>
           <a routerLink="/owner/notifications" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.NOTIFICATIONS' | translate }}</a>
           <a routerLink="/owner/settings" routerLinkActive="active" (click)="open.set(false)">{{ 'OWNER_NAV.SETTINGS' | translate }}</a>

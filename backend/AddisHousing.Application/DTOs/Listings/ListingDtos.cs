@@ -74,6 +74,14 @@ public class CreateListingRequest
     [MaxLength(200)]
     public string? DormAllowedPurposes { get; set; }
 
+    [MaxLength(200)]
+    public string? OwnerFullName { get; set; }
+    [MaxLength(50)]
+    public string? OwnerNationalId { get; set; }
+    [MaxLength(50)]
+    public string? HouseNumber { get; set; }
+    public bool OwnerConsentAccepted { get; set; }
+
     public List<int> FacilityIds { get; set; } = [];
 }
 
@@ -151,6 +159,11 @@ public class ListingDetailDto : ListingSummaryDto
     public decimal? DormPricePerBed { get; set; }
     public string? DormGenderPolicy { get; set; }
     public string? DormAllowedPurposes { get; set; }
+    public string? OwnerFullName { get; set; }
+    public string? OwnerNationalIdLast4 { get; set; }
+    public string? HouseNumber { get; set; }
+    public string RegistryStatus { get; set; } = string.Empty;
+    public string? RegistryResultNote { get; set; }
     public bool OwnerVerified { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }

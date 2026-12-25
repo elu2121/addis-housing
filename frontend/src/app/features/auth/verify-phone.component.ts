@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -54,6 +54,7 @@ export class VerifyPhoneComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
   private timerId: ReturnType<typeof setInterval> | null = null;
 
   phone = '';
@@ -82,7 +83,7 @@ export class VerifyPhoneComponent implements OnInit, OnDestroy {
       },
       error: (e) => {
         this.loading.set(false);
-        this.err.set(e?.error?.detail || 'Verification failed.');
+        this.err.set(e?.error?.detail || this.translate.instant('AUTH.VERIFY_FAILED'));
       }
     });
   }
@@ -93,10 +94,10 @@ export class VerifyPhoneComponent implements OnInit, OnDestroy {
     this.err.set('');
     this.auth.resendPhoneVerification(this.phone.trim()).subscribe({
       next: () => {
-        this.msg.set('Verification code sent.');
+        this.msg.set(this.translate.instant('AUTH.RESEND_SENT'));
         this.startCooldown();
       },
-      error: (e) => this.err.set(e?.error?.detail || 'Could not resend code.')
+      error: (e) => this.err.set(e?.error?.detail || this.translate.instant('AUTH.RESEND_FAILED'))
     });
   }
 

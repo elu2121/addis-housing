@@ -22,6 +22,8 @@ public class Listing
     public int Bedrooms { get; set; }
     public int Bathrooms { get; set; }
     public decimal AreaSqm { get; set; }
+    public decimal? LandAreaSqm { get; set; }
+    public decimal? BuildingAreaSqm { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public int PriceChangeCount { get; set; }

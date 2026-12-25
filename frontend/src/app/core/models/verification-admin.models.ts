@@ -69,6 +69,10 @@ export interface FeeQuote {
   periodDays: number;
   baseAmountEtb: number;
   discountPercent: number;
+  selectedTier?: string;
+  tierAddOnAmountEtb: number;
+  isExpress?: boolean;
+  expressAddOnAmountEtb: number;
   finalAmountEtb: number;
   priorPaidDistinctListingsCount: number;
   currency: string;

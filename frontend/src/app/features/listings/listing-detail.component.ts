@@ -31,6 +31,13 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
           <h1>{{ item.title }}</h1>
           <p class="meta">{{ auth.currentLang() === 'am' ? (item.neighborhoodNameAm || item.neighborhood) : item.neighborhood }} · {{ auth.currentLang() === 'am' ? (item.propertyTypeNameAm || item.propertyType) : item.propertyType }} · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}@if (item.bathrooms != null) { · {{ item.bathrooms }} {{ 'LISTINGS.BATHS' | translate }} }@if (item.areaSqm) { · {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }</p>
           <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span>/ {{ ('PRICE_TYPE.' + item.priceType) | translate }}</span></p>
+          @if (item.landAreaSqm || item.buildingAreaSqm) {
+            <p class="meta">
+              @if (item.landAreaSqm) { {{ 'LISTINGS.LAND_AREA_SQM' | translate }}: <strong>{{ item.landAreaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }}</strong> }
+              @if (item.landAreaSqm && item.buildingAreaSqm) { · }
+              @if (item.buildingAreaSqm) { {{ 'LISTINGS.BUILDING_AREA_SQM' | translate }}: <strong>{{ item.buildingAreaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }}</strong> }
+            </p>
+          }
           @if (item.availabilityConfirmedAtUtc) {
             <p class="meta">{{ 'LISTINGS.AVAILABILITY_CONFIRMED_ON' | translate }}: {{ item.availabilityConfirmedAtUtc | date:'mediumDate' }}</p>
           }

@@ -3,6 +3,20 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "VALIDATION": {
+    "TITLE_REQUIRED": "Enter a title.",
+    "DESCRIPTION_REQUIRED": "Describe the house.",
+    "PRICE_NUMERIC": "Enter numbers only, for example 25000.",
+    "PRICE_MIN": "Price must be at least {{min}} ETB.",
+    "AREA_POSITIVE": "Area must be greater than 0.",
+    "WHOLE_NUMBER_MIN_0": "Enter a whole number, 0 or more.",
+    "NEIGHBORHOOD_REQUIRED": "Choose a neighborhood.",
+    "PHOTOS_RANGE": "Add 1 to 10 photos.",
+    "PHONE_INVALID": "Enter a valid phone, for example 0912345678.",
+    "CONSENT_REQUIRED": "Please accept before submitting.",
+    "CONTACT_PHONE_LABEL": "Contact phone",
+    "CONSENT_LABEL": "I confirm the property details above are accurate."
+  },
   "NAV": {
     "LANDING": "Home",
     "HOME": "Listings",
@@ -87,12 +101,17 @@
     "VERIFY_PHONE_TITLE": "Verify Your Phone",
     "VERIFY_PHONE_DESC": "Enter the 6-digit SMS code sent to your phone number.",
     "VERIFY_PHONE_BTN": "Verify Phone",
+    "VERIFY_FAILED": "Verification failed. Please check the code and try again.",
+    "RESEND_SENT": "Verification code sent.",
+    "RESEND_FAILED": "Could not resend verification code. Please try again later.",
     "LOGIN_TO_SEE_DETAILS": "Please register or log in to see details."
   },
   "LISTINGS": {
     "BATHS": "Baths",
     "PRICE_UPDATED_ON": "Price updated on",
     "AREA_SQM": "Area (m²)",
+    "LAND_AREA_SQM": "Total Land / Gibi Area (m², optional)",
+    "BUILDING_AREA_SQM": "Building / House Area (m², optional)",
     "MIN_AREA": "Min Area (m²)",
     "MAX_AREA": "Max Area (m²)",
     "SQM_UNIT": "m²",

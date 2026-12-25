@@ -3,6 +3,20 @@
     "NAME": "አዲስ ሀውሲንግ",
     "TAGLINE": "የአዲስ አበባ የቤት እና የመኖሪያ ቦታ መፈለጊያ መድረክ"
   },
+  "VALIDATION": {
+    "TITLE_REQUIRED": "ርዕስ ያስገቡ።",
+    "DESCRIPTION_REQUIRED": "ስለ ቤቱ መግለጫ ያስገቡ።",
+    "PRICE_NUMERIC": "ቁጥር ብቻ ያስገቡ፤ ለምሳሌ 25000።",
+    "PRICE_MIN": "ዋጋው ቢያንስ {{min}} ብር መሆን አለበት።",
+    "AREA_POSITIVE": "ስፋቱ ከ0 በላይ መሆን አለበት።",
+    "WHOLE_NUMBER_MIN_0": "0 ወይም ከዚያ በላይ ሙሉ ቁጥር ያስገቡ።",
+    "NEIGHBORHOOD_REQUIRED": "ሰፈር ይምረጡ።",
+    "PHOTOS_RANGE": "ከ1 እስከ 10 ፎቶ ያስገቡ።",
+    "PHONE_INVALID": "ትክክለኛ ስልክ ያስገቡ፤ ለምሳሌ 0912345678።",
+    "CONSENT_REQUIRED": "ከማስገባትዎ በፊት ይስማሙ።",
+    "CONTACT_PHONE_LABEL": "የመገኛ ስልክ",
+    "CONSENT_LABEL": "ከላይ ያለው የቤቱ መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ።"
+  },
   "NAV": {
     "LANDING": "መነሻ",
     "HOME": "ቤቶች",
@@ -87,12 +101,17 @@
     "VERIFY_PHONE_TITLE": "ስልክ ቁጥርዎን ያረጋግጡ",
     "VERIFY_PHONE_DESC": "ወደ ስልክ ቁጥርዎ የተላከውን ባለ 6-አሃዝ የSMS ኮድ ያስገቡ።",
     "VERIFY_PHONE_BTN": "ስልክ አረጋግጥ",
+    "VERIFY_FAILED": "ማረጋገጥ አልተሳካም። እባክዎ ኮዱን አረጋግጠው እንደገና ይሞክሩ።",
+    "RESEND_SENT": "የማረጋገጫ ኮድ ተልኳል።",
+    "RESEND_FAILED": "የማረጋገጫ ኮዱን እንደገና መላክ አልተቻለም። እባክዎ ቆይተው ይሞክሩ።",
     "LOGIN_TO_SEE_DETAILS": "ዝርዝሩን ለማየት እባክዎ ይመዝገቡ ወይም ይግቡ።"
   },
   "LISTINGS": {
     "BATHS": "መታጠቢያ",
     "PRICE_UPDATED_ON": "ዋጋ የተሻሻለበት ቀን",
     "AREA_SQM": "ስፋት (ካሬ)",
+    "LAND_AREA_SQM": "የግቢ / የቦታ ጠቅላላ ስፋት (ካሬ፣ አማራጭ)",
+    "BUILDING_AREA_SQM": "የቤቱ / የሕንፃው ስፋት (ካሬ፣ አማራጭ)",
     "MIN_AREA": "ዝቅተኛ ስፋት (ካሬ)",
     "MAX_AREA": "ከፍተኛ ስፋት (ካሬ)",
     "SQM_UNIT": "ካሬ",

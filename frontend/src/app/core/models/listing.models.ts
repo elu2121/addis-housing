@@ -18,6 +18,8 @@ export interface ListingSummary {
   bedrooms: number;
   bathrooms?: number;
   areaSqm?: number;
+  landAreaSqm?: number | null;
+  buildingAreaSqm?: number | null;
   priceUpdatedAtUtc?: string | null;
   tier: string;
   status: string;

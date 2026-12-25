@@ -45,6 +45,9 @@ public class CreateListingRequest
     [Range(0.01, 1000000, ErrorMessage = "Area in square meters must be greater than 0.")]
     public decimal AreaSqm { get; set; }
 
+    public decimal? LandAreaSqm { get; set; }
+    public decimal? BuildingAreaSqm { get; set; }
+
     [Range(-90, 90)]
     public double? Latitude { get; set; }
 
@@ -110,6 +113,8 @@ public class ListingSummaryDto
     public int Bedrooms { get; set; }
     public int Bathrooms { get; set; }
     public decimal AreaSqm { get; set; }
+    public decimal? LandAreaSqm { get; set; }
+    public decimal? BuildingAreaSqm { get; set; }
     public DateTime? PriceUpdatedAtUtc { get; set; }
     public string Tier { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;

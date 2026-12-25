@@ -71,13 +71,22 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(401, "Unauthorized", "Owner account not found or inactive.");
         }
 
-        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 1000m)
+        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 3000m)
         {
-            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 1,000 ETB.");
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 3,000 ETB.");
         }
-        if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 500000m)
+        if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 3000000m)
         {
-            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 500,000 ETB.");
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 3,000,000 ETB.");
+        }
+
+        if (request.LandAreaSqm.HasValue && request.LandAreaSqm.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Total land / gibi area must be greater than 0 square meters.");
+        }
+        if (request.BuildingAreaSqm.HasValue && request.BuildingAreaSqm.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Building / house area must be greater than 0 square meters.");
         }
 
         // FR-SCAM-03: Unverified users max 2 active listings and max 5 created per day; Verified users max 20 active.
@@ -146,6 +155,8 @@ public class ListingsService : IListingsService
             Bedrooms = request.Bedrooms,
             Bathrooms = request.Bathrooms,
             AreaSqm = request.AreaSqm,
+            LandAreaSqm = request.LandAreaSqm,
+            BuildingAreaSqm = request.BuildingAreaSqm,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             AvailableFrom = request.AvailableFrom,
@@ -210,17 +221,34 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
         }
 
-        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 1000m)
+        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 3000m)
         {
-            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 1,000 ETB.");
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 3,000 ETB.");
         }
-        if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 500000m)
+        if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 3000000m)
         {
-            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 500,000 ETB.");
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for sale listings is 3,000,000 ETB.");
+        }
+
+        if (request.LandAreaSqm.HasValue && request.LandAreaSqm.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Total land / gibi area must be greater than 0 square meters.");
+        }
+        if (request.BuildingAreaSqm.HasValue && request.BuildingAreaSqm.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Building / house area must be greater than 0 square meters.");
         }
         if (request.AreaSqm <= 0)
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Area in square meters must be greater than 0.");
+        }
+        if (request.LandAreaSqm.HasValue && request.LandAreaSqm.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Total land / gibi area must be greater than 0.");
+        }
+        if (request.BuildingAreaSqm.HasValue && request.BuildingAreaSqm.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Building / house area must be greater than 0.");
         }
 
         var now = DateTime.UtcNow;
@@ -283,6 +311,8 @@ public class ListingsService : IListingsService
         listing.Bedrooms = request.Bedrooms;
         listing.Bathrooms = request.Bathrooms;
         listing.AreaSqm = request.AreaSqm;
+        listing.LandAreaSqm = request.LandAreaSqm;
+        listing.BuildingAreaSqm = request.BuildingAreaSqm;
         listing.Latitude = request.Latitude;
         listing.Longitude = request.Longitude;
         listing.AvailableFrom = request.AvailableFrom;
@@ -520,6 +550,8 @@ public class ListingsService : IListingsService
             Bedrooms = x.Bedrooms,
             Bathrooms = x.Bathrooms,
             AreaSqm = x.AreaSqm,
+            LandAreaSqm = x.LandAreaSqm,
+            BuildingAreaSqm = x.BuildingAreaSqm,
             PriceUpdatedAtUtc = x.PriceUpdatedAtUtc,
             Tier = x.Tier.ToString(),
             Status = x.Status.ToString(),
@@ -715,6 +747,8 @@ public class ListingsService : IListingsService
         Bedrooms = x.Bedrooms,
         Bathrooms = x.Bathrooms,
         AreaSqm = x.AreaSqm,
+        LandAreaSqm = x.LandAreaSqm,
+        BuildingAreaSqm = x.BuildingAreaSqm,
         PriceUpdatedAtUtc = x.PriceUpdatedAtUtc,
         PriceChangeCount = x.PriceChangeCount,
         PendingPriceEtb = x.PendingPriceEtb,

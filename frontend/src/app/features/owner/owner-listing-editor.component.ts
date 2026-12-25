@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ListingDetail, ReferenceItem } from '../../core/models/listing.models';
 import { FeeQuote } from '../../core/models/verification-admin.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -18,15 +18,17 @@ import { OwnerService } from '../../core/services/owner.service';
       <h1>{{ (id() ? 'OWNER.EDIT_LISTING' : 'OWNER.NEW_LISTING') | translate }}</h1>
       @if (err()) { <div class="err-msg">{{ err() }}</div> }
 
-      <form (ngSubmit)="submit()" class="form-stack">
+      <form (ngSubmit)="submit()" novalidate class="form-stack">
         <label class="field">
           <span>{{ 'OWNER.TITLE' | translate }}</span>
-          <input class="ah-input" type="text" name="title" [(ngModel)]="title" required />
+          <input class="ah-input" [class.is-invalid]="showError('title')" type="text" name="title" [(ngModel)]="title" (blur)="touch('title')" required />
+          @if (showError('title'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
         </label>
 
         <label class="field">
           <span>{{ 'LISTINGS.DESCRIPTION' | translate }}</span>
-          <textarea class="ah-input" name="description" [(ngModel)]="description" rows="4" required></textarea>
+          <textarea class="ah-input" [class.is-invalid]="showError('description')" name="description" [(ngModel)]="description" (blur)="touch('description')" rows="4" required></textarea>
+          @if (showError('description'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
         </label>
 
         <div class="grid-3">
@@ -49,16 +51,19 @@ import { OwnerService } from '../../core/services/owner.service';
 
           <label class="field">
             <span>{{ 'LISTINGS.NEIGHBORHOOD' | translate }}</span>
-            <select class="ah-input" name="neighborhoodId" [(ngModel)]="neighborhoodId">
+            <select class="ah-input" [class.is-invalid]="showError('neighborhoodId')" name="neighborhoodId" [(ngModel)]="neighborhoodId" (blur)="touch('neighborhoodId')">
+              <option [ngValue]="0">—</option>
               @for (n of neighborhoods(); track n.id) {
                 <option [ngValue]="n.id">{{ auth.currentLang() === 'am' ? n.nameAm : n.nameEn }}</option>
               }
             </select>
+            @if (showError('neighborhoodId'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
 
           <label class="field">
             <span>{{ 'OWNER.PRICE_ETB' | translate }}</span>
-            <input class="ah-input" type="number" min="1" name="priceEtb" [(ngModel)]="priceEtb" required />
+            <input class="ah-input" [class.is-invalid]="showError('priceEtb')" type="text" inputmode="decimal" name="priceEtb" [(ngModel)]="priceInput" (blur)="touch('priceEtb')" required />
+            @if (showError('priceEtb'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
 
           <label class="field">
@@ -73,17 +78,32 @@ import { OwnerService } from '../../core/services/owner.service';
 
           <label class="field">
             <span>{{ 'LISTINGS.BEDS' | translate }}</span>
-            <input class="ah-input" type="number" min="0" name="bedrooms" [(ngModel)]="bedrooms" required />
+            <input class="ah-input" [class.is-invalid]="showError('bedrooms')" type="number" min="0" step="1" name="bedrooms" [(ngModel)]="bedrooms" (blur)="touch('bedrooms')" required />
+            @if (showError('bedrooms'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
 
           <label class="field">
             <span>{{ 'LISTINGS.BATHS' | translate }}</span>
-            <input class="ah-input" type="number" min="0" max="20" name="bathrooms" [(ngModel)]="bathrooms" required />
+            <input class="ah-input" [class.is-invalid]="showError('bathrooms')" type="number" min="0" max="20" step="1" name="bathrooms" [(ngModel)]="bathrooms" (blur)="touch('bathrooms')" required />
+            @if (showError('bathrooms'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
 
           <label class="field">
             <span>{{ 'LISTINGS.AREA_SQM' | translate }}</span>
-            <input class="ah-input" type="number" min="0.01" step="0.01" name="areaSqm" [(ngModel)]="areaSqm" required />
+            <input class="ah-input" [class.is-invalid]="showError('areaSqm')" type="number" min="0.01" step="0.01" name="areaSqm" [(ngModel)]="areaSqm" (blur)="touch('areaSqm')" required />
+            @if (showError('areaSqm'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+          </label>
+
+          <label class="field">
+            <span>{{ 'LISTINGS.LAND_AREA_SQM' | translate }}</span>
+            <input class="ah-input" [class.is-invalid]="showError('landAreaSqm')" type="number" min="0.01" step="0.01" name="landAreaSqm" [(ngModel)]="landAreaSqm" (blur)="touch('landAreaSqm')" />
+            @if (showError('landAreaSqm'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+          </label>
+
+          <label class="field">
+            <span>{{ 'LISTINGS.BUILDING_AREA_SQM' | translate }}</span>
+            <input class="ah-input" [class.is-invalid]="showError('buildingAreaSqm')" type="number" min="0.01" step="0.01" name="buildingAreaSqm" [(ngModel)]="buildingAreaSqm" (blur)="touch('buildingAreaSqm')" />
+            @if (showError('buildingAreaSqm'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
 
           <label class="field">
@@ -103,7 +123,8 @@ import { OwnerService } from '../../core/services/owner.service';
         @if (!id()) {
           <label class="field">
             <span>{{ 'OWNER.PHOTOS' | translate }}</span>
-            <input class="ah-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp" (change)="onFiles($event)" />
+            <input class="ah-input" [class.is-invalid]="showError('photos')" type="file" multiple accept=".jpg,.jpeg,.png,.webp" (change)="onFiles($event)" />
+            @if (showError('photos'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
         } @else {
           <div class="field">
@@ -118,9 +139,24 @@ import { OwnerService } from '../../core/services/owner.service';
                 </div>
               }
             </div>
-            <input class="ah-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp" (change)="uploadMorePhotos($event)" />
+            <input class="ah-input" [class.is-invalid]="showError('photos')" type="file" multiple accept=".jpg,.jpeg,.png,.webp" (change)="uploadMorePhotos($event)" />
+            @if (showError('photos'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </div>
         }
+
+        <label class="field">
+          <span>{{ 'VALIDATION.CONTACT_PHONE_LABEL' | translate }}</span>
+          <input class="ah-input" [class.is-invalid]="showError('phone')" type="tel" name="contactPhone" [(ngModel)]="contactPhone" (blur)="touch('phone')" placeholder="0912345678" />
+          @if (showError('phone'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+        </label>
+
+        <div class="field">
+          <label class="consent-row" [class.is-invalid]="showError('consent')">
+            <input type="checkbox" name="consentAccepted" [(ngModel)]="consentAccepted" (change)="touch('consent')" />
+            <span>{{ 'VALIDATION.CONSENT_LABEL' | translate }}</span>
+          </label>
+          @if (showError('consent'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+        </div>
 
         <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SAVE' | translate }}</button>
       </form>
@@ -157,10 +193,26 @@ import { OwnerService } from '../../core/services/owner.service';
                 <option [ngValue]="15">15 {{ 'PAYMENT.DAYS' | translate }}</option>
               </select>
             </label>
+            <label class="field">
+              <span>{{ 'PAYMENT.TIER_ADDON' | translate }}</span>
+              <select class="ah-input" name="selectedTier" [(ngModel)]="selectedTier" (ngModelChange)="loadQuote()">
+                <option value="Free">Free</option>
+                <option value="Featured">Featured</option>
+                <option value="Premium">Premium</option>
+              </select>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer;">
+              <input type="checkbox" name="isExpress" [(ngModel)]="isExpress" (ngModelChange)="loadQuote()" />
+              <span>{{ 'PAYMENT.EXPRESS_LABEL' | translate }}</span>
+            </label>
             @if (feeQuote(); as q) {
               <div class="quote-box">
                 <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb }} {{ q.currency }}</strong></div>
+                <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb }} {{ q.currency }}</strong></div>
                 <div>{{ 'PAYMENT.DISCOUNT' | translate }}: <strong>{{ q.discountPercent }}%</strong></div>
+                @if (q.expressAddOnAmountEtb > 0) {
+                  <div>{{ 'PAYMENT.URGENT_BADGE' | translate }}: <strong>{{ q.expressAddOnAmountEtb }} {{ q.currency }}</strong></div>
+                }
                 <div>{{ 'PAYMENT.FINAL_FEE' | translate }}: <strong>{{ q.finalAmountEtb }} {{ q.currency }}</strong></div>
               </div>
             }
@@ -201,6 +253,9 @@ import { OwnerService } from '../../core/services/owner.service';
     .action-bar { display: flex; flex-wrap: wrap; gap: var(--ah-space-2); }
     .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
+    .is-invalid { border-color: var(--ah-error) !important; outline: 1px solid var(--ah-error); }
+    .field-err { color: var(--ah-error); font-size: 0.8rem; font-weight: 400; }
+    .consent-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 6px; border-radius: var(--ah-radius-sm); border: 1px solid transparent; }
     .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-3); }
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--ah-space-2); margin: var(--ah-space-2) 0; }
     .photo-tile { display: flex; flex-direction: column; gap: var(--ah-space-1); }
@@ -214,6 +269,7 @@ export class OwnerListingEditorComponent implements OnInit {
   protected readonly listingService = inject(ListingService);
   private readonly ownerService = inject(OwnerService);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
 
   readonly propertyTypes = signal<ReferenceItem[]>([]);
   readonly neighborhoods = signal<ReferenceItem[]>([]);
@@ -224,6 +280,8 @@ export class OwnerListingEditorComponent implements OnInit {
   readonly err = signal('');
 
   periodDays = 15;
+  selectedTier: 'Free' | 'Featured' | 'Premium' = 'Free';
+  isExpress = false;
 
   title = '';
   description = '';
@@ -231,13 +289,80 @@ export class OwnerListingEditorComponent implements OnInit {
   propertyTypeId = 1;
   neighborhoodId = 1;
   priceEtb = 20000;
+  priceInput = '20000';
   priceType = 'PerMonth';
   bedrooms = 1;
   bathrooms = 1;
   areaSqm = 80;
+  landAreaSqm: number | null = null;
+  buildingAreaSqm: number | null = null;
   availableFrom = new Date().toISOString().slice(0, 10);
   posterType = 'Owner';
+  contactPhone = '';
+  consentAccepted = false;
   selectedFiles: File[] = [];
+
+  private readonly touched = signal<Record<string, boolean>>({});
+  private readonly submitted = signal(false);
+
+  touch(field: string): void {
+    this.touched.update((t) => ({ ...t, [field]: true }));
+  }
+
+  private fieldError(field: string): string {
+    switch (field) {
+      case 'title':
+        return this.title.trim() ? '' : this.translate.instant('VALIDATION.TITLE_REQUIRED');
+      case 'description':
+        return this.description.trim() ? '' : this.translate.instant('VALIDATION.DESCRIPTION_REQUIRED');
+      case 'neighborhoodId':
+        return this.neighborhoodId && this.neighborhoodId > 0 ? '' : this.translate.instant('VALIDATION.NEIGHBORHOOD_REQUIRED');
+      case 'priceEtb': {
+        const raw = this.priceInput.trim();
+        if (!/^\d+(\.\d+)?$/.test(raw)) {
+          return this.translate.instant('VALIDATION.PRICE_NUMERIC');
+        }
+        const num = Number(raw);
+        const min = this.purpose === 'ForSale' ? 3000000 : 3000;
+        if (num < min) {
+          return this.translate.instant('VALIDATION.PRICE_MIN', { min: min.toLocaleString() });
+        }
+        return '';
+      }
+      case 'areaSqm':
+        return Number(this.areaSqm) > 0 ? '' : this.translate.instant('VALIDATION.AREA_POSITIVE');
+      case 'landAreaSqm':
+        return this.landAreaSqm == null || Number(this.landAreaSqm) > 0 ? '' : this.translate.instant('VALIDATION.AREA_POSITIVE');
+      case 'buildingAreaSqm':
+        return this.buildingAreaSqm == null || Number(this.buildingAreaSqm) > 0 ? '' : this.translate.instant('VALIDATION.AREA_POSITIVE');
+      case 'bedrooms':
+        return Number.isInteger(Number(this.bedrooms)) && Number(this.bedrooms) >= 0 ? '' : this.translate.instant('VALIDATION.WHOLE_NUMBER_MIN_0');
+      case 'bathrooms':
+        return Number.isInteger(Number(this.bathrooms)) && Number(this.bathrooms) >= 0 && Number(this.bathrooms) <= 20 ? '' : this.translate.instant('VALIDATION.WHOLE_NUMBER_MIN_0');
+      case 'photos': {
+        const count = this.id() ? this.existingPhotos().length : this.selectedFiles.length;
+        return count >= 1 && count <= 10 ? '' : this.translate.instant('VALIDATION.PHOTOS_RANGE');
+      }
+      case 'phone': {
+        const p = this.contactPhone.trim();
+        return /^(\+251|0)[79]\d{8}$/.test(p) ? '' : this.translate.instant('VALIDATION.PHONE_INVALID');
+      }
+      case 'consent':
+        return this.consentAccepted ? '' : this.translate.instant('VALIDATION.CONSENT_REQUIRED');
+      default:
+        return '';
+    }
+  }
+
+  showError(field: string): string {
+    if (!this.submitted() && !this.touched()[field]) return '';
+    return this.fieldError(field);
+  }
+
+  private validateAll(): boolean {
+    const fields = ['title', 'description', 'neighborhoodId', 'priceEtb', 'bedrooms', 'bathrooms', 'areaSqm', 'landAreaSqm', 'buildingAreaSqm', 'photos', 'phone', 'consent'];
+    return fields.every((f) => !this.fieldError(f));
+  }
 
   ngOnInit(): void {
     this.listingService.getPropertyTypes().subscribe((d) => this.propertyTypes.set(d));
@@ -252,10 +377,13 @@ export class OwnerListingEditorComponent implements OnInit {
           this.description = d.description;
           this.purpose = d.purpose;
           this.priceEtb = d.priceEtb;
+          this.priceInput = String(d.priceEtb);
           this.priceType = d.priceType;
           this.bedrooms = d.bedrooms;
           this.bathrooms = d.bathrooms ?? 1;
           this.areaSqm = d.areaSqm ?? 80;
+          this.landAreaSqm = d.landAreaSqm ?? null;
+          this.buildingAreaSqm = d.buildingAreaSqm ?? null;
           this.availableFrom = d.availableFrom;
           this.posterType = d.posterType;
         }
@@ -267,7 +395,7 @@ export class OwnerListingEditorComponent implements OnInit {
   loadQuote(): void {
     const listingId = this.id();
     if (!listingId) return;
-    this.ownerService.getFeeQuote(listingId, this.periodDays).subscribe({
+    this.ownerService.getFeeQuote(listingId, this.periodDays, this.selectedTier, this.isExpress).subscribe({
       next: (q) => this.feeQuote.set(q),
       error: () => this.feeQuote.set(null)
     });
@@ -279,7 +407,7 @@ export class OwnerListingEditorComponent implements OnInit {
     this.err.set('');
     this.flowMsg.set('');
     const returnUrl = `${window.location.origin}/payments/verify`;
-    this.ownerService.initializePayment(listingId, this.periodDays, isRenewal, returnUrl).subscribe({
+    this.ownerService.initializePayment(listingId, this.periodDays, isRenewal, returnUrl, this.selectedTier, this.isExpress).subscribe({
       next: (res) => {
         if (res.checkoutUrl) {
           window.location.href = res.checkoutUrl;
@@ -348,10 +476,21 @@ export class OwnerListingEditorComponent implements OnInit {
   onFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.selectedFiles = input.files ? Array.from(input.files) : [];
+    this.touch('photos');
   }
 
   submit(): void {
     this.err.set('');
+    this.submitted.set(true);
+    if (!this.validateAll()) {
+      setTimeout(() => {
+        const el = document.querySelector('.is-invalid, [data-field-error]');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (el instanceof HTMLElement && 'focus' in el) el.focus();
+      });
+      return;
+    }
+    this.priceEtb = Number(this.priceInput.trim());
     const listingId = this.id();
 
     if (listingId) {
@@ -366,6 +505,8 @@ export class OwnerListingEditorComponent implements OnInit {
         bedrooms: this.bedrooms,
         bathrooms: this.bathrooms,
         areaSqm: this.areaSqm,
+        landAreaSqm: this.landAreaSqm ?? null,
+        buildingAreaSqm: this.buildingAreaSqm ?? null,
         availableFrom: this.availableFrom,
         posterType: this.posterType,
         facilityIds: []
@@ -387,6 +528,8 @@ export class OwnerListingEditorComponent implements OnInit {
     formData.append('Bedrooms', String(this.bedrooms));
     formData.append('Bathrooms', String(this.bathrooms));
     formData.append('AreaSqm', String(this.areaSqm));
+    if (this.landAreaSqm != null) formData.append('LandAreaSqm', String(this.landAreaSqm));
+    if (this.buildingAreaSqm != null) formData.append('BuildingAreaSqm', String(this.buildingAreaSqm));
     formData.append('AvailableFrom', this.availableFrom);
     formData.append('PosterType', this.posterType);
     for (const file of this.selectedFiles) {

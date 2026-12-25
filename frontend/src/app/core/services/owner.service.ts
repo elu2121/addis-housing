@@ -51,16 +51,18 @@ export class OwnerService {
     return this.http.post<ListingDetail>(`${this.base}/api/listings/${id}/confirm-availability`, {});
   }
 
-  getFeeQuote(listingId: string, periodDays: number): Observable<FeeQuote> {
+  getFeeQuote(listingId: string, periodDays: number, tier = 'Free', isExpress = false): Observable<FeeQuote> {
     return this.http.get<FeeQuote>(`${this.base}/api/listings/${listingId}/fee-quote`, {
-      params: { periodDays }
+      params: { periodDays, tier, isExpress }
     });
   }
 
-  initializePayment(listingId: string, periodDays: number, isRenewal: boolean, returnUrl: string): Observable<InitializePaymentResponse> {
+  initializePayment(listingId: string, periodDays: number, isRenewal: boolean, returnUrl: string, tier = 'Free', isExpress = false): Observable<InitializePaymentResponse> {
     return this.http.post<InitializePaymentResponse>(`${this.base}/api/listings/${listingId}/pay`, {
       periodDays,
       isRenewal,
+      tier,
+      isExpress,
       returnUrl
     });
   }

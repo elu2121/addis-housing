@@ -12,6 +12,8 @@ public class ListingInspectionConfiguration : IEntityTypeConfiguration<ListingIn
         builder.ToTable("ListingInspections");
         builder.HasKey(x => x.Id);
 
+        builder.Property(x => x.OldAreaSqm).HasColumnType("decimal(18,2)");
+        builder.Property(x => x.NewAreaSqm).HasColumnType("decimal(18,2)");
         builder.Property(x => x.Notes).HasMaxLength(1000);
         builder.Property(x => x.RejectionReason).HasMaxLength(500);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).HasDefaultValue(InspectionStatus.Assigned);

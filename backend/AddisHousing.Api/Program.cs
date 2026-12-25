@@ -38,7 +38,19 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IEmailOtpRepository, EmailOtpRepository>();
 builder.Services.AddScoped<IPasswordResetOtpRepository, PasswordResetOtpRepository>();
 builder.Services.AddScoped<IEmailService, MailKitEmailService>();
-builder.Services.AddHttpClient<ISmsSender, AfroMessageSmsSender>();
+var useFakeSms = builder.Configuration.GetValue<bool>("Sms:UseFake");
+if (useFakeSms && builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<ISmsSender, FakeSmsSender>();
+}
+else
+{
+    if (useFakeSms && !builder.Environment.IsDevelopment())
+    {
+        Console.Error.WriteLine("ERROR: Sms:UseFake is true outside Development environment. Ignoring and using AfroMessageSmsSender.");
+    }
+    builder.Services.AddHttpClient<ISmsSender, AfroMessageSmsSender>();
+}
 builder.Services.AddHttpClient<IChapaPaymentService, ChapaPaymentService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<ICheckerService, CheckerService>();

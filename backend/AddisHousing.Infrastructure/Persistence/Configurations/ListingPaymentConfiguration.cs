@@ -16,6 +16,8 @@ public class ListingPaymentConfiguration : IEntityTypeConfiguration<ListingPayme
         builder.HasIndex(x => x.TxRef).IsUnique();
 
         builder.Property(x => x.BaseAmountEtb).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(x => x.TierAddOnAmountEtb).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(x => x.ExpressAddOnAmountEtb).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(x => x.AmountEtb).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(x => x.Currency).IsRequired().HasMaxLength(10).HasDefaultValue("ETB");
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).HasDefaultValue(PaymentStatus.Pending);

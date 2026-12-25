@@ -16,6 +16,11 @@ public class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.Property(x => x.Description).IsRequired().HasMaxLength(4000);
         builder.Property(x => x.Purpose).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.PriceEtb).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(x => x.AreaSqm).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(x => x.LandAreaSqm).HasColumnType("decimal(18,2)");
+        builder.Property(x => x.BuildingAreaSqm).HasColumnType("decimal(18,2)");
+        builder.Property(x => x.PendingPriceEtb).HasColumnType("decimal(18,2)");
+        builder.Property(x => x.DormPricePerBed).HasColumnType("decimal(18,2)");
         builder.Property(x => x.PriceType).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.PosterType).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).HasDefaultValue(ListingStatus.Pending);

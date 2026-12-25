@@ -45,6 +45,8 @@
     "STAY_REQUESTS": "Stay Requests",
     "NO_REQUESTS": "No stay requests yet.",
     "HISTORY": "History",
+    "EXPIRED_BADGE": "15 days ended. May no longer be available.",
+    "CONFIRM_AND_RENEW": "Confirm available and renew",
     "NOTIFICATIONS": "Notifications",
     "SETTINGS": "Settings",
     "NEEDS_ACTION": "Items Needing Action",

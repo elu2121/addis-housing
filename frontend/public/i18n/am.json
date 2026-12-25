@@ -45,6 +45,8 @@
     "STAY_REQUESTS": "የቆይታ ጥያቄዎች",
     "NO_REQUESTS": "እስካሁን የቆይታ ጥያቄ የለም።",
     "HISTORY": "ታሪክ",
+    "EXPIRED_BADGE": "15 ቀን አልፏል፤ ቤቱ አሁን ላይገኝ ይችላል",
+    "CONFIRM_AND_RENEW": "መገኘቱን አረጋግጥና አድስ",
     "NOTIFICATIONS": "ማሳወቂያዎች",
     "SETTINGS": "ቅንብሮች",
     "NEEDS_ACTION": "ትኩረት የሚፈልጉ",

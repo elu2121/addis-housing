@@ -31,6 +31,8 @@ public class Listing
     public decimal? PendingPriceEtb { get; set; }
     public DateOnly AvailableFrom { get; set; }
     public DateOnly? AvailableUntil { get; set; }
+    public int? Capacity { get; set; }
+    public int? MinimumStayDays { get; set; }
     public PosterType PosterType { get; set; }
     public ListingStatus Status { get; set; } = ListingStatus.Pending;
     public ListingTier Tier { get; set; } = ListingTier.Free;

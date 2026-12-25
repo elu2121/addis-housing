@@ -17,6 +17,7 @@ import { PublicCheckComponent } from './features/info/public-check.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
+import { ShortTermComponent } from './features/listings/short-term.component';
 import { VerificationComponent } from './features/verification/verification.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
 import { OwnerDashboardComponent } from './features/owner/owner-dashboard.component';
@@ -38,6 +39,7 @@ export const routes: Routes = [
   { path: 'contact', component: ContactComponent },
   { path: 'check', component: PublicCheckComponent },
   { path: 'listings', component: ListingSearchComponent },
+  { path: 'short-term', component: ShortTermComponent },
   { path: 'listings/:id', canActivate: [authGuard], component: ListingDetailComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },

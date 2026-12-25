@@ -88,6 +88,18 @@ public class ListingsService : IListingsService
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Building / house area must be greater than 0 square meters.");
         }
+        if (request.Capacity.HasValue && request.Capacity.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Capacity must be greater than 0.");
+        }
+        if (request.MinimumStayDays.HasValue && request.MinimumStayDays.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum stay must be at least 1 day.");
+        }
+        if (request.AvailableUntil.HasValue && request.AvailableUntil.Value < request.AvailableFrom)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Available Until date must be on or after Available From date.");
+        }
 
         // FR-SCAM-03: Unverified users max 2 active listings and max 5 created per day; Verified users max 20 active.
         var activeCount = await _dbContext.Listings.CountAsync(
@@ -157,6 +169,8 @@ public class ListingsService : IListingsService
             AreaSqm = request.AreaSqm,
             LandAreaSqm = request.LandAreaSqm,
             BuildingAreaSqm = request.BuildingAreaSqm,
+            Capacity = request.Capacity,
+            MinimumStayDays = request.MinimumStayDays,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             AvailableFrom = request.AvailableFrom,
@@ -237,6 +251,18 @@ public class ListingsService : IListingsService
         if (request.BuildingAreaSqm.HasValue && request.BuildingAreaSqm.Value <= 0)
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Building / house area must be greater than 0 square meters.");
+        }
+        if (request.Capacity.HasValue && request.Capacity.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Capacity must be greater than 0.");
+        }
+        if (request.MinimumStayDays.HasValue && request.MinimumStayDays.Value <= 0)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum stay must be at least 1 day.");
+        }
+        if (request.AvailableUntil.HasValue && request.AvailableUntil.Value < request.AvailableFrom)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Available Until date must be on or after Available From date.");
         }
         if (request.AreaSqm <= 0)
         {
@@ -513,6 +539,22 @@ public class ListingsService : IListingsService
         if (query.MinBathrooms.HasValue) q = q.Where(x => x.Bathrooms >= query.MinBathrooms.Value);
         if (query.MinAreaSqm.HasValue) q = q.Where(x => x.AreaSqm >= query.MinAreaSqm.Value);
         if (query.MaxAreaSqm.HasValue) q = q.Where(x => x.AreaSqm <= query.MaxAreaSqm.Value);
+        if (query.CheckIn.HasValue) q = q.Where(x => x.AvailableFrom <= query.CheckIn.Value);
+        if (query.CheckOut.HasValue) q = q.Where(x => x.AvailableUntil == null || x.AvailableUntil >= query.CheckOut.Value);
+        if (query.CheckIn.HasValue && query.CheckOut.HasValue)
+        {
+            var stayDays = query.CheckOut.Value.DayNumber - query.CheckIn.Value.DayNumber;
+            if (stayDays > 0)
+            {
+                q = q.Where(x => x.MinimumStayDays == null || x.MinimumStayDays <= stayDays);
+            }
+        }
+        if (query.People.HasValue && query.People.Value > 0)
+        {
+            var people = query.People.Value;
+            q = q.Where(x => (x.IsDorm ? (x.DormTotalBeds ?? x.Capacity) : x.Capacity) == null
+                || (x.IsDorm ? (x.DormTotalBeds ?? x.Capacity) : x.Capacity) >= people);
+        }
         if (query.Tier.HasValue) q = q.Where(x => x.Tier == query.Tier.Value);
 
         if (query.FacilityIds is { Count: > 0 })
@@ -552,6 +594,8 @@ public class ListingsService : IListingsService
             AreaSqm = x.AreaSqm,
             LandAreaSqm = x.LandAreaSqm,
             BuildingAreaSqm = x.BuildingAreaSqm,
+            Capacity = x.Capacity,
+            MinimumStayDays = x.MinimumStayDays,
             PriceUpdatedAtUtc = x.PriceUpdatedAtUtc,
             Tier = x.Tier.ToString(),
             Status = x.Status.ToString(),

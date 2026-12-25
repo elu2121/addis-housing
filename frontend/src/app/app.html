@@ -18,6 +18,9 @@
       <a routerLink="/listings" routerLinkActive="active" (click)="closeMenu()">
         {{ 'NAV.HOME' | translate }}
       </a>
+      <a routerLink="/short-term" routerLinkActive="active" (click)="closeMenu()">
+        {{ 'NAV.SHORT_TERM' | translate }}
+      </a>
 
       @if (!auth.isAuthenticated()) {
         <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">

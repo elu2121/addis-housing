@@ -3,6 +3,16 @@
     "NAME": "አዲስ ሀውሲንግ",
     "TAGLINE": "የአዲስ አበባ የቤት እና የመኖሪያ ቦታ መፈለጊያ መድረክ"
   },
+  "SHORT_TERM": {
+    "TITLE": "አጭር ቆይታ እና ዶርሞች",
+    "DESC": "በአዲስ አበባ የቀን/የሳምንት ቤቶች፣ ጌስት ሃውሶች እና የዩኒቨርሲቲ/ድርጅት ዶርሞችን ያግኙ።",
+    "CHECK_IN": "መግቢያ ቀን",
+    "CHECK_OUT": "መውጫ ቀን",
+    "PEOPLE": "ሰዎች",
+    "CAPACITY": "አቅም (አልጋ)",
+    "DORM_BADGE": "ዶርም",
+    "NO_RESULTS": "ከማጣሪያዎ ጋር የሚመሳሰል አጭር ቆይታ አልተገኘም።"
+  },
   "OWNER_NAV": {
     "TITLE": "የባለቤት መግቢያ",
     "MENU": "የባለቤት ምናሌ",
@@ -30,11 +40,18 @@
     "PHONE_INVALID": "ትክክለኛ ስልክ ያስገቡ፤ ለምሳሌ 0912345678።",
     "CONSENT_REQUIRED": "ከማስገባትዎ በፊት ይስማሙ።",
     "CONTACT_PHONE_LABEL": "የመገኛ ስልክ",
-    "CONSENT_LABEL": "ከላይ ያለው የቤቱ መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ።"
+    "CONSENT_LABEL": "ከላይ ያለው የቤቱ መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ።",
+    "AVAILABLE_UNTIL": "የሚገኝበት መጨረሻ ቀን",
+    "CAPACITY": "አቅም (ሰዎች)",
+    "MIN_STAY_DAYS": "ዝቅተኛ ቆይታ (ቀናት)",
+    "CAPACITY_POSITIVE": "አቅም ቢያንስ 1 መሆን አለበት።",
+    "MIN_STAY_POSITIVE": "ዝቅተኛ ቆይታ ቢያንስ 1 ቀን መሆን አለበት።",
+    "AVAILABLE_UNTIL_AFTER_FROM": "የመጨረሻው ቀን ከመጀመሪያው ቀን በኋላ መሆን አለበት።"
   },
   "NAV": {
     "LANDING": "መነሻ",
     "HOME": "ቤቶች",
+    "SHORT_TERM": "አጭር ቆይታ",
     "DASHBOARD": "ዳሽቦርድ",
     "ABOUT": "ስለ እኛ",
     "CONTACT": "ያግኙን",

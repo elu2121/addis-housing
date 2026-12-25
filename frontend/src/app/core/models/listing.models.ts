@@ -20,6 +20,8 @@ export interface ListingSummary {
   areaSqm?: number;
   landAreaSqm?: number | null;
   buildingAreaSqm?: number | null;
+  capacity?: number | null;
+  minimumStayDays?: number | null;
   priceUpdatedAtUtc?: string | null;
   tier: string;
   status: string;
@@ -62,6 +64,9 @@ export interface ListingSearchParams {
   minBathrooms?: number;
   minAreaSqm?: number;
   maxAreaSqm?: number;
+  checkIn?: string;
+  checkOut?: string;
+  people?: number;
   facilityIds?: number[];
   sortBy?: string;
 }

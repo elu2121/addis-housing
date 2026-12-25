@@ -34,9 +34,10 @@ import { OwnerService } from '../../core/services/owner.service';
         <div class="grid-3">
           <label class="field">
             <span>{{ 'LISTINGS.PURPOSE' | translate }}</span>
-            <select class="ah-input" name="purpose" [(ngModel)]="purpose">
+            <select class="ah-input" name="purpose" [(ngModel)]="purpose" (ngModelChange)="onPurposeChange($event)">
               <option value="ForRent">{{ 'LISTINGS.FOR_RENT' | translate }}</option>
               <option value="ForSale">{{ 'LISTINGS.FOR_SALE' | translate }}</option>
+              <option value="ShortTerm">{{ 'LISTINGS.SHORT_TERM' | translate }}</option>
             </select>
           </label>
 
@@ -110,6 +111,26 @@ import { OwnerService } from '../../core/services/owner.service';
             <span>{{ 'OWNER.AVAILABLE_FROM' | translate }}</span>
             <input class="ah-input" type="date" name="availableFrom" [(ngModel)]="availableFrom" required />
           </label>
+
+          @if (purpose === 'ShortTerm') {
+            <label class="field">
+              <span>{{ 'VALIDATION.AVAILABLE_UNTIL' | translate }}</span>
+              <input class="ah-input" [class.is-invalid]="showError('availableUntil')" type="date" name="availableUntil" [(ngModel)]="availableUntil" (blur)="touch('availableUntil')" />
+              @if (showError('availableUntil'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+            </label>
+
+            <label class="field">
+              <span>{{ 'VALIDATION.CAPACITY' | translate }}</span>
+              <input class="ah-input" [class.is-invalid]="showError('capacity')" type="number" min="1" step="1" name="capacity" [(ngModel)]="capacity" (blur)="touch('capacity')" />
+              @if (showError('capacity'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+            </label>
+
+            <label class="field">
+              <span>{{ 'VALIDATION.MIN_STAY_DAYS' | translate }}</span>
+              <input class="ah-input" [class.is-invalid]="showError('minimumStayDays')" type="number" min="1" step="1" name="minimumStayDays" [(ngModel)]="minimumStayDays" (blur)="touch('minimumStayDays')" />
+              @if (showError('minimumStayDays'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+            </label>
+          }
 
           <label class="field">
             <span>{{ 'OWNER.POSTER_TYPE' | translate }}</span>
@@ -311,10 +332,19 @@ export class OwnerListingEditorComponent implements OnInit {
   landAreaSqm: number | null = null;
   buildingAreaSqm: number | null = null;
   availableFrom = new Date().toISOString().slice(0, 10);
+  availableUntil = '';
+  capacity: number | null = null;
+  minimumStayDays: number | null = null;
   posterType = 'Owner';
   contactPhone = '';
   consentAccepted = false;
   selectedFiles: File[] = [];
+
+  onPurposeChange(p: string): void {
+    if (p === 'ShortTerm') this.priceType = 'PerDay';
+    else if (p === 'ForSale') this.priceType = 'TotalForSale';
+    else if (this.priceType === 'TotalForSale' || this.priceType === 'PerDay') this.priceType = 'PerMonth';
+  }
 
   private readonly touched = signal<Record<string, boolean>>({});
   private readonly submitted = signal(false);
@@ -391,6 +421,12 @@ export class OwnerListingEditorComponent implements OnInit {
         const p = this.contactPhone.trim();
         return /^(\+251|0)[79]\d{8}$/.test(p) ? '' : this.translate.instant('VALIDATION.PHONE_INVALID');
       }
+      case 'availableUntil':
+        return !this.availableUntil || this.availableUntil >= this.availableFrom ? '' : this.translate.instant('VALIDATION.AVAILABLE_UNTIL_AFTER_FROM');
+      case 'capacity':
+        return this.capacity == null || (Number.isInteger(Number(this.capacity)) && Number(this.capacity) >= 1) ? '' : this.translate.instant('VALIDATION.CAPACITY_POSITIVE');
+      case 'minimumStayDays':
+        return this.minimumStayDays == null || (Number.isInteger(Number(this.minimumStayDays)) && Number(this.minimumStayDays) >= 1) ? '' : this.translate.instant('VALIDATION.MIN_STAY_POSITIVE');
       case 'consent':
         return this.consentAccepted ? '' : this.translate.instant('VALIDATION.CONSENT_REQUIRED');
       default:
@@ -404,7 +440,7 @@ export class OwnerListingEditorComponent implements OnInit {
   }
 
   private validateAll(): string[] {
-    const fields = ['title', 'description', 'neighborhoodId', 'priceEtb', 'bedrooms', 'bathrooms', 'areaSqm', 'landAreaSqm', 'buildingAreaSqm', 'photos', 'phone', 'consent'];
+    const fields = ['title', 'description', 'neighborhoodId', 'priceEtb', 'bedrooms', 'bathrooms', 'areaSqm', 'landAreaSqm', 'buildingAreaSqm', 'photos', 'phone', 'availableUntil', 'capacity', 'minimumStayDays', 'consent'];
     return fields.map((f) => this.fieldError(f)).filter((e) => e.length > 0);
   }
 
@@ -429,6 +465,9 @@ export class OwnerListingEditorComponent implements OnInit {
           this.landAreaSqm = d.landAreaSqm ?? null;
           this.buildingAreaSqm = d.buildingAreaSqm ?? null;
           this.availableFrom = d.availableFrom;
+          this.availableUntil = d.availableUntil ?? '';
+          this.capacity = d.capacity ?? null;
+          this.minimumStayDays = d.minimumStayDays ?? null;
           this.posterType = d.posterType;
         }
       });
@@ -556,6 +595,9 @@ export class OwnerListingEditorComponent implements OnInit {
         landAreaSqm: this.landAreaSqm ?? null,
         buildingAreaSqm: this.buildingAreaSqm ?? null,
         availableFrom: this.availableFrom,
+        availableUntil: this.availableUntil || null,
+        capacity: this.capacity ?? null,
+        minimumStayDays: this.minimumStayDays ?? null,
         posterType: this.posterType,
         facilityIds: []
       }).subscribe({
@@ -586,6 +628,9 @@ export class OwnerListingEditorComponent implements OnInit {
     if (this.landAreaSqm != null) formData.append('LandAreaSqm', String(this.landAreaSqm));
     if (this.buildingAreaSqm != null) formData.append('BuildingAreaSqm', String(this.buildingAreaSqm));
     formData.append('AvailableFrom', this.availableFrom);
+    if (this.availableUntil) formData.append('AvailableUntil', this.availableUntil);
+    if (this.capacity != null) formData.append('Capacity', String(this.capacity));
+    if (this.minimumStayDays != null) formData.append('MinimumStayDays', String(this.minimumStayDays));
     formData.append('PosterType', this.posterType);
     for (const file of this.selectedFiles) {
       formData.append('photos', file);

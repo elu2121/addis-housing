@@ -3,6 +3,16 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "SHORT_TERM": {
+    "TITLE": "Short-Term Stays & Dorms",
+    "DESC": "Find daily/weekly houses, guesthouses, and university/organization dorms in Addis Ababa.",
+    "CHECK_IN": "Check-in",
+    "CHECK_OUT": "Check-out",
+    "PEOPLE": "People",
+    "CAPACITY": "Capacity (beds)",
+    "DORM_BADGE": "Dorm",
+    "NO_RESULTS": "No short-term stays match your filters."
+  },
   "OWNER_NAV": {
     "TITLE": "Owner Portal",
     "MENU": "Owner Menu",
@@ -30,11 +40,18 @@
     "PHONE_INVALID": "Enter a valid phone, for example 0912345678.",
     "CONSENT_REQUIRED": "Please accept before submitting.",
     "CONTACT_PHONE_LABEL": "Contact phone",
-    "CONSENT_LABEL": "I confirm the property details above are accurate."
+    "CONSENT_LABEL": "I confirm the property details above are accurate.",
+    "AVAILABLE_UNTIL": "Available until",
+    "CAPACITY": "Capacity (people)",
+    "MIN_STAY_DAYS": "Minimum stay (days)",
+    "CAPACITY_POSITIVE": "Capacity must be at least 1.",
+    "MIN_STAY_POSITIVE": "Minimum stay must be at least 1 day.",
+    "AVAILABLE_UNTIL_AFTER_FROM": "End date must be on or after start date."
   },
   "NAV": {
     "LANDING": "Home",
     "HOME": "Listings",
+    "SHORT_TERM": "Short-term",
     "DASHBOARD": "Dashboard",
     "ABOUT": "About us",
     "CONTACT": "Contact",

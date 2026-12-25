@@ -47,6 +47,10 @@ public class CreateListingRequest
 
     public decimal? LandAreaSqm { get; set; }
     public decimal? BuildingAreaSqm { get; set; }
+    [Range(1, 1000, ErrorMessage = "Capacity must be at least 1.")]
+    public int? Capacity { get; set; }
+    [Range(1, 365, ErrorMessage = "Minimum stay must be at least 1 day.")]
+    public int? MinimumStayDays { get; set; }
 
     [Range(-90, 90)]
     public double? Latitude { get; set; }
@@ -94,6 +98,9 @@ public class ListingSearchQuery
     public int? MinBathrooms { get; set; }
     public decimal? MinAreaSqm { get; set; }
     public decimal? MaxAreaSqm { get; set; }
+    public DateOnly? CheckIn { get; set; }
+    public DateOnly? CheckOut { get; set; }
+    public int? People { get; set; }
     public ListingTier? Tier { get; set; }
     public List<int>? FacilityIds { get; set; }
     public string? SortBy { get; set; } // default: tier priority then newest; "price_asc" | "price_desc"
@@ -115,6 +122,10 @@ public class ListingSummaryDto
     public decimal AreaSqm { get; set; }
     public decimal? LandAreaSqm { get; set; }
     public decimal? BuildingAreaSqm { get; set; }
+    [Range(1, 1000, ErrorMessage = "Capacity must be at least 1.")]
+    public int? Capacity { get; set; }
+    [Range(1, 365, ErrorMessage = "Minimum stay must be at least 1 day.")]
+    public int? MinimumStayDays { get; set; }
     public DateTime? PriceUpdatedAtUtc { get; set; }
     public string Tier { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224112041_AddLandAndBuildingArea";
+    public override string LastMigrationId => "20261225143038_AddShortTermCapacityAndMinStay";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -498,6 +498,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("BuildingAreaSqm")
                     .HasColumnType("decimal(18,2)");
 
+                b.Property<int?>("Capacity")
+                    .HasColumnType("int");
+
                 b.Property<DateTime>("CreatedAtUtc")
                     .HasColumnType("datetime2");
 
@@ -556,6 +559,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<double?>("Longitude")
                     .HasColumnType("float");
+
+                b.Property<int?>("MinimumStayDays")
+                    .HasColumnType("int");
 
                 b.Property<int>("NeighborhoodId")
                     .HasColumnType("int");

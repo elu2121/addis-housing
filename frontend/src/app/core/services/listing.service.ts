@@ -38,6 +38,9 @@ export class ListingService {
     if (filters.minBedrooms != null) params = params.set('minBedrooms', filters.minBedrooms);
     if (filters.minAreaSqm != null) params = params.set('minAreaSqm', filters.minAreaSqm);
     if (filters.maxAreaSqm != null) params = params.set('maxAreaSqm', filters.maxAreaSqm);
+    if (filters.checkIn) params = params.set('checkIn', filters.checkIn);
+    if (filters.checkOut) params = params.set('checkOut', filters.checkOut);
+    if (filters.people != null && filters.people > 0) params = params.set('people', filters.people);
     if (filters.sortBy) params = params.set('sortBy', filters.sortBy);
     if (filters.facilityIds?.length) {
       for (const fid of filters.facilityIds) {

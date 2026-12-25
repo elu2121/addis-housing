@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AddisHousing.Api\AddisHousing.Api.csproj" />
     <ProjectReference Include="..\AddisHousing.Application\AddisHousing.Application.csproj" />
     <ProjectReference Include="..\AddisHousing.Domain\AddisHousing.Domain.csproj" />
     <ProjectReference Include="..\AddisHousing.Infrastructure\AddisHousing.Infrastructure.csproj" />

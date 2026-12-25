@@ -3,6 +3,21 @@
     "NAME": "አዲስ ሀውሲንግ",
     "TAGLINE": "የአዲስ አበባ የቤት እና የመኖሪያ ቦታ መፈለጊያ መድረክ"
   },
+  "OWNER_NAV": {
+    "TITLE": "የባለቤት መግቢያ",
+    "MENU": "የባለቤት ምናሌ",
+    "DASHBOARD": "ዳሽቦርድ",
+    "MY_LISTINGS": "የእኔ ዝርዝሮች",
+    "POST_NEW": "አዲስ ለጥፍ",
+    "PAYMENTS": "ክፍያዎች",
+    "HISTORY": "ታሪክ",
+    "NOTIFICATIONS": "ማሳወቂያዎች",
+    "SETTINGS": "ቅንብሮች",
+    "NEEDS_ACTION": "ትኩረት የሚፈልጉ",
+    "NO_ACTION": "አሁን ትኩረት የሚፈልግ ዝርዝር የለም።",
+    "NO_PAYMENTS": "እስካሁን የክፍያ መዝገብ የለም።",
+    "CONTINUE_PAYMENT": "ክፍያ ቀጥል"
+  },
   "VALIDATION": {
     "TITLE_REQUIRED": "ርዕስ ያስገቡ።",
     "DESCRIPTION_REQUIRED": "ስለ ቤቱ መግለጫ ያስገቡ።",

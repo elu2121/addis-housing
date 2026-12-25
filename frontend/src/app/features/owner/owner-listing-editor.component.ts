@@ -62,7 +62,7 @@ import { OwnerService } from '../../core/services/owner.service';
 
           <label class="field">
             <span>{{ 'OWNER.PRICE_ETB' | translate }}</span>
-            <input class="ah-input" [class.is-invalid]="showError('priceEtb')" type="text" inputmode="decimal" name="priceEtb" [(ngModel)]="priceInput" (blur)="touch('priceEtb')" required />
+            <input class="ah-input" [class.is-invalid]="showError('priceEtb')" type="text" inputmode="numeric" name="priceEtb" [ngModel]="priceInput" (input)="onPriceInput($event)" (blur)="touch('priceEtb')" placeholder="25,000" required />
             @if (showError('priceEtb'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
           </label>
 
@@ -158,7 +158,19 @@ import { OwnerService } from '../../core/services/owner.service';
           @if (showError('consent'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
         </div>
 
-        <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SAVE' | translate }}</button>
+        @if (validationSummary().length > 0) {
+          <div class="err-msg" role="alert">
+            <ul style="margin: 0; padding-left: 1.25rem;">
+              @for (item of validationSummary(); track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <button class="ah-btn ah-btn-primary" type="submit" [disabled]="saving()">
+          {{ (saving() ? 'COMMON.LOADING' : 'COMMON.SAVE') | translate }}
+        </button>
       </form>
 
       @if (id() && listing(); as item) {
@@ -207,13 +219,13 @@ import { OwnerService } from '../../core/services/owner.service';
             </label>
             @if (feeQuote(); as q) {
               <div class="quote-box">
-                <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb }} {{ q.currency }}</strong></div>
-                <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb }} {{ q.currency }}</strong></div>
+                <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+                <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
                 <div>{{ 'PAYMENT.DISCOUNT' | translate }}: <strong>{{ q.discountPercent }}%</strong></div>
                 @if (q.expressAddOnAmountEtb > 0) {
-                  <div>{{ 'PAYMENT.URGENT_BADGE' | translate }}: <strong>{{ q.expressAddOnAmountEtb }} {{ q.currency }}</strong></div>
+                  <div>{{ 'PAYMENT.URGENT_BADGE' | translate }}: <strong>{{ q.expressAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
                 }
-                <div>{{ 'PAYMENT.FINAL_FEE' | translate }}: <strong>{{ q.finalAmountEtb }} {{ q.currency }}</strong></div>
+                <div>{{ 'PAYMENT.FINAL_FEE' | translate }}: <strong>{{ q.finalAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
               </div>
             }
           </div>
@@ -278,6 +290,8 @@ export class OwnerListingEditorComponent implements OnInit {
   readonly feeQuote = signal<FeeQuote | null>(null);
   readonly flowMsg = signal('');
   readonly err = signal('');
+  readonly saving = signal(false);
+  readonly validationSummary = signal<string[]>([]);
 
   periodDays = 15;
   selectedTier: 'Free' | 'Featured' | 'Premium' = 'Free';
@@ -288,8 +302,8 @@ export class OwnerListingEditorComponent implements OnInit {
   purpose = 'ForRent';
   propertyTypeId = 1;
   neighborhoodId = 1;
-  priceEtb = 20000;
-  priceInput = '20000';
+  priceEtb = 0;
+  priceInput = '';
   priceType = 'PerMonth';
   bedrooms = 1;
   bathrooms = 1;
@@ -309,6 +323,36 @@ export class OwnerListingEditorComponent implements OnInit {
     this.touched.update((t) => ({ ...t, [field]: true }));
   }
 
+  formatPriceWithCommas(raw: string | number): string {
+    const cleaned = String(raw).replace(/,/g, '').replace(/[^0-9.]/g, '');
+    if (!cleaned) return '';
+    const dotIndex = cleaned.indexOf('.');
+    const intPart = dotIndex >= 0 ? cleaned.slice(0, dotIndex) : cleaned;
+    const decPart = dotIndex >= 0 ? cleaned.slice(dotIndex + 1).replace(/\./g, '') : null;
+    const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decPart !== null ? `${formattedInt}.${decPart}` : formattedInt;
+  }
+
+  onPriceInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const prevValue = input.value;
+    const cursorPos = input.selectionStart ?? prevValue.length;
+    const digitsBeforeCursor = prevValue.slice(0, cursorPos).replace(/[^0-9.]/g, '').length;
+
+    const formatted = this.formatPriceWithCommas(prevValue);
+    this.priceInput = formatted;
+    input.value = formatted;
+
+    // Restore cursor after the same number of digits/decimals
+    let newPos = 0;
+    let seen = 0;
+    while (newPos < formatted.length && seen < digitsBeforeCursor) {
+      if (/[0-9.]/.test(formatted[newPos])) seen++;
+      newPos++;
+    }
+    input.setSelectionRange(newPos, newPos);
+  }
+
   private fieldError(field: string): string {
     switch (field) {
       case 'title':
@@ -318,7 +362,7 @@ export class OwnerListingEditorComponent implements OnInit {
       case 'neighborhoodId':
         return this.neighborhoodId && this.neighborhoodId > 0 ? '' : this.translate.instant('VALIDATION.NEIGHBORHOOD_REQUIRED');
       case 'priceEtb': {
-        const raw = this.priceInput.trim();
+        const raw = this.priceInput.replace(/,/g, '').trim();
         if (!/^\d+(\.\d+)?$/.test(raw)) {
           return this.translate.instant('VALIDATION.PRICE_NUMERIC');
         }
@@ -359,9 +403,9 @@ export class OwnerListingEditorComponent implements OnInit {
     return this.fieldError(field);
   }
 
-  private validateAll(): boolean {
+  private validateAll(): string[] {
     const fields = ['title', 'description', 'neighborhoodId', 'priceEtb', 'bedrooms', 'bathrooms', 'areaSqm', 'landAreaSqm', 'buildingAreaSqm', 'photos', 'phone', 'consent'];
-    return fields.every((f) => !this.fieldError(f));
+    return fields.map((f) => this.fieldError(f)).filter((e) => e.length > 0);
   }
 
   ngOnInit(): void {
@@ -377,7 +421,7 @@ export class OwnerListingEditorComponent implements OnInit {
           this.description = d.description;
           this.purpose = d.purpose;
           this.priceEtb = d.priceEtb;
-          this.priceInput = String(d.priceEtb);
+          this.priceInput = this.formatPriceWithCommas(d.priceEtb);
           this.priceType = d.priceType;
           this.bedrooms = d.bedrooms;
           this.bathrooms = d.bathrooms ?? 1;
@@ -480,9 +524,12 @@ export class OwnerListingEditorComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.saving()) return;
     this.err.set('');
     this.submitted.set(true);
-    if (!this.validateAll()) {
+    const errors = this.validateAll();
+    this.validationSummary.set(errors);
+    if (errors.length > 0) {
       setTimeout(() => {
         const el = document.querySelector('.is-invalid, [data-field-error]');
         el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -490,7 +537,8 @@ export class OwnerListingEditorComponent implements OnInit {
       });
       return;
     }
-    this.priceEtb = Number(this.priceInput.trim());
+    this.priceEtb = Number(this.priceInput.replace(/,/g, '').trim());
+    this.saving.set(true);
     const listingId = this.id();
 
     if (listingId) {
@@ -511,8 +559,15 @@ export class OwnerListingEditorComponent implements OnInit {
         posterType: this.posterType,
         facilityIds: []
       }).subscribe({
-        next: () => this.router.navigate(['/owner/listings']),
-        error: (e) => this.err.set(e?.error?.detail || 'Update failed.')
+        next: (updated) => {
+          this.saving.set(false);
+          this.listing.set(updated);
+          this.flowMsg.set('Listing saved.');
+        },
+        error: (e) => {
+          this.saving.set(false);
+          this.err.set(e?.error?.detail || 'Update failed.');
+        }
       });
       return;
     }
@@ -537,8 +592,14 @@ export class OwnerListingEditorComponent implements OnInit {
     }
 
     this.ownerService.createListing(formData).subscribe({
-      next: () => this.router.navigate(['/owner/listings']),
-      error: (e) => this.err.set(e?.error?.detail || 'Creation failed.')
+      next: (created) => {
+        this.saving.set(false);
+        this.router.navigate(['/owner/listings', created.id, 'edit']);
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.err.set(e?.error?.detail || 'Creation failed.');
+      }
     });
   }
 }

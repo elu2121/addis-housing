@@ -19,9 +19,13 @@ import { ListingDetailComponent } from './features/listings/listing-detail.compo
 import { ListingSearchComponent } from './features/listings/listing-search.component';
 import { VerificationComponent } from './features/verification/verification.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
+import { OwnerDashboardComponent } from './features/owner/owner-dashboard.component';
+import { OwnerHistoryComponent } from './features/owner/owner-history.component';
 import { OwnerInquiriesComponent } from './features/owner/owner-inquiries.component';
+import { OwnerLayoutComponent } from './features/owner/owner-layout.component';
 import { OwnerListingEditorComponent } from './features/owner/owner-listing-editor.component';
 import { OwnerListingsComponent } from './features/owner/owner-listings.component';
+import { OwnerPaymentsComponent } from './features/owner/owner-payments.component';
 import { HousingNeedsComponent } from './features/seeker/housing-needs.component';
 import { MatchAlertsComponent } from './features/seeker/match-alerts.component';
 import { SeekerFavoritesComponent } from './features/seeker/seeker-favorites.component';
@@ -48,10 +52,23 @@ export const routes: Routes = [
   { path: 'seeker/matches', canActivate: [seekerGuard], component: MatchAlertsComponent },
   { path: 'seeker/inquiries', canActivate: [seekerGuard], component: SeekerInquiriesComponent },
   { path: 'seeker/favorites', canActivate: [seekerGuard], component: SeekerFavoritesComponent },
-  { path: 'owner/listings', canActivate: [ownerGuard], component: OwnerListingsComponent },
-  { path: 'owner/listings/new', canActivate: [ownerGuard], component: OwnerListingEditorComponent },
-  { path: 'owner/listings/:id/edit', canActivate: [ownerGuard], component: OwnerListingEditorComponent },
-  { path: 'owner/listings/:id/inquiries', canActivate: [ownerGuard], component: OwnerInquiriesComponent },
+  {
+    path: 'owner',
+    canActivate: [ownerGuard],
+    component: OwnerLayoutComponent,
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: OwnerDashboardComponent },
+      { path: 'listings', component: OwnerListingsComponent },
+      { path: 'listings/new', component: OwnerListingEditorComponent },
+      { path: 'listings/:id/edit', component: OwnerListingEditorComponent },
+      { path: 'listings/:id/inquiries', component: OwnerInquiriesComponent },
+      { path: 'payments', component: OwnerPaymentsComponent },
+      { path: 'history', component: OwnerHistoryComponent },
+      { path: 'notifications', component: NotificationsComponent },
+      { path: 'settings', component: ProfileComponent }
+    ]
+  },
   { path: 'payments/fake', canActivate: [authGuard], component: FakePaymentComponent },
   { path: 'payments/verify', canActivate: [authGuard], component: PaymentVerifyComponent },
   { path: 'checker', canActivate: [checkerGuard], component: CheckerDashboardComponent },

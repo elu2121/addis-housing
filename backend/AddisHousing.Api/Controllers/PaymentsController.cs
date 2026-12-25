@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using AddisHousing.Application.DTOs.Payments;
 using AddisHousing.Application.Interfaces;
+using AddisHousing.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AddisHousing.Api.Controllers;
 
@@ -49,6 +51,37 @@ public class PaymentsController : ControllerBase
             return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
 
         return StatusCode(result.StatusCode, result.Data);
+    }
+
+    [HttpGet("payments/my")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> GetMyPayments([FromServices] AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var items = await db.ListingPayments
+            .AsNoTracking()
+            .Where(p => p.OwnerId == ownerId)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .Select(p => new
+            {
+                p.Id,
+                p.ListingId,
+                ListingTitle = p.Listing.Title,
+                p.TxRef,
+                p.AmountEtb,
+                p.Currency,
+                Status = p.Status.ToString(),
+                p.CheckoutUrl,
+                p.PeriodDays,
+                p.IsRenewal,
+                p.CreatedAtUtc,
+                p.VerifiedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(items);
     }
 
     [HttpGet("payments/verify/{txRef}")]

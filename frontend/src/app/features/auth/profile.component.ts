@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemePreference, ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-profile',
@@ -27,6 +28,14 @@ import { AuthService } from '../../core/services/auth.service';
             <select class="ah-input" name="preferredLanguage" [(ngModel)]="preferredLanguage">
               <option value="en">English</option>
               <option value="am">አማርኛ (Amharic)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>{{ 'THEME.LABEL' | translate }}</span>
+            <select class="ah-input" name="themePreference" [ngModel]="theme.preference()" (ngModelChange)="setTheme($event)">
+              <option value="light">{{ 'THEME.LIGHT' | translate }}</option>
+              <option value="dark">{{ 'THEME.DARK' | translate }}</option>
             </select>
           </label>
 
@@ -79,6 +88,11 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class ProfileComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
+
+  setTheme(pref: ThemePreference): void {
+    this.theme.setPreference(pref);
+  }
 
   fullName = '';
   preferredLanguage: 'en' | 'am' = 'en';

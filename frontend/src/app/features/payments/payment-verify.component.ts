@@ -29,7 +29,7 @@ import { VerifyPaymentResponse } from '../../core/models/verification-admin.mode
             <strong>{{ 'PAYMENT.STATUS' | translate }}:</strong> {{ result()!.status }}
           </div>
           <p><strong>{{ 'PAYMENT.TX_REF' | translate }}:</strong> {{ result()!.txRef }}</p>
-          <p><strong>{{ 'PAYMENT.AMOUNT' | translate }}:</strong> {{ result()!.amountEtb }} {{ result()!.currency }}</p>
+          <p><strong>{{ 'PAYMENT.AMOUNT' | translate }}:</strong> {{ result()!.amountEtb.toLocaleString() }} {{ result()!.currency }}</p>
           @if (result()!.alreadyVerified) {
             <p class="ah-muted">{{ 'PAYMENT.ALREADY_VERIFIED' | translate }}</p>
           }

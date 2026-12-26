@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
+import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
 import { FakePaymentComponent } from './features/payments/fake-payment.component';
@@ -144,6 +145,7 @@ export const routes: Routes = [
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
         { labelKey: 'ADMIN_NAV.MESSAGES', route: '/admin/messages' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
+        { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments' },
         { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
       ] as PortalNavItem[]
     },
@@ -157,6 +159,7 @@ export const routes: Routes = [
       { path: 'users', component: AdminDashboardComponent, data: { section: 'users' } },
       { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
       { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },
+      { path: 'payments', component: AdminPaymentsComponent },
       { path: 'analytics', component: AdminAnalyticsComponent }
     ]
   },

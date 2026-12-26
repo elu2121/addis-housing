@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
+import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
@@ -136,13 +137,27 @@ export const routes: Routes = [
       items: [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'REGISTRY.TITLE', route: '/admin/registry' },
-        { labelKey: 'NOTIF.TITLE', route: '/notifications' },
-        { labelKey: 'NAV.PROFILE', route: '/profile' }
+        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
+        { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings' },
+        { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports' },
+        { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications' },
+        { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
+        { labelKey: 'ADMIN_NAV.MESSAGES', route: '/admin/messages' },
+        { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
+        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
       ] as PortalNavItem[]
     },
     children: [
-      { path: '', component: AdminDashboardComponent },
-      { path: 'registry', component: AdminRegistryComponent }
+      { path: '', component: AdminDashboardComponent, data: { section: 'overview' } },
+      { path: 'registry', component: AdminRegistryComponent },
+      { path: 'checkers', component: AdminDashboardComponent, data: { section: 'checkers' } },
+      { path: 'listings', component: AdminDashboardComponent, data: { section: 'listings' } },
+      { path: 'reports', component: AdminDashboardComponent, data: { section: 'reports' } },
+      { path: 'verifications', component: AdminDashboardComponent, data: { section: 'verifications' } },
+      { path: 'users', component: AdminDashboardComponent, data: { section: 'users' } },
+      { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
+      { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },
+      { path: 'analytics', component: AdminAnalyticsComponent }
     ]
   },
   { path: '**', redirectTo: '' }

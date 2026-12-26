@@ -3,6 +3,28 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "ADMIN_NAV": {
+    "CHECKERS": "Assign Checker",
+    "LISTINGS": "Listings & Publish",
+    "REPORTS": "Reports",
+    "VERIFICATIONS": "Verifications",
+    "USERS": "Users",
+    "MESSAGES": "Messages",
+    "FEES": "Fees & Pricing"
+  },
+  "ANALYTICS": {
+    "TITLE": "Analytics & Reports",
+    "EXPORT_CSV": "Export CSV",
+    "FROM": "From date",
+    "TO": "To date",
+    "TOTAL": "Total listings",
+    "INCOME": "Posting fee income",
+    "AVG_PRICE": "Average asking price",
+    "MEDIAN_PRICE": "Median asking price",
+    "NOT_ENOUGH": "Not enough data",
+    "BY_STATUS": "Listings by status",
+    "BY_NEIGHBORHOOD": "Listings by neighborhood"
+  },
   "REGISTRY": {
     "TITLE": "Simulated Registry Queue",
     "BANNER": "Simulation - not a government system",

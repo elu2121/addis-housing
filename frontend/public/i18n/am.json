@@ -3,6 +3,28 @@
     "NAME": "አዲስ ሀውሲንግ",
     "TAGLINE": "የአዲስ አበባ የቤት እና የመኖሪያ ቦታ መፈለጊያ መድረክ"
   },
+  "ADMIN_NAV": {
+    "CHECKERS": "ተቆጣጣሪ መድብ",
+    "LISTINGS": "ዝርዝሮች እና ማተሚያ",
+    "REPORTS": "ሪፖርቶች",
+    "VERIFICATIONS": "ማረጋገጫዎች",
+    "USERS": "ተጠቃሚዎች",
+    "MESSAGES": "መልዕክቶች",
+    "FEES": "ክፍያዎች እና ዋጋዎች"
+  },
+  "ANALYTICS": {
+    "TITLE": "ትንታኔ እና ሪፖርቶች",
+    "EXPORT_CSV": "CSV አውርድ",
+    "FROM": "ከቀን",
+    "TO": "እስከ ቀን",
+    "TOTAL": "ጠቅላላ ዝርዝሮች",
+    "INCOME": "የክፍያ ገቢ",
+    "AVG_PRICE": "አማካይ ዋጋ",
+    "MEDIAN_PRICE": "መካከለኛ ዋጋ",
+    "NOT_ENOUGH": "በቂ መረጃ የለም",
+    "BY_STATUS": "በሁኔታ",
+    "BY_NEIGHBORHOOD": "በሰፈር"
+  },
   "REGISTRY": {
     "TITLE": "የማስመሰያ መዝገብ ወረፋ",
     "BANNER": "ማስመሰያ - የመንግስት ስርዓት አይደለም",

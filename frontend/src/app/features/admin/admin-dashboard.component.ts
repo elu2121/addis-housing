@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { API_CONFIG } from '../../core/config/api.config';
 import {
@@ -334,6 +335,7 @@ export class AdminDashboardComponent implements OnInit {
   private readonly base = API_CONFIG.baseUrl;
 
   readonly section = signal<AdminSection>('overview');
+  private readonly route = inject(ActivatedRoute);
   readonly dashboard = signal<AdminDashboard | null>(null);
   readonly pendingListings = signal<AdminListingQueueItem[]>([]);
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
@@ -367,6 +369,8 @@ export class AdminDashboardComponent implements OnInit {
   assignCheckerId = '';
 
   ngOnInit(): void {
+    const initialSection = this.route.snapshot.data['section'] as AdminSection | undefined;
+    if (initialSection) this.section.set(initialSection);
     this.loadDashboard();
   }
 

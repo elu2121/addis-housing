@@ -1,5 +1,5 @@
-import { Component, input, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 export interface PortalNavItem {
@@ -16,14 +16,14 @@ export interface PortalNavItem {
     <div class="portal-shell">
       <div class="mobile-bar">
         <button type="button" class="ah-btn ah-btn-outline" (click)="open.set(!open())">
-          {{ open() ? '✕' : '☰' }} {{ titleKey() | translate }}
+          {{ open() ? '✕' : '☰' }} {{ resolvedTitle() | translate }}
         </button>
       </div>
 
       <aside class="portal-sidebar ah-card" [class.open]="open()">
-        <div class="sidebar-title">{{ titleKey() | translate }}</div>
+        <div class="sidebar-title">{{ resolvedTitle() | translate }}</div>
         <nav class="sidebar-nav">
-          @for (item of items(); track item.route) {
+          @for (item of resolvedItems(); track item.route) {
             <a [routerLink]="item.route"
                routerLinkActive="active"
                [routerLinkActiveOptions]="{ exact: !!item.exact }"
@@ -57,8 +57,17 @@ export interface PortalNavItem {
     }
   `]
 })
-export class PortalLayoutComponent {
+export class PortalLayoutComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
   readonly titleKey = input<string>('NAV.DASHBOARD');
   readonly items = input<PortalNavItem[]>([]);
+  readonly resolvedTitle = signal('NAV.DASHBOARD');
+  readonly resolvedItems = signal<PortalNavItem[]>([]);
   readonly open = signal(false);
+
+  ngOnInit(): void {
+    const data = this.route.snapshot.data;
+    this.resolvedTitle.set((data['titleKey'] as string) || this.titleKey());
+    this.resolvedItems.set((data['items'] as PortalNavItem[]) || this.items());
+  }
 }

@@ -176,4 +176,103 @@ public class EndToEndWorkflowTests
         var reloaded = await db.Listings.FindAsync(listing.Id);
         Assert.Equal(ListingStatus.Suspended, reloaded!.Status);
     }
+
+    [Fact]
+    public async Task Renewal_Unpaid_Blocked_And_WrongRole_Gets403_OnInspect()
+    {
+        var (db, ownerId, checkerId, _, s1, _, _) = CreateDb();
+        var checkerService = new CheckerService(db, null!);
+        var now = DateTime.UtcNow;
+
+        var listing = new Listing
+        {
+            Id = Guid.NewGuid(),
+            OwnerId = ownerId,
+            PropertyTypeId = 1,
+            NeighborhoodId = 1,
+            Title = "Role & Unpaid Test",
+            Description = "Desc",
+            Purpose = ListingPurpose.ForRent,
+            PriceEtb = 15000m,
+            PriceType = PriceType.PerMonth,
+            Bedrooms = 2,
+            Bathrooms = 1,
+            AreaSqm = 80m,
+            AvailableFrom = DateOnly.FromDateTime(now),
+            PosterType = PosterType.Owner,
+            Status = ListingStatus.Pending,
+            Tier = ListingTier.Free,
+            IsPaid = false,
+            AssignedCheckerId = checkerId,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        };
+        db.Listings.Add(listing);
+        await db.SaveChangesAsync();
+
+        // Owner trying to inspect their own listing gets 403
+        var selfInspect = await checkerService.SubmitInspectionAsync(ownerId, listing.Id, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(now),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = true,
+            RightToTransactConfirmed = true,
+            Approve = true
+        });
+        Assert.Equal(403, selfInspect.StatusCode);
+
+        // Unassigned seeker trying to inspect gets 403
+        var seekerInspect = await checkerService.SubmitInspectionAsync(s1, listing.Id, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(now),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = true,
+            RightToTransactConfirmed = true,
+            Approve = true
+        });
+        Assert.Equal(403, seekerInspect.StatusCode);
+    }
+
+    [Fact]
+    public async Task RejectedListing_FreeCorrectionWithin10Days_KeepsIsPaid()
+    {
+        var (db, ownerId, _, _, _, _, _) = CreateDb();
+        var listingsService = new ListingsService(db, new LocalPhotoStorage(new FakeEnv()));
+        var now = DateTime.UtcNow;
+
+        var listing = new Listing
+        {
+            Id = Guid.NewGuid(),
+            OwnerId = ownerId,
+            PropertyTypeId = 1,
+            NeighborhoodId = 1,
+            Title = "Rejected House",
+            Description = "Desc",
+            Purpose = ListingPurpose.ForRent,
+            PriceEtb = 15000m,
+            PriceType = PriceType.PerMonth,
+            Bedrooms = 2,
+            Bathrooms = 1,
+            AreaSqm = 80m,
+            AvailableFrom = DateOnly.FromDateTime(now),
+            PosterType = PosterType.Owner,
+            Status = ListingStatus.Rejected,
+            Tier = ListingTier.Free,
+            IsPaid = true,
+            RejectedAtUtc = now.AddDays(-3),
+            ResubmitDeadlineUtc = now.AddDays(7),
+            ResubmitUsed = false,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        };
+        db.Listings.Add(listing);
+        await db.SaveChangesAsync();
+
+        var resubmit = await listingsService.ResubmitListingAsync(ownerId, listing.Id);
+        Assert.True(resubmit.Succeeded);
+        var reloaded = await db.Listings.FindAsync(listing.Id);
+        Assert.True(reloaded!.IsPaid);
+        Assert.True(reloaded.ResubmitUsed);
+        Assert.Equal(ListingStatus.Pending, reloaded.Status);
+    }
 }

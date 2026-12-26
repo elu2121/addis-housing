@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
+import { AdminOrganizationsComponent } from './features/admin/admin-organizations.component';
 import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
@@ -23,6 +24,8 @@ import { ListingSearchComponent } from './features/listings/listing-search.compo
 import { ShortTermComponent } from './features/listings/short-term.component';
 import { VerificationComponent } from './features/verification/verification.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
+import { GroupRequestsComponent } from './features/owner/group-requests.component';
+import { OrganizationApplyComponent } from './features/owner/organization-apply.component';
 import { OwnerDashboardComponent } from './features/owner/owner-dashboard.component';
 import { OwnerHistoryComponent } from './features/owner/owner-history.component';
 import { OwnerInquiriesComponent } from './features/owner/owner-inquiries.component';
@@ -92,6 +95,8 @@ export const routes: Routes = [
         { labelKey: 'OWNER_NAV.POST_NEW', route: '/owner/listings/new' },
         { labelKey: 'OWNER_NAV.PAYMENTS', route: '/owner/payments' },
         { labelKey: 'OWNER_NAV.STAY_REQUESTS', route: '/owner/stay-requests' },
+        { labelKey: 'ORG.APPLY_TITLE', route: '/owner/organization' },
+        { labelKey: 'ORG.GROUP_TITLE', route: '/owner/group-requests' },
         { labelKey: 'OWNER_NAV.HISTORY', route: '/owner/history' },
         { labelKey: 'OWNER_NAV.NOTIFICATIONS', route: '/owner/notifications' },
         { labelKey: 'OWNER_NAV.SETTINGS', route: '/owner/settings' }
@@ -106,6 +111,8 @@ export const routes: Routes = [
       { path: 'listings/:id/inquiries', component: OwnerInquiriesComponent },
       { path: 'payments', component: OwnerPaymentsComponent },
       { path: 'stay-requests', component: OwnerStayRequestsComponent },
+      { path: 'organization', component: OrganizationApplyComponent },
+      { path: 'group-requests', component: GroupRequestsComponent },
       { path: 'history', component: OwnerHistoryComponent },
       { path: 'notifications', component: NotificationsComponent },
       { path: 'settings', component: ProfileComponent }
@@ -146,6 +153,7 @@ export const routes: Routes = [
         { labelKey: 'ADMIN_NAV.MESSAGES', route: '/admin/messages' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments' },
+        { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations' },
         { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
       ] as PortalNavItem[]
     },
@@ -160,6 +168,7 @@ export const routes: Routes = [
       { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
       { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },
       { path: 'payments', component: AdminPaymentsComponent },
+      { path: 'organizations', component: AdminOrganizationsComponent },
       { path: 'analytics', component: AdminAnalyticsComponent }
     ]
   },

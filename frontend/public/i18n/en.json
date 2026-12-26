@@ -3,6 +3,15 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "ORG": {
+    "APPLY_TITLE": "Organization Application",
+    "NAME": "Organization name",
+    "TYPE": "Type",
+    "CONTACT_PERSON": "Contact person",
+    "GROUP_TITLE": "Group Requests",
+    "BUDGET": "Budget per person",
+    "SEND_GROUP": "Send to selected"
+  },
   "ADMIN_NAV": {
     "CHECKERS": "Assign Checker",
     "LISTINGS": "Listings & Publish",
@@ -11,7 +20,8 @@
     "USERS": "Users",
     "MESSAGES": "Messages",
     "FEES": "Fees & Pricing",
-    "PAYMENTS": "Payments"
+    "PAYMENTS": "Payments",
+    "ORGANIZATIONS": "Organizations"
   },
   "ANALYTICS": {
     "TITLE": "Analytics & Reports",

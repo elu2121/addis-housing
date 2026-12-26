@@ -3,6 +3,15 @@
     "NAME": "አዲስ ሀውሲንግ",
     "TAGLINE": "የአዲስ አበባ የቤት እና የመኖሪያ ቦታ መፈለጊያ መድረክ"
   },
+  "ORG": {
+    "APPLY_TITLE": "የድርጅት ማመልከቻ",
+    "NAME": "የድርጅት ስም",
+    "TYPE": "ዓይነት",
+    "CONTACT_PERSON": "ተጠሪ",
+    "GROUP_TITLE": "የቡድን ጥያቄዎች",
+    "BUDGET": "በጀት በሰው",
+    "SEND_GROUP": "ለተመረጡት ላክ"
+  },
   "ADMIN_NAV": {
     "CHECKERS": "ተቆጣጣሪ መድብ",
     "LISTINGS": "ዝርዝሮች እና ማተሚያ",
@@ -11,7 +20,8 @@
     "USERS": "ተጠቃሚዎች",
     "MESSAGES": "መልዕክቶች",
     "FEES": "ክፍያዎች እና ዋጋዎች",
-    "PAYMENTS": "ክፍያዎች"
+    "PAYMENTS": "ክፍያዎች",
+    "ORGANIZATIONS": "ድርጅቶች"
   },
   "ANALYTICS": {
     "TITLE": "ትንታኔ እና ሪፖርቶች",

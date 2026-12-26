@@ -275,4 +275,46 @@ public class EndToEndWorkflowTests
         Assert.True(reloaded.ResubmitUsed);
         Assert.Equal(ListingStatus.Pending, reloaded.Status);
     }
+
+    [Fact]
+    public async Task Renewal_DoesNotRepublish_BeforePayment()
+    {
+        var (db, ownerId, _, adminId, _, _, _) = CreateDb();
+        var adminService = new AdminModerationService(db);
+        var now = DateTime.UtcNow;
+
+        var expiredListing = new Listing
+        {
+            Id = Guid.NewGuid(),
+            OwnerId = ownerId,
+            PropertyTypeId = 1,
+            NeighborhoodId = 1,
+            Title = "Expired Unpaid Listing",
+            Description = "Desc",
+            Purpose = ListingPurpose.ForRent,
+            PriceEtb = 15000m,
+            PriceType = PriceType.PerMonth,
+            Bedrooms = 2,
+            Bathrooms = 1,
+            AreaSqm = 80m,
+            AvailableFrom = DateOnly.FromDateTime(now.AddDays(-20)),
+            PosterType = PosterType.Owner,
+            Status = ListingStatus.Pending,
+            Tier = ListingTier.Free,
+            IsPaid = false,
+            InspectionStatus = InspectionStatus.Approved,
+            ExpiresAtUtc = now.AddDays(-1),
+            CreatedAtUtc = now.AddDays(-20),
+            UpdatedAtUtc = now
+        };
+        db.Listings.Add(expiredListing);
+        await db.SaveChangesAsync();
+
+        var result = await adminService.ModerateListingAsync(adminId, expiredListing.Id, new AddisHousing.Application.DTOs.Moderation.ModerateListingRequest { Action = "Approve" });
+        Assert.False(result.Succeeded);
+        Assert.Equal(400, result.StatusCode);
+
+        var reloaded = await db.Listings.FindAsync(expiredListing.Id);
+        Assert.NotEqual(ListingStatus.Approved, reloaded!.Status);
+    }
 }

@@ -24,11 +24,11 @@ import { NotificationsComponent } from './features/notifications/notifications.c
 import { OwnerDashboardComponent } from './features/owner/owner-dashboard.component';
 import { OwnerHistoryComponent } from './features/owner/owner-history.component';
 import { OwnerInquiriesComponent } from './features/owner/owner-inquiries.component';
-import { OwnerLayoutComponent } from './features/owner/owner-layout.component';
 import { OwnerListingEditorComponent } from './features/owner/owner-listing-editor.component';
 import { OwnerListingsComponent } from './features/owner/owner-listings.component';
 import { OwnerPaymentsComponent } from './features/owner/owner-payments.component';
 import { OwnerStayRequestsComponent } from './features/owner/owner-stay-requests.component';
+import { PortalLayoutComponent, PortalNavItem } from './shared/components/portal-layout.component';
 import { HousingNeedsComponent } from './features/seeker/housing-needs.component';
 import { MatchAlertsComponent } from './features/seeker/match-alerts.component';
 import { SeekerFavoritesComponent } from './features/seeker/seeker-favorites.component';
@@ -53,15 +53,48 @@ export const routes: Routes = [
   { path: 'profile', canActivate: [authGuard], component: ProfileComponent },
   { path: 'verification', canActivate: [authGuard], component: VerificationComponent },
   { path: 'notifications', canActivate: [authGuard], component: NotificationsComponent },
-  { path: 'seeker/needs', canActivate: [seekerGuard], component: HousingNeedsComponent },
-  { path: 'seeker/matches', canActivate: [seekerGuard], component: MatchAlertsComponent },
-  { path: 'seeker/inquiries', canActivate: [seekerGuard], component: SeekerInquiriesComponent },
-  { path: 'seeker/favorites', canActivate: [seekerGuard], component: SeekerFavoritesComponent },
-  { path: 'seeker/stay-requests', canActivate: [seekerGuard], component: SeekerStayRequestsComponent },
+  {
+    path: 'seeker',
+    canActivate: [seekerGuard],
+    component: PortalLayoutComponent,
+    data: {
+      titleKey: 'NAV.DASHBOARD',
+      items: [
+        { labelKey: 'SEEKER.FAVORITES', route: '/seeker/favorites' },
+        { labelKey: 'NAV.HOUSING_NEEDS', route: '/seeker/needs' },
+        { labelKey: 'SEEKER.MATCH_ALERTS_TITLE', route: '/seeker/matches' },
+        { labelKey: 'SEEKER.MY_INQUIRIES', route: '/seeker/inquiries' },
+        { labelKey: 'STAY.MY_REQUESTS', route: '/seeker/stay-requests' },
+        { labelKey: 'NOTIF.TITLE', route: '/notifications' },
+        { labelKey: 'NAV.PROFILE', route: '/profile' }
+      ] as PortalNavItem[]
+    },
+    children: [
+      { path: '', redirectTo: 'favorites', pathMatch: 'full' },
+      { path: 'needs', component: HousingNeedsComponent },
+      { path: 'matches', component: MatchAlertsComponent },
+      { path: 'inquiries', component: SeekerInquiriesComponent },
+      { path: 'favorites', component: SeekerFavoritesComponent },
+      { path: 'stay-requests', component: SeekerStayRequestsComponent }
+    ]
+  },
   {
     path: 'owner',
     canActivate: [ownerGuard],
-    component: OwnerLayoutComponent,
+    component: PortalLayoutComponent,
+    data: {
+      titleKey: 'OWNER_NAV.TITLE',
+      items: [
+        { labelKey: 'OWNER_NAV.DASHBOARD', route: '/owner/dashboard' },
+        { labelKey: 'OWNER_NAV.MY_LISTINGS', route: '/owner/listings', exact: true },
+        { labelKey: 'OWNER_NAV.POST_NEW', route: '/owner/listings/new' },
+        { labelKey: 'OWNER_NAV.PAYMENTS', route: '/owner/payments' },
+        { labelKey: 'OWNER_NAV.STAY_REQUESTS', route: '/owner/stay-requests' },
+        { labelKey: 'OWNER_NAV.HISTORY', route: '/owner/history' },
+        { labelKey: 'OWNER_NAV.NOTIFICATIONS', route: '/owner/notifications' },
+        { labelKey: 'OWNER_NAV.SETTINGS', route: '/owner/settings' }
+      ] as PortalNavItem[]
+    },
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: OwnerDashboardComponent },
@@ -78,16 +111,39 @@ export const routes: Routes = [
   },
   { path: 'payments/fake', canActivate: [authGuard], component: FakePaymentComponent },
   { path: 'payments/verify', canActivate: [authGuard], component: PaymentVerifyComponent },
-  { path: 'checker', canActivate: [checkerGuard], component: CheckerDashboardComponent },
+  {
+    path: 'checker',
+    canActivate: [checkerGuard],
+    component: PortalLayoutComponent,
+    data: {
+      titleKey: 'NAV.CHECKER',
+      items: [
+        { labelKey: 'NAV.CHECKER', route: '/checker', exact: true },
+        { labelKey: 'NOTIF.TITLE', route: '/notifications' },
+        { labelKey: 'NAV.PROFILE', route: '/profile' }
+      ] as PortalNavItem[]
+    },
+    children: [
+      { path: '', component: CheckerDashboardComponent }
+    ]
+  },
   {
     path: 'admin',
     canActivate: [adminGuard],
-    component: AdminDashboardComponent
-  },
-  {
-    path: 'admin/registry',
-    canActivate: [adminGuard],
-    component: AdminRegistryComponent
+    component: PortalLayoutComponent,
+    data: {
+      titleKey: 'NAV.ADMIN',
+      items: [
+        { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
+        { labelKey: 'REGISTRY.TITLE', route: '/admin/registry' },
+        { labelKey: 'NOTIF.TITLE', route: '/notifications' },
+        { labelKey: 'NAV.PROFILE', route: '/profile' }
+      ] as PortalNavItem[]
+    },
+    children: [
+      { path: '', component: AdminDashboardComponent },
+      { path: 'registry', component: AdminRegistryComponent }
+    ]
   },
   { path: '**', redirectTo: '' }
 ];

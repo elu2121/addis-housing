@@ -199,7 +199,7 @@ export class ListingSearchComponent implements OnInit {
     this.listingService.getFacilities().subscribe((d) => this.facilities.set(d));
 
     const qp = this.route.snapshot.queryParamMap;
-    this.purpose = qp.get('purpose') || '';
+    this.purpose = (this.route.snapshot.data['purpose'] as string) || qp.get('purpose') || '';
     if (qp.get('propertyTypeId')) this.propertyTypeId = Number(qp.get('propertyTypeId'));
     if (qp.get('neighborhoodId')) this.neighborhoodId = Number(qp.get('neighborhoodId'));
     if (qp.get('minPriceEtb')) this.minPriceEtb = Number(qp.get('minPriceEtb'));

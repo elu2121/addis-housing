@@ -47,6 +47,8 @@ export const routes: Routes = [
   { path: 'contact', component: ContactComponent },
   { path: 'check', component: PublicCheckComponent },
   { path: 'listings', component: ListingSearchComponent },
+  { path: 'rent', component: ListingSearchComponent, data: { purpose: 'ForRent' } },
+  { path: 'sale', component: ListingSearchComponent, data: { purpose: 'ForSale' } },
   { path: 'short-term', component: ShortTermComponent },
   { path: 'listings/:id', canActivate: [authGuard], component: ListingDetailComponent },
   { path: 'login', component: LoginComponent },

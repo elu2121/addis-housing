@@ -3,6 +3,9 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "ABOUT": {
+    "BODY": "Addis Housing is a bilingual platform for renting and selling homes in Addis Ababa. It aims to reduce fake and outdated listings. Listings are reviewed before publishing and expire after 15 days unless renewed."
+  },
   "REC": {
     "TITLE": "Recommendations",
     "PRIVACY": "Your optional monthly income is private and never shown to owners or sent in the URL.",

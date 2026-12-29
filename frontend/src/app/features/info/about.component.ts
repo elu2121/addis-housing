@@ -6,12 +6,11 @@ import { TranslatePipe } from '@ngx-translate/core';
   standalone: true,
   imports: [TranslatePipe],
   template: `
-    <section class="ah-container" style="padding: var(--ah-space-5) var(--ah-space-4); max-width: 760px;">
-      <div class="ah-card" style="padding: var(--ah-space-5);">
-        <h1>{{ 'ABOUT.TITLE' | translate }}</h1>
-        <p>{{ 'ABOUT.BODY' | translate }}</p>
-      </div>
+    <section class="ah-card info-card">
+      <h1>{{ 'NAV.ABOUT' | translate }}</h1>
+      <p>{{ 'ABOUT.BODY' | translate }}</p>
     </section>
-  `
+  `,
+  styles: [`.info-card { max-width: 760px; margin: var(--ah-space-5) auto; line-height: 1.7; }`]
 })
 export class AboutComponent {}

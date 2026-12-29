@@ -95,7 +95,9 @@ export class LoginComponent implements OnInit {
     this.auth.login({ identifier: this.identifier, password: this.password }).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigateByUrl(this.returnUrl() || '/');
+        const target = this.returnUrl()
+          || (this.auth.isAdmin() ? '/admin' : this.auth.isChecker() ? '/checker' : '/');
+        this.router.navigateByUrl(target);
       },
       error: (err) => {
         this.loading.set(false);

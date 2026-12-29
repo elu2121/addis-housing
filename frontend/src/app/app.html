@@ -45,6 +45,11 @@
           {{ 'NAV.REGISTER' | translate }}
         </a>
       } @else {
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">
+            {{ 'NAV.ADMIN' | translate }}
+          </a>
+        }
         @if (!auth.isAdmin()) {
         <div class="dropdown">
           <button

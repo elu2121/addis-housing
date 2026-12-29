@@ -215,6 +215,7 @@ public class ListingsService : IListingsService
 
         _dbContext.Listings.Add(listing);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await RecordPriceFlagIfNeededAsync(ownerId, listing, null, listing.PriceEtb, cancellationToken);
 
         return await GetOwnerDetailAsync(ownerId, listingId, 201, cancellationToken);
     }
@@ -362,6 +363,7 @@ public class ListingsService : IListingsService
         }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await RecordPriceFlagIfNeededAsync(ownerId, listing, listing.ApprovedAtUtc.HasValue ? listing.PriceEtb : null, listing.PriceEtb, cancellationToken);
         return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
     }
 
@@ -403,6 +405,7 @@ public class ListingsService : IListingsService
 
         listing.UpdatedAtUtc = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await RecordPriceFlagIfNeededAsync(ownerId, listing, listing.ApprovedAtUtc.HasValue ? listing.PriceEtb : null, listing.PriceEtb, cancellationToken);
         return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
     }
 
@@ -432,6 +435,7 @@ public class ListingsService : IListingsService
         _dbContext.ListingPhotos.Remove(photo);
         listing.UpdatedAtUtc = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await RecordPriceFlagIfNeededAsync(ownerId, listing, listing.ApprovedAtUtc.HasValue ? listing.PriceEtb : null, listing.PriceEtb, cancellationToken);
         return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
     }
 
@@ -762,6 +766,55 @@ public class ListingsService : IListingsService
         var dLat = (distMeters * Math.Cos(angle)) / 111_320.0;
         var dLng = (distMeters * Math.Sin(angle)) / (111_320.0 * Math.Cos(lat * Math.PI / 180.0));
         return (Math.Round(lat + dLat, 6), Math.Round(lng + dLng, 6));
+    }
+
+    private async Task RecordPriceFlagIfNeededAsync(
+        Guid actorUserId,
+        Listing listing,
+        decimal? oldPrice,
+        decimal newPrice,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var check = await new PriceCheckService(_dbContext)
+                .CheckAsync(listing, newPrice, oldPrice, cancellationToken);
+            if (!check.FlaggedForAdmin) return;
+
+            var targetId = listing.Id.ToString();
+            var reviewed = await _dbContext.AuditLogs.AsNoTracking()
+                .AnyAsync(a => a.Action == "PriceFlagReviewed" && a.TargetId == targetId, cancellationToken);
+            var existingOpen = await _dbContext.AuditLogs.AsNoTracking()
+                .Where(a => a.Action == "PriceFlagged" && a.TargetId == targetId)
+                .OrderByDescending(a => a.CreatedAtUtc)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (!reviewed && existingOpen != null && existingOpen.Reason?.Contains($"\"newPrice\":{newPrice}") == true)
+                return;
+
+            var payload = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                oldPrice,
+                newPrice,
+                median = check.MedianPriceEtb,
+                reason = string.Join(" ", check.Warnings)
+            });
+
+            _dbContext.AuditLogs.Add(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ActorUserId = actorUserId,
+                Action = "PriceFlagged",
+                TargetType = "Listing",
+                TargetId = targetId,
+                Reason = payload,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // A failed price check must never block saving a listing.
+        }
     }
 
     private static ListingDetailDto MapDetail(Listing x, bool includeOwnerPhone, bool includeExactLocation = false)

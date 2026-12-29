@@ -21,7 +21,12 @@
     "MESSAGES": "መልዕክቶች",
     "FEES": "ክፍያዎች እና ዋጋዎች",
     "PAYMENTS": "ክፍያዎች",
-    "ORGANIZATIONS": "ድርጅቶች"
+    "ORGANIZATIONS": "ድርጅቶች",
+    "FLAGGED_PRICES": "ምልክት የተደረገባቸው ዋጋዎች"
+  },
+  "PRICE_CHECK": {
+    "NO_FLAGS": "ግምገማ የሚጠብቅ የተመለከተ ዋጋ የለም።",
+    "MARK_REVIEWED": "ተገምግሟል ብለህ ምልክት አድርግ"
   },
   "ANALYTICS": {
     "TITLE": "ትንታኔ እና ሪፖርቶች",

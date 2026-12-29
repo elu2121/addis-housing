@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
+import { AdminFlaggedPricesComponent } from './features/admin/admin-flagged-prices.component';
 import { AdminOrganizationsComponent } from './features/admin/admin-organizations.component';
 import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
@@ -155,6 +156,7 @@ export const routes: Routes = [
         { labelKey: 'ADMIN_NAV.MESSAGES', route: '/admin/messages' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments' },
+        { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices' },
         { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations' },
         { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
       ] as PortalNavItem[]
@@ -170,6 +172,7 @@ export const routes: Routes = [
       { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
       { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },
       { path: 'payments', component: AdminPaymentsComponent },
+      { path: 'flagged-prices', component: AdminFlaggedPricesComponent },
       { path: 'organizations', component: AdminOrganizationsComponent },
       { path: 'analytics', component: AdminAnalyticsComponent }
     ]

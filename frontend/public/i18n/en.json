@@ -21,7 +21,12 @@
     "MESSAGES": "Messages",
     "FEES": "Fees & Pricing",
     "PAYMENTS": "Payments",
-    "ORGANIZATIONS": "Organizations"
+    "ORGANIZATIONS": "Organizations",
+    "FLAGGED_PRICES": "Flagged Prices"
+  },
+  "PRICE_CHECK": {
+    "NO_FLAGS": "No flagged prices waiting for review.",
+    "MARK_REVIEWED": "Mark reviewed"
   },
   "ANALYTICS": {
     "TITLE": "Analytics & Reports",

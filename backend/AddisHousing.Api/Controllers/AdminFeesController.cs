@@ -51,6 +51,10 @@ public class AdminFeesController : ControllerBase
         if (setting.IsPercent && request.Value > 100)
             return Problem(title: "Validation Error", detail: "Percentage values must be between 0 and 100.", statusCode: StatusCodes.Status400BadRequest);
 
+        if ((decodedKey is "PriceCheck:HighAboveMedianPercent" or "PriceCheck:RentIncreaseWarningPercent")
+            && (request.Value < 1 || request.Value > 100))
+            return Problem(title: "Validation Error", detail: "Price check percentages must be between 1 and 100.", statusCode: StatusCodes.Status400BadRequest);
+
         if (string.IsNullOrWhiteSpace(request.Reason))
             return Problem(title: "Validation Error", detail: "A reason is required for every fee change.", statusCode: StatusCodes.Status400BadRequest);
 
@@ -125,7 +129,9 @@ public class AdminFeesController : ControllerBase
             new() { Key = "Discount:Tier3MinListings", Value = 4m, Description = "Prior paid listings required for tier 3 discount", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Price:MinRent", Value = 1000m, Description = "Minimum rent price (ETB)", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Price:MinSale", Value = 500000m, Description = "Minimum sale price (ETB)", IsPercent = false, UpdatedAtUtc = now },
-            new() { Key = "Price:IncreaseApprovalPercent", Value = 10m, Description = "Price increase requiring Admin approval (%)", IsPercent = true, UpdatedAtUtc = now }
+            new() { Key = "Price:IncreaseApprovalPercent", Value = 10m, Description = "Price increase requiring Admin approval (%)", IsPercent = true, UpdatedAtUtc = now },
+            new() { Key = "PriceCheck:HighAboveMedianPercent", Value = 30m, Description = "Warn/flag price above neighborhood median (%)", IsPercent = true, UpdatedAtUtc = now },
+            new() { Key = "PriceCheck:RentIncreaseWarningPercent", Value = 11.5m, Description = "Warn/flag monthly rent increase above (%)", IsPercent = true, UpdatedAtUtc = now }
         };
 
         _db.FeeSettings.AddRange(defaults);

@@ -1,8 +1,10 @@
 import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { API_CONFIG } from '../../core/config/api.config';
 import { ListingDetail, ReferenceItem } from '../../core/models/listing.models';
 import { FeeQuote } from '../../core/models/verification-admin.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -63,8 +65,9 @@ import { OwnerService } from '../../core/services/owner.service';
 
           <label class="field">
             <span>{{ 'OWNER.PRICE_ETB' | translate }}</span>
-            <input class="ah-input" [class.is-invalid]="showError('priceEtb')" type="text" inputmode="numeric" name="priceEtb" [ngModel]="priceInput" (input)="onPriceInput($event)" (blur)="touch('priceEtb')" placeholder="25,000" required />
+            <input class="ah-input" [class.is-invalid]="showError('priceEtb')" type="text" inputmode="numeric" name="priceEtb" [ngModel]="priceInput" (input)="onPriceInput($event)" (blur)="touch('priceEtb'); runPriceCheck()" placeholder="25,000" required />
             @if (showError('priceEtb'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
+            @if (priceCheckNote()) { <small style="color: #8a5a12; font-size: 0.8rem;">{{ priceCheckNote() }}</small> }
           </label>
 
           <label class="field">
@@ -318,6 +321,35 @@ export class OwnerListingEditorComponent implements OnInit {
   private readonly ownerService = inject(OwnerService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly http = inject(HttpClient);
+  readonly priceCheckNote = signal('');
+
+  runPriceCheck(): void {
+    const raw = Number(this.priceInput.replace(/,/g, '').trim());
+    if (!raw || raw <= 0) {
+      this.priceCheckNote.set('');
+      return;
+    }
+    const listingId = this.id();
+    const req$ = listingId
+      ? this.http.get<{ comparisonStatus: string; warnings: string[] }>(`${API_CONFIG.baseUrl}/api/listings/${listingId}/price-check?proposedPrice=${raw}`)
+      : this.http.post<{ comparisonStatus: string; warnings: string[] }>(`${API_CONFIG.baseUrl}/api/listings/price-check`, {
+          purpose: this.purpose,
+          priceType: this.priceType,
+          neighborhoodId: this.neighborhoodId,
+          propertyTypeId: this.propertyTypeId,
+          bedrooms: this.bedrooms,
+          proposedPrice: raw
+        });
+    req$.subscribe({
+      next: (res) => {
+        if (res.warnings?.length) this.priceCheckNote.set(res.warnings.join(' '));
+        else if (res.comparisonStatus === 'Not enough data') this.priceCheckNote.set(this.translate.instant('ANALYTICS.NOT_ENOUGH'));
+        else this.priceCheckNote.set('');
+      },
+      error: () => this.priceCheckNote.set('')
+    });
+  }
 
   readonly propertyTypes = signal<ReferenceItem[]>([]);
   readonly neighborhoods = signal<ReferenceItem[]>([]);

@@ -12,26 +12,11 @@ import { ListingService } from '../../core/services/listing.service';
   imports: [FormsModule, RouterLink, TranslatePipe],
   template: `
     <section class="search-header">
-      <h1>{{ 'PAGES.HOME_TITLE' | translate }}</h1>
+      <h1>{{ pageTitle() }}</h1>
       <p class="subtitle">{{ 'PAGES.HOME_DESC' | translate }}</p>
     </section>
 
     <form class="ah-card filters-card" (ngSubmit)="search()">
-      <div class="purpose-tabs" role="tablist">
-        <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === ''" [class.ah-btn-outline]="purpose !== ''" (click)="setPurpose('')">
-          {{ 'COMMON.ALL' | translate }}
-        </button>
-        <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === 'ForRent'" [class.ah-btn-outline]="purpose !== 'ForRent'" (click)="setPurpose('ForRent')">
-          {{ 'LISTINGS.FOR_RENT' | translate }}
-        </button>
-        <button type="button" class="ah-btn" [class.ah-btn-primary]="purpose === 'ForSale'" [class.ah-btn-outline]="purpose !== 'ForSale'" (click)="setPurpose('ForSale')">
-          {{ 'LISTINGS.FOR_SALE' | translate }}
-        </button>
-        <button type="button" class="ah-btn" [class.ah-btn-outline]="true" (click)="setPurpose('ForRent')">
-          {{ 'LISTINGS.SHORT_TERM' | translate }}
-        </button>
-      </div>
-
       <div class="primary-row">
         <select class="ah-input" name="neighborhoodId" [(ngModel)]="neighborhoodId" aria-label="Neighborhood">
           <option [ngValue]="null">{{ 'LISTINGS.NEIGHBORHOOD' | translate }}: {{ 'COMMON.ALL' | translate }}</option>
@@ -50,7 +35,7 @@ import { ListingService } from '../../core/services/listing.service';
         <input class="ah-input" type="number" min="1" name="maxPriceEtb" [(ngModel)]="maxPriceEtb" [placeholder]="'LISTINGS.MAX_PRICE' | translate" />
 
         <button class="ah-btn ah-btn-outline" type="button" (click)="showMore.set(!showMore())">
-          {{ showMore() ? 'Hide filters' : 'More filters' }}
+          {{ showMore() ? (auth.currentLang() === 'am' ? 'ማጣሪያዎችን ደብቅ' : 'Hide filters') : (auth.currentLang() === 'am' ? 'ማጣሪያዎችን አሳይ' : 'Show filters') }}
         </button>
 
         <button class="ah-btn ah-btn-primary" type="submit">{{ 'LISTINGS.SEARCH' | translate }}</button>
@@ -138,7 +123,7 @@ import { ListingService } from '../../core/services/listing.service';
     .subtitle { color: var(--ah-text-muted); margin: 0; }
     .filters-card { margin-bottom: var(--ah-space-5); display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .purpose-tabs { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
-    .primary-row { display: grid; grid-template-columns: 1fr 1fr 150px auto auto; gap: var(--ah-space-2); align-items: center; }
+    .primary-row { display: grid; grid-template-columns: 1fr 1fr minmax(190px, 1fr) auto auto; gap: var(--ah-space-2); align-items: center; }
     .more-panel { padding-top: var(--ah-space-3); border-top: 1px solid var(--ah-border); display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ah-space-3); }
     .field { display: flex; flex-direction: column; gap: var(--ah-space-1); font-size: 0.875rem; font-weight: 500; }
@@ -177,8 +162,17 @@ export class ListingSearchComponent implements OnInit {
   readonly listings = signal<ListingSummary[]>([]);
   readonly selectedFacilities = signal<number[]>([]);
   readonly loading = signal(false);
-  readonly showMore = signal(true);
+  readonly showMore = signal(false);
   readonly filterError = signal('');
+  private routePurpose = '';
+
+  readonly pageTitle = computed(() => {
+    const am = this.auth.currentLang() === 'am';
+    if (this.purpose === 'ForRent') return am ? 'የሚከራዩ ቤቶች' : 'Houses for rent';
+    if (this.purpose === 'ForSale') return am ? 'የሚሸጡ ቤቶች' : 'Houses for sale';
+    if (this.purpose === 'ShortTerm') return am ? 'አጭር ጊዜ ቆይታ' : 'Short-term stays';
+    return am ? 'ሁሉም ቤቶች' : 'All listings';
+  });
 
   purpose = '';
   propertyTypeId: number | null = null;
@@ -198,17 +192,34 @@ export class ListingSearchComponent implements OnInit {
     this.listingService.getNeighborhoods().subscribe((d) => this.neighborhoods.set(d));
     this.listingService.getFacilities().subscribe((d) => this.facilities.set(d));
 
-    const qp = this.route.snapshot.queryParamMap;
-    this.purpose = (this.route.snapshot.data['purpose'] as string) || qp.get('purpose') || '';
-    if (qp.get('propertyTypeId')) this.propertyTypeId = Number(qp.get('propertyTypeId'));
-    if (qp.get('neighborhoodId')) this.neighborhoodId = Number(qp.get('neighborhoodId'));
-    if (qp.get('minPriceEtb')) this.minPriceEtb = Number(qp.get('minPriceEtb'));
-    if (qp.get('maxPriceEtb')) this.maxPriceEtb = Number(qp.get('maxPriceEtb'));
-    if (qp.get('minBedrooms')) this.minBedrooms = Number(qp.get('minBedrooms'));
-    if (qp.get('minAreaSqm')) this.minAreaSqm = Number(qp.get('minAreaSqm'));
-    if (qp.get('maxAreaSqm')) this.maxAreaSqm = Number(qp.get('maxAreaSqm'));
-
-    this.search();
+    this.route.data.subscribe((data) => {
+      const nextPurpose = (data['purpose'] as string) || '';
+      const purposeChanged = this.routePurpose !== nextPurpose;
+      this.routePurpose = nextPurpose;
+      const qp = this.route.snapshot.queryParamMap;
+      if (purposeChanged) {
+        this.propertyTypeId = null;
+        this.neighborhoodId = null;
+        this.minBedrooms = null;
+        this.minPriceEtb = null;
+        this.maxPriceEtb = null;
+        this.minAreaSqm = null;
+        this.maxAreaSqm = null;
+        this.selectedFacilities.set([]);
+        this.filterError.set('');
+      }
+      this.purpose = nextPurpose || qp.get('purpose') || '';
+      if (!purposeChanged) {
+        if (qp.get('propertyTypeId')) this.propertyTypeId = Number(qp.get('propertyTypeId'));
+        if (qp.get('neighborhoodId')) this.neighborhoodId = Number(qp.get('neighborhoodId'));
+        if (qp.get('minPriceEtb')) this.minPriceEtb = Number(qp.get('minPriceEtb'));
+        if (qp.get('maxPriceEtb')) this.maxPriceEtb = Number(qp.get('maxPriceEtb'));
+        if (qp.get('minBedrooms')) this.minBedrooms = Number(qp.get('minBedrooms'));
+        if (qp.get('minAreaSqm')) this.minAreaSqm = Number(qp.get('minAreaSqm'));
+        if (qp.get('maxAreaSqm')) this.maxAreaSqm = Number(qp.get('maxAreaSqm'));
+      }
+      this.search();
+    });
   }
 
   setPurpose(p: string): void {
@@ -312,7 +323,7 @@ export class ListingSearchComponent implements OnInit {
   }
 
   reset(): void {
-    this.purpose = '';
+    this.purpose = this.routePurpose;
     this.propertyTypeId = null;
     this.neighborhoodId = null;
     this.minBedrooms = null;

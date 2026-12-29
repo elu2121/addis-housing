@@ -450,7 +450,7 @@ export class OwnerListingEditorComponent implements OnInit {
           return this.translate.instant('VALIDATION.PRICE_NUMERIC');
         }
         const num = Number(raw);
-        const min = this.purpose === 'ForSale' ? 3000000 : 3000;
+        const min = this.purpose === 'ForSale' ? 3000000 : (this.purpose === 'ShortTerm' ? 500 : 3000);
         if (num < min) {
           return this.translate.instant('VALIDATION.PRICE_MIN', { min: min.toLocaleString() });
         }

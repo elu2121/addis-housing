@@ -162,6 +162,7 @@
     "AVAILABLE_UNTIL_AFTER_FROM": "End date must be on or after start date."
   },
   "NAV": {
+    "FAQ": "FAQ",
     "LANDING": "Home",
     "HOME": "Listings",
     "SHORT_TERM": "Short-term",

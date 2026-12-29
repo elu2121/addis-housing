@@ -71,9 +71,13 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(401, "Unauthorized", "Owner account not found or inactive.");
         }
 
-        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 3000m)
+        if (request.Purpose == ListingPurpose.ForRent && request.PriceType == PriceType.PerMonth && request.PriceEtb < 3000m)
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 3,000 ETB.");
+        }
+        if (request.PriceType == PriceType.PerDay && request.PriceEtb < 500m)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for short-term listings is 500 ETB per night.");
         }
         if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 3000000m)
         {
@@ -240,9 +244,13 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
         }
 
-        if (request.Purpose == ListingPurpose.ForRent && request.PriceEtb < 3000m)
+        if (request.Purpose == ListingPurpose.ForRent && request.PriceType == PriceType.PerMonth && request.PriceEtb < 3000m)
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 3,000 ETB.");
+        }
+        if (request.PriceType == PriceType.PerDay && request.PriceEtb < 500m)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for short-term listings is 500 ETB per night.");
         }
         if (request.Purpose == ListingPurpose.ForSale && request.PriceEtb < 3000000m)
         {

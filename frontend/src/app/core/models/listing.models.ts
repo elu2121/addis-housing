@@ -34,6 +34,8 @@ export interface ListingDetail extends ListingSummary {
   description: string;
   availableFrom: string;
   availableUntil?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   rejectionReason?: string | null;
   priceChangeCount?: number;
   pendingPriceEtb?: number | null;

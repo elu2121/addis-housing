@@ -72,7 +72,35 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
           <div class="safety-notice">
             <strong>{{ 'LISTINGS.SAFETY_TITLE' | translate }}:</strong>
             {{ auth.currentLang() === 'am' ? item.safetyNoticeAm : item.safetyNoticeEn }}
-            @if (isShortTerm(item)) {
+          @if (item.latitude != null && item.longitude != null) {
+            <div class="ah-card side-card">
+              <button class="ah-btn ah-btn-outline" type="button" (click)="loadNearby(item)" [disabled]="nearbyLoading()">
+                {{ (nearbyLoading() ? 'COMMON.LOADING' : 'NEARBY.SHOW') | translate }}
+              </button>
+              @if (nearbyErr()) { <p class="err-msg" style="margin-top: 8px;">{{ nearbyErr() }}</p> }
+              @if (nearbyData(); as nb) {
+                @if (nb.schools.length === 0 && nb.health.length === 0 && nb.transport.length === 0) {
+                  <p class="meta" style="margin-top: 8px;">{{ 'NEARBY.EMPTY' | translate }}</p>
+                } @else {
+                  @if (nb.schools.length) {
+                    <p style="margin: 8px 0 2px; font-weight: 600;">{{ 'NEARBY.SCHOOLS' | translate }}</p>
+                    <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem;">@for (n of nb.schools; track n) { <li>{{ n }}</li> }</ul>
+                  }
+                  @if (nb.health.length) {
+                    <p style="margin: 8px 0 2px; font-weight: 600;">{{ 'NEARBY.HEALTH' | translate }}</p>
+                    <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem;">@for (n of nb.health; track n) { <li>{{ n }}</li> }</ul>
+                  }
+                  @if (nb.transport.length) {
+                    <p style="margin: 8px 0 2px; font-weight: 600;">{{ 'NEARBY.TRANSPORT' | translate }}</p>
+                    <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem;">@for (n of nb.transport; track n) { <li>{{ n }}</li> }</ul>
+                  }
+                }
+                <p class="meta" style="margin-top: 8px; font-size: 0.75rem;">{{ 'NEARBY.ATTRIBUTION' | translate }}</p>
+              }
+            </div>
+          }
+
+          @if (isShortTerm(item)) {
             <div class="ah-card side-card">
               <h3>{{ 'STAY.REQUEST_TITLE' | translate }}</h3>
               @if (!auth.isAuthenticated()) {
@@ -272,6 +300,46 @@ export class ListingDetailComponent implements OnInit {
   readonly staySending = signal(false);
   readonly stayMsg = signal('');
   readonly stayErr = signal('');
+
+  readonly nearbyLoading = signal(false);
+  readonly nearbyErr = signal('');
+  readonly nearbyData = signal<{ schools: string[]; health: string[]; transport: string[] } | null>(null);
+  private readonly nearbyCache = new Map<string, { schools: string[]; health: string[]; transport: string[] }>();
+
+  loadNearby(item: ListingDetail): void {
+    const cached = this.nearbyCache.get(item.id);
+    if (cached) {
+      this.nearbyData.set(cached);
+      return;
+    }
+    if (item.latitude == null || item.longitude == null) return;
+    this.nearbyLoading.set(true);
+    this.nearbyErr.set('');
+    const q = `[out:json][timeout:10];(node(around:1000,${item.latitude},${item.longitude})[amenity=school];node(around:1000,${item.latitude},${item.longitude})[amenity~"hospital|clinic|doctors"];node(around:1000,${item.latitude},${item.longitude})[highway=bus_stop];);out 30;`;
+    this.http.get<{ elements?: Array<{ tags?: Record<string, string> }> }>(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(q)}`).subscribe({
+      next: (res) => {
+        const schools: string[] = [];
+        const health: string[] = [];
+        const transport: string[] = [];
+        for (const el of res.elements ?? []) {
+          const name = el.tags?.['name'];
+          if (!name) continue;
+          const amenity = el.tags?.['amenity'] ?? '';
+          if (amenity === 'school') schools.push(name);
+          else if (['hospital', 'clinic', 'doctors'].includes(amenity)) health.push(name);
+          else transport.push(name);
+        }
+        const parsed = { schools: [...new Set(schools)], health: [...new Set(health)], transport: [...new Set(transport)] };
+        this.nearbyCache.set(item.id, parsed);
+        this.nearbyData.set(parsed);
+        this.nearbyLoading.set(false);
+      },
+      error: () => {
+        this.nearbyLoading.set(false);
+        this.nearbyErr.set(this.translate.instant('NEARBY.ERROR'));
+      }
+    });
+  }
 
   isShortTerm(item: ListingDetail): boolean {
     return item.status === 'Approved' && (item.priceType === 'PerDay' || item.priceType === 'PerWeek' || !!item.isDorm);

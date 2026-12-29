@@ -22,6 +22,7 @@ import { PublicCheckComponent } from './features/info/public-check.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { ListingDetailComponent } from './features/listings/listing-detail.component';
 import { ListingSearchComponent } from './features/listings/listing-search.component';
+import { MarketComponent } from './features/listings/market.component';
 import { ShortTermComponent } from './features/listings/short-term.component';
 import { VerificationComponent } from './features/verification/verification.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
@@ -38,6 +39,7 @@ import { PortalLayoutComponent, PortalNavItem } from './shared/components/portal
 import { HousingNeedsComponent } from './features/seeker/housing-needs.component';
 import { MatchAlertsComponent } from './features/seeker/match-alerts.component';
 import { SeekerFavoritesComponent } from './features/seeker/seeker-favorites.component';
+import { SeekerRecommendationsComponent } from './features/seeker/seeker-recommendations.component';
 import { SeekerStayRequestsComponent } from './features/seeker/seeker-stay-requests.component';
 import { SeekerInquiriesComponent } from './features/seeker/seeker-inquiries.component';
 import { PlaceholderPageComponent } from './shared/components/placeholder-page.component';
@@ -51,6 +53,7 @@ export const routes: Routes = [
   { path: 'rent', component: ListingSearchComponent, data: { purpose: 'ForRent' } },
   { path: 'sale', component: ListingSearchComponent, data: { purpose: 'ForSale' } },
   { path: 'short-term', component: ShortTermComponent },
+  { path: 'market', component: MarketComponent },
   { path: 'listings/:id', canActivate: [authGuard], component: ListingDetailComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
@@ -69,6 +72,7 @@ export const routes: Routes = [
       titleKey: 'NAV.DASHBOARD',
       items: [
         { labelKey: 'SEEKER.FAVORITES', route: '/seeker/favorites' },
+        { labelKey: 'REC.TITLE', route: '/seeker/recommendations' },
         { labelKey: 'NAV.HOUSING_NEEDS', route: '/seeker/needs' },
         { labelKey: 'SEEKER.MATCH_ALERTS_TITLE', route: '/seeker/matches' },
         { labelKey: 'SEEKER.MY_INQUIRIES', route: '/seeker/inquiries' },
@@ -83,6 +87,7 @@ export const routes: Routes = [
       { path: 'matches', component: MatchAlertsComponent },
       { path: 'inquiries', component: SeekerInquiriesComponent },
       { path: 'favorites', component: SeekerFavoritesComponent },
+      { path: 'recommendations', component: SeekerRecommendationsComponent },
       { path: 'stay-requests', component: SeekerStayRequestsComponent }
     ]
   },

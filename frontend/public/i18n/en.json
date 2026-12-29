@@ -3,6 +3,18 @@
     "NAME": "Addis Housing",
     "TAGLINE": "Housing and Accommodation Platform for Addis Ababa"
   },
+  "REC": {
+    "TITLE": "Recommendations",
+    "PRIVACY": "Your optional monthly income is private and never shown to owners or sent in the URL.",
+    "INCOME": "Monthly income (optional, private)",
+    "PERCENT": "Rent share (%)",
+    "SUGGESTED_MAX": "Suggested maximum monthly rent",
+    "NO_NEED": "Save a Housing Need to get better recommendations."
+  },
+  "MARKET": {
+    "TITLE": "Market Prices",
+    "DESC": "Median and average asking prices from published listings only."
+  },
   "ORG": {
     "APPLY_TITLE": "Organization Application",
     "NAME": "Organization name",

@@ -153,17 +153,21 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>Name</th><th>Email</th><th>Open</th><th>Completed</th><th>Rejected</th><th></th></tr>
+                    <tr><th>Name</th><th>Email</th><th>Status</th><th>Open</th><th>Completed</th><th>Rejected</th><th></th></tr>
                   </thead>
                   <tbody>
                     @for (c of workload(); track c.id) {
                       <tr>
                         <td>{{ c.fullName }}</td>
                         <td>{{ c.email }}</td>
+                        <td><span class="ah-badge">{{ c.isActive !== false ? 'Active' : 'Inactive' }}</span></td>
                         <td>{{ c.openCount }}</td>
                         <td>{{ c.completedCount }}</td>
                         <td>{{ c.rejectedCount }}</td>
-                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="assignCheckerId = c.id">Select</button></td>
+                        <td style="display:flex;gap:6px;">
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="assignCheckerId = c.id">Select</button>
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="toggleCheckerActive(c)">{{ c.isActive !== false ? 'Deactivate' : 'Reactivate' }}</button>
+                        </td>
                       </tr>
                     }
                   </tbody>
@@ -340,7 +344,16 @@ export class AdminDashboardComponent implements OnInit {
   readonly pendingListings = signal<AdminListingQueueItem[]>([]);
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
   readonly openReports = signal<AdminReportQueueItem[]>([]);
-  readonly workload = signal<Array<{ id: string; fullName: string; email: string; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+  readonly workload = signal<Array<{ id: string; fullName: string; email: string; isActive?: boolean; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+
+  toggleCheckerActive(c: { id: string; fullName: string; isActive?: boolean }): void {
+    const action = c.isActive !== false ? 'deactivate' : 'reactivate';
+    if (!confirm(`Are you sure you want to ${action} ${c.fullName}?`)) return;
+    this.http.post(`${this.base}/api/admin/checkers/${c.id}/toggle-active`, {}).subscribe({
+      next: () => this.loadDashboard(),
+      error: (e) => this.err.set(e?.error?.detail || 'Could not update checker status.')
+    });
+  }
   readonly contactMessages = signal<Array<{ id: string; name: string; contactInfo: string; subject: string; message: string; status: string }>>([]);
   readonly feeSettings = signal<Array<{ key: string; description: string; value: number; isPercent: boolean }>>([]);
   readonly msg = signal('');
@@ -379,7 +392,7 @@ export class AdminDashboardComponent implements OnInit {
     this.adminService.getPendingListings().subscribe((d) => this.pendingListings.set(d));
     this.adminService.getPendingVerifications().subscribe((d) => this.pendingVerifications.set(d));
     this.adminService.getOpenReports().subscribe((d) => this.openReports.set(d));
-    this.http.get<Array<{ id: string; fullName: string; email: string; openCount: number; completedCount: number; rejectedCount: number }>>(`${this.base}/api/admin/checkers/workload`).subscribe({ next: (d) => this.workload.set(d), error: () => {} });
+    this.http.get<Array<{ id: string; fullName: string; email: string; isActive?: boolean; openCount: number; completedCount: number; rejectedCount: number }>>(`${this.base}/api/admin/checkers/workload`).subscribe({ next: (d) => this.workload.set(d), error: () => {} });
     this.http.get<Array<{ id: string; name: string; contactInfo: string; subject: string; message: string; status: string }>>(`${this.base}/api/admin/contact-messages`).subscribe({ next: (d) => this.contactMessages.set(d), error: () => {} });
     this.http.get<Array<{ key: string; description: string; value: number; isPercent: boolean }>>(`${this.base}/api/admin/fees`).subscribe({ next: (d) => this.feeSettings.set(d), error: () => {} });
   }

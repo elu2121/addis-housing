@@ -26,4 +26,7 @@ public class RegisterRequest
 
     public bool IsSeeker { get; set; }
     public bool IsOwner { get; set; }
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "You must agree to the Terms of Use.")]
+    public bool AcceptTerms { get; set; }
 }

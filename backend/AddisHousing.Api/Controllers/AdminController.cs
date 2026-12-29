@@ -184,6 +184,18 @@ public class AdminController : ControllerBase
         return Ok(checkers);
     }
 
+    [HttpPost("checkers/{id:guid}/toggle-active")]
+    public async Task<IActionResult> ToggleCheckerActive(Guid id, CancellationToken cancellationToken)
+    {
+        var checker = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.IsChecker, cancellationToken);
+        if (checker is null)
+            return Problem(title: "Not Found", detail: "Checker not found.", statusCode: StatusCodes.Status404NotFound);
+
+        checker.IsActive = !checker.IsActive;
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { id = checker.Id, isActive = checker.IsActive });
+    }
+
     [HttpPatch("users/{userId:guid}/trusted-org")]
     public async Task<IActionResult> SetTrustedOrganization(
         Guid userId,

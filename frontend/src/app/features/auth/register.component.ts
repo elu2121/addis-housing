@@ -69,6 +69,11 @@ import { AuthService } from '../../core/services/auth.service';
             </label>
           </div>
 
+          <label class="check">
+            <input type="checkbox" name="acceptTerms" [(ngModel)]="acceptTerms" required />
+            <span>{{ 'TERMS.AGREE_LABEL' | translate }} <a routerLink="/terms" target="_blank">{{ 'TERMS.TITLE' | translate }}</a></span>
+          </label>
+
           <button class="ah-btn ah-btn-primary" type="submit" [disabled]="loading()">
             {{ (loading() ? 'COMMON.LOADING' : 'NAV.REGISTER') | translate }}
           </button>
@@ -111,6 +116,7 @@ export class RegisterComponent {
   preferredLanguage: 'en' | 'am' = 'en';
   isSeeker = true;
   isOwner = false;
+  acceptTerms = false;
 
   readonly loading = signal(false);
   readonly errorMsg = signal('');
@@ -118,6 +124,10 @@ export class RegisterComponent {
 
   submit(): void {
     this.errorMsg.set('');
+    if (!this.acceptTerms) {
+      this.errorMsg.set('Please agree to the Terms of Use before registering.');
+      return;
+    }
     const cleanEmail = this.email.trim();
     const cleanPhone = this.phone.trim();
 

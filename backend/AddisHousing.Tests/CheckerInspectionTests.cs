@@ -206,4 +206,18 @@ public class CheckerInspectionTests
         Assert.False(result.Succeeded);
         Assert.Equal(400, result.StatusCode);
     }
+
+    [Fact]
+    public async Task DeactivatedChecker_CannotBeAssigned()
+    {
+        var (db, checkerService, _, _, checkerId, adminId, listingId) = CreateSut();
+        var checker = await db.Users.FindAsync(checkerId);
+        checker!.IsActive = false;
+        await db.SaveChangesAsync();
+
+        var result = await checkerService.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(404, result.StatusCode);
+    }
 }

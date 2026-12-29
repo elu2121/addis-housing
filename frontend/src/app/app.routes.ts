@@ -18,6 +18,8 @@ import { VerifyEmailComponent } from './features/auth/verify-email.component';
 import { VerifyPhoneComponent } from './features/auth/verify-phone.component';
 import { AgreementPrintComponent } from './features/agreements/agreement-print.component';
 import { AboutComponent } from './features/info/about.component';
+import { FaqComponent } from './features/info/faq.component';
+import { TermsComponent } from './features/info/terms.component';
 import { ContactComponent } from './features/info/contact.component';
 import { PublicCheckComponent } from './features/info/public-check.component';
 import { LandingComponent } from './features/landing/landing.component';
@@ -49,6 +51,8 @@ export const routes: Routes = [
   { path: '', component: LandingComponent },
   { path: 'agreements', canActivate: [authGuard], component: AgreementPrintComponent },
   { path: 'about', component: AboutComponent },
+  { path: 'terms', component: TermsComponent },
+  { path: 'faq', component: FaqComponent },
   { path: 'contact', component: ContactComponent },
   { path: 'check', component: PublicCheckComponent },
   { path: 'listings', component: ListingSearchComponent },

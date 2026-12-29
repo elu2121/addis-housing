@@ -13,6 +13,24 @@
   "ABOUT": {
     "BODY": "Addis Housing is a bilingual platform for renting and selling homes in Addis Ababa. It aims to reduce fake and outdated listings. Listings are reviewed before publishing and expire after 15 days unless renewed."
   },
+  "TERMS": {
+    "TITLE": "Terms of Use",
+    "AGREE_LABEL": "I agree to the",
+    "BODY_1": "Addis Housing connects property owners, agents, and seekers in Addis Ababa. Always visit a property in person before paying or signing any agreement.",
+    "BODY_2": "Listing fees are for review and publication for 15 days. Draft agreements generated on the platform are not legal advice and are not registered agreements.",
+    "BODY_3": "False, duplicated, or unauthorized listings may be suspended or removed."
+  },
+  "FAQ": {
+    "TITLE": "Frequently Asked Questions",
+    "Q1": "How long does a listing stay published?",
+    "A1": "Every published listing stays active for 15 days. After 15 days it moves to the owner's History until renewed with payment.",
+    "Q2": "Why are posting fees doubled for high prices?",
+    "A2": "For monthly rent strictly above 50,000 ETB or sale price strictly above 15,000,000 ETB, the base posting fee doubles. Tier and Express add-ons do not double.",
+    "Q3": "Are generated agreements legally binding?",
+    "A3": "No. They are drafts only. Long-term rental agreements must be registered at the woreda housing office.",
+    "Q4": "How is my location privacy protected?",
+    "A4": "Guests and seekers see only an approximate ~300 m area. Exact coordinates are restricted to the owner, assigned checker, and Admin."
+  },
   "NEARBY": {
     "SHOW": "Show nearby places",
     "SCHOOLS": "Schools",

@@ -53,7 +53,16 @@ public class PaymentService : IPaymentService
         decimal GetSetting(string key, decimal fallback) =>
             dbSettings.TryGetValue(key, out var val) ? val : _configuration.GetValue(key, fallback);
 
-        var baseAmount = GetSetting($"Fees:{purposeKey}:15", GetBaseFee(listing.Purpose, periodDays));
+        var baseAmount = GetSetting($"Fees:{purposeKey}:15", listing.Purpose == ListingPurpose.ForSale ? 600m : 300m);
+        var rentDoubleThreshold = GetSetting("Fees:DoubleThreshold:Rent", 50000m);
+        var saleDoubleThreshold = GetSetting("Fees:DoubleThreshold:Sale", 15000000m);
+        var isBaseDoubled =
+            (listing.Purpose == ListingPurpose.ForRent && listing.PriceType == PriceType.PerMonth && listing.PriceEtb > rentDoubleThreshold)
+            || (listing.Purpose == ListingPurpose.ForSale && listing.PriceEtb > saleDoubleThreshold);
+        if (isBaseDoubled)
+        {
+            baseAmount *= 2m;
+        }
         var tierAddOn = parsedTier switch
         {
             ListingTier.Featured => GetSetting($"Fees:TierAddOn:{purposeKey}:Featured", listing.Purpose == ListingPurpose.ForSale ? 100m : 50m),
@@ -96,6 +105,7 @@ public class PaymentService : IPaymentService
             ListingId = listingId,
             PeriodDays = periodDays,
             BaseAmountEtb = baseAmount,
+            IsBaseFeeDoubled = isBaseDoubled,
             DiscountPercent = discountPercent,
             SelectedTier = parsedTier.ToString(),
             TierAddOnAmountEtb = tierAddOn,

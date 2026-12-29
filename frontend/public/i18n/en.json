@@ -370,6 +370,7 @@
     "PERIOD": "Duration",
     "DAYS": "days",
     "BASE_FEE": "Base Fee",
+    "BASE_DOUBLED": "Fee doubled because the price is above the limit",
     "DISCOUNT": "Owner Discount",
     "FINAL_FEE": "Total to Pay",
     "PAY_CHAPA": "Pay with Chapa",

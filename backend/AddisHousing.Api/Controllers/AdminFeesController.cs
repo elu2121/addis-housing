@@ -112,8 +112,10 @@ public class AdminFeesController : ControllerBase
         var defaults = new List<FeeSetting>
         {
             new() { Key = "Posting:PeriodDays", Value = 15, Description = "Posting period (days)", IsPercent = false, UpdatedAtUtc = now },
-            new() { Key = "Fees:Rent:15", Value = _config.GetValue("Fees:Rent:15", 100m), Description = "Base rent fee (ETB)", IsPercent = false, UpdatedAtUtc = now },
-            new() { Key = "Fees:Sale:15", Value = _config.GetValue("Fees:Sale:15", 250m), Description = "Base sale fee (ETB)", IsPercent = false, UpdatedAtUtc = now },
+            new() { Key = "Fees:Rent:15", Value = _config.GetValue("Fees:Rent:15", 300m), Description = "Base rent fee (ETB)", IsPercent = false, UpdatedAtUtc = now },
+            new() { Key = "Fees:Sale:15", Value = _config.GetValue("Fees:Sale:15", 600m), Description = "Base sale fee (ETB)", IsPercent = false, UpdatedAtUtc = now },
+            new() { Key = "Fees:DoubleThreshold:Rent", Value = _config.GetValue("Fees:DoubleThreshold:Rent", 50000m), Description = "Monthly rent threshold above which base fee doubles (ETB)", IsPercent = false, UpdatedAtUtc = now },
+            new() { Key = "Fees:DoubleThreshold:Sale", Value = _config.GetValue("Fees:DoubleThreshold:Sale", 15000000m), Description = "Sale price threshold above which base fee doubles (ETB)", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Fees:TierAddOn:Rent:Featured", Value = _config.GetValue("Fees:TierAddOn:Rent:Featured", 50m), Description = "Rent Featured add-on (ETB)", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Fees:TierAddOn:Rent:Premium", Value = _config.GetValue("Fees:TierAddOn:Rent:Premium", 100m), Description = "Rent Premium add-on (ETB)", IsPercent = false, UpdatedAtUtc = now },
             new() { Key = "Fees:TierAddOn:Sale:Featured", Value = _config.GetValue("Fees:TierAddOn:Sale:Featured", 100m), Description = "Sale Featured add-on (ETB)", IsPercent = false, UpdatedAtUtc = now },

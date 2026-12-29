@@ -5,6 +5,7 @@ public class FeeQuoteDto
     public Guid ListingId { get; set; }
     public int PeriodDays { get; set; }
     public decimal BaseAmountEtb { get; set; }
+    public bool IsBaseFeeDoubled { get; set; }
     public int DiscountPercent { get; set; }
     public string SelectedTier { get; set; } = "Free";
     public decimal TierAddOnAmountEtb { get; set; }

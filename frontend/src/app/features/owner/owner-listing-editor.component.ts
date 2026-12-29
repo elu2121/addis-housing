@@ -259,6 +259,9 @@ import { OwnerService } from '../../core/services/owner.service';
             @if (feeQuote(); as q) {
               <div class="quote-box">
                 <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+                @if (q.isBaseFeeDoubled) {
+                  <div style="color: #8a5a12; font-weight: 600;">{{ 'PAYMENT.BASE_DOUBLED' | translate }}</div>
+                }
                 <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
                 <div>{{ 'PAYMENT.DISCOUNT' | translate }}: <strong>{{ q.discountPercent }}%</strong></div>
                 @if (q.expressAddOnAmountEtb > 0) {

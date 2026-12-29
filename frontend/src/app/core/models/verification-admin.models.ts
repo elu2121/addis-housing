@@ -68,6 +68,7 @@ export interface FeeQuote {
   listingId: string;
   periodDays: number;
   baseAmountEtb: number;
+  isBaseFeeDoubled?: boolean;
   discountPercent: number;
   selectedTier?: string;
   tierAddOnAmountEtb: number;

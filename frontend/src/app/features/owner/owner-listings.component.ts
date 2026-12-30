@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ListingSummary } from '../../core/models/listing.models';
@@ -8,11 +9,11 @@ import { OwnerService } from '../../core/services/owner.service';
 @Component({
   selector: 'app-owner-listings',
   standalone: true,
-  imports: [DatePipe, RouterLink, TranslatePipe],
+  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
   template: `
     <div class="hub-header">
       <div>
-        <h1>{{ 'PAGES.OWNER_TITLE' | translate }}</h1>
+        <h1>{{ 'OWNER_NAV.MY_LISTINGS' | translate }}</h1>
         <p class="subtitle">{{ 'PAGES.OWNER_DESC' | translate }}</p>
       </div>
       <a class="ah-btn ah-btn-primary" routerLink="/owner/listings/new">{{ 'OWNER.NEW_LISTING' | translate }}</a>
@@ -20,41 +21,78 @@ import { OwnerService } from '../../core/services/owner.service';
 
     @if (err()) { <div class="err-msg" role="alert">{{ err() }}</div> }
 
-    <div class="tabs" role="tablist">
-      <button type="button" class="ah-btn" [class.ah-btn-primary]="activeTab() === 'active'" [class.ah-btn-outline]="activeTab() !== 'active'" (click)="activeTab.set('active')">
-        Active ({{ activeListings().length }})
-      </button>
-      <button type="button" class="ah-btn" [class.ah-btn-primary]="activeTab() === 'review'" [class.ah-btn-outline]="activeTab() !== 'review'" (click)="activeTab.set('review')">
-        Unpaid / Under Review ({{ reviewListings().length }})
-      </button>
-      <button type="button" class="ah-btn" [class.ah-btn-primary]="activeTab() === 'history'" [class.ah-btn-outline]="activeTab() !== 'history'" (click)="activeTab.set('history')">
-        {{ 'OWNER_FLOW.TAB_HISTORY' | translate }} ({{ historyListings().length }})
-      </button>
+    <div class="summary-bar">
+      <span class="ah-badge">All: <strong>{{ listings().length }}</strong></span>
+      <span class="ah-badge">Active: <strong>{{ activeCount() }}</strong></span>
+      <span class="ah-badge">Unpaid / Review: <strong>{{ reviewCount() }}</strong></span>
+      <span class="ah-badge">Expired: <strong>{{ expiredCount() }}</strong></span>
+      <span class="ah-badge">Rented / Sold: <strong>{{ closedCount() }}</strong></span>
+    </div>
+
+    <div class="ah-card filters-bar">
+      <div class="purpose-group" role="group" aria-label="Filter by type">
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purposeFilter() === 'all'" [class.ah-btn-outline]="purposeFilter() !== 'all'" (click)="purposeFilter.set('all')">
+          {{ 'COMMON.ALL' | translate }}
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purposeFilter() === 'ForRent'" [class.ah-btn-outline]="purposeFilter() !== 'ForRent'" (click)="purposeFilter.set('ForRent')">
+          {{ 'LISTINGS.FOR_RENT' | translate }}
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purposeFilter() === 'ForSale'" [class.ah-btn-outline]="purposeFilter() !== 'ForSale'" (click)="purposeFilter.set('ForSale')">
+          {{ 'LISTINGS.FOR_SALE' | translate }}
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="purposeFilter() === 'ShortTerm'" [class.ah-btn-outline]="purposeFilter() !== 'ShortTerm'" (click)="purposeFilter.set('ShortTerm')">
+          {{ 'LISTINGS.SHORT_TERM' | translate }}
+        </button>
+      </div>
+
+      <label class="status-filter">
+        <span>Status:</span>
+        <select class="ah-input" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+          <option value="all">All statuses</option>
+          <option value="Draft">Draft / Unpaid</option>
+          <option value="PendingPayment">Pending Payment</option>
+          <option value="PendingInspection">Under Review / Inspection</option>
+          <option value="PendingApproval">Awaiting Approval</option>
+          <option value="Approved">Published (Active)</option>
+          <option value="Expired">Expired</option>
+          <option value="Rented">Rented</option>
+          <option value="Sold">Sold</option>
+          <option value="Inactive">Paused (Inactive)</option>
+        </select>
+      </label>
     </div>
 
     @if (visibleListings().length === 0) {
-      <div class="ah-card empty">{{ (activeTab() === 'history' ? 'OWNER_FLOW.EMPTY_HISTORY' : 'LISTINGS.NO_RESULTS') | translate }}</div>
+      <div class="ah-card empty">{{ 'LISTINGS.NO_RESULTS' | translate }}</div>
     } @else {
       <div class="list">
         @for (item of visibleListings(); track item.id) {
           <article class="ah-card item-card">
             <div>
-              <strong>{{ item.title }}</strong>
+              <div class="title-row">
+                <strong>{{ item.title }}</strong>
+                <span class="ah-badge type-badge">{{ purposeLabel(item.purpose) }}</span>
+                <span class="ah-badge">{{ isExpired(item) ? 'Expired' : item.status }}</span>
+              </div>
               <p class="meta">
-                {{ item.neighborhood }} · {{ item.priceEtb.toLocaleString() }} ETB · {{ item.status }} · {{ item.tier }}
+                {{ item.neighborhood }} · {{ item.priceEtb.toLocaleString() }} ETB · {{ item.tier }}
                 @if (item.approvedAtUtc) { · {{ item.approvedAtUtc | date:'mediumDate' }} }
               </p>
+              @if (isExpired(item)) {
+                <p class="expired-badge">{{ 'OWNER_NAV.EXPIRED_BADGE' | translate }}</p>
+              }
             </div>
             <div class="actions">
               <a class="ah-btn ah-btn-outline" [routerLink]="['/owner/listings', item.id, 'edit']">{{ 'COMMON.EDIT' | translate }}</a>
               <a class="ah-btn ah-btn-outline" [routerLink]="['/owner/listings', item.id, 'inquiries']">{{ 'OWNER.INQUIRIES' | translate }}</a>
-              @if (activeTab() === 'active') {
-                @if (item.purpose !== 'ForSale') {
-                  <button class="ah-btn ah-btn-outline" type="button" (click)="setStatus(item, 'Rented')">{{ 'OWNER_FLOW.MARK_RENTED' | translate }}</button>
-                } @else {
-                  <button class="ah-btn ah-btn-outline" type="button" (click)="setStatus(item, 'Sold')">{{ 'OWNER_FLOW.MARK_SOLD' | translate }}</button>
-                }
-                <button class="ah-btn ah-btn-outline" type="button" (click)="setStatus(item, 'Inactive')">Pause</button>
+              @if (canMarkRented(item)) {
+                <button class="ah-btn ah-btn-outline" type="button" (click)="setStatus(item, 'Rented')">{{ 'OWNER_FLOW.MARK_RENTED' | translate }}</button>
+              }
+              @if (canMarkSold(item)) {
+                <button class="ah-btn ah-btn-outline" type="button" (click)="setStatus(item, 'Sold')">{{ 'OWNER_FLOW.MARK_SOLD' | translate }}</button>
+              }
+              @if (isExpired(item) && item.status !== 'Sold') {
+                <a class="ah-btn ah-btn-primary" [routerLink]="['/owner/listings', item.id, 'edit']">{{ 'OWNER_NAV.CONFIRM_AND_RENEW' | translate }}</a>
               }
             </div>
           </article>
@@ -65,10 +103,16 @@ import { OwnerService } from '../../core/services/owner.service';
   styles: [`
     .hub-header { display: flex; justify-content: space-between; align-items: center; margin: var(--ah-space-4) 0; flex-wrap: wrap; gap: var(--ah-space-3); }
     .subtitle { color: var(--ah-text-muted); margin: 0; }
-    .tabs { display: flex; gap: var(--ah-space-2); margin-bottom: var(--ah-space-4); flex-wrap: wrap; }
+    .summary-bar { display: flex; flex-wrap: wrap; gap: var(--ah-space-2); margin-bottom: var(--ah-space-3); }
+    .filters-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--ah-space-3); margin-bottom: var(--ah-space-4); }
+    .purpose-group { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
+    .status-filter { display: inline-flex; align-items: center; gap: var(--ah-space-2); font-size: 0.9rem; }
     .list { display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .item-card { display: flex; justify-content: space-between; align-items: center; gap: var(--ah-space-3); flex-wrap: wrap; }
+    .title-row { display: flex; align-items: center; gap: var(--ah-space-2); flex-wrap: wrap; }
+    .type-badge { background: var(--ah-accent, #C5A46D); color: var(--ah-primary-dark, #2E1D14); }
     .meta { margin: var(--ah-space-1) 0 0; color: var(--ah-text-muted); font-size: 0.875rem; }
+    .expired-badge { margin: 6px 0 0; font-size: 0.82rem; font-weight: 600; color: #8a5a12; }
     .actions { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
     .empty { color: var(--ah-text-muted); text-align: center; }
     .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); margin-bottom: var(--ah-space-3); }
@@ -77,28 +121,51 @@ import { OwnerService } from '../../core/services/owner.service';
 export class OwnerListingsComponent implements OnInit {
   private readonly ownerService = inject(OwnerService);
   readonly listings = signal<ListingSummary[]>([]);
-  readonly activeTab = signal<'active' | 'review' | 'history'>('active');
+  readonly purposeFilter = signal<'all' | 'ForRent' | 'ForSale' | 'ShortTerm'>('all');
+  readonly statusFilter = signal<string>('all');
   readonly err = signal('');
 
-  private isExpired(x: ListingSummary): boolean {
+  isExpired(x: ListingSummary): boolean {
     const exp = (x as { expiresAtUtc?: string | null }).expiresAtUtc;
     return x.status === 'Expired' || (!!exp && new Date(exp).getTime() <= Date.now());
   }
 
-  readonly historyListings = computed(() =>
-    this.listings().filter((x) => x.status === 'Rented' || x.status === 'Sold' || x.status === 'Inactive' || this.isExpired(x)));
+  purposeLabel(purpose: string): string {
+    if (purpose === 'ForSale') return 'Sale';
+    if (purpose === 'ShortTerm') return 'Short-term';
+    return 'Rent';
+  }
 
-  readonly activeListings = computed(() =>
-    this.listings().filter((x) => x.status === 'Approved' && !this.isExpired(x)));
+  canMarkRented(item: ListingSummary): boolean {
+    return item.purpose !== 'ForSale' && item.status === 'Approved' && !this.isExpired(item);
+  }
 
-  readonly reviewListings = computed(() =>
-    this.listings().filter((x) => x.status !== 'Approved' && x.status !== 'Rented' && x.status !== 'Sold' && x.status !== 'Inactive' && !this.isExpired(x)));
+  canMarkSold(item: ListingSummary): boolean {
+    return item.purpose === 'ForSale' && item.status === 'Approved' && !this.isExpired(item);
+  }
+
+  readonly activeCount = computed(() =>
+    this.listings().filter((x) => x.status === 'Approved' && !this.isExpired(x)).length);
+
+  readonly reviewCount = computed(() =>
+    this.listings().filter((x) => x.status !== 'Approved' && x.status !== 'Rented' && x.status !== 'Sold' && x.status !== 'Inactive' && !this.isExpired(x)).length);
+
+  readonly expiredCount = computed(() =>
+    this.listings().filter((x) => this.isExpired(x)).length);
+
+  readonly closedCount = computed(() =>
+    this.listings().filter((x) => x.status === 'Rented' || x.status === 'Sold').length);
 
   readonly visibleListings = computed(() => {
-    const tab = this.activeTab();
-    if (tab === 'history') return this.historyListings();
-    if (tab === 'review') return this.reviewListings();
-    return this.activeListings();
+    const p = this.purposeFilter();
+    const s = this.statusFilter();
+    return this.listings().filter((x) => {
+      if (p !== 'all' && x.purpose !== p) return false;
+      if (s === 'all') return true;
+      if (s === 'Expired') return this.isExpired(x);
+      if (s === 'Approved') return x.status === 'Approved' && !this.isExpired(x);
+      return x.status === s;
+    });
   });
 
   ngOnInit(): void {

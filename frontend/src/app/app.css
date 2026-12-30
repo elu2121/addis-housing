@@ -41,6 +41,32 @@
   flex-shrink: 0;
 }
 
+.header-actions-mobile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ah-space-2);
+  flex-shrink: 0;
+  order: 3;
+}
+
+.post-house-btn {
+  background: var(--ah-accent, #C5A46D);
+  color: var(--ah-primary-dark, #2E1D14);
+  border: 1px solid var(--ah-accent, #C5A46D);
+  border-radius: var(--ah-radius-sm);
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.post-house-btn:hover {
+  filter: brightness(0.95);
+}
+
 .sidebar-toggle,
 .menu-toggle {
   background: transparent;

@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -19,6 +19,94 @@ import { OwnerService } from '../../core/services/owner.service';
     <section class="ah-card editor-card">
       <h1>{{ (id() ? 'OWNER.EDIT_LISTING' : 'OWNER.NEW_LISTING') | translate }}</h1>
       @if (err()) { <div class="err-msg">{{ err() }}</div> }
+
+      @if (id() && loadingListing()) {
+        <div class="loading-box" role="status">{{ 'COMMON.LOADING' | translate }}</div>
+      } @else if (id() && loadErr()) {
+        <div class="err-msg" role="alert">
+          {{ loadErr() }}
+          <button class="ah-btn ah-btn-outline" type="button" style="margin-left: 12px;" (click)="retryLoad()">Retry</button>
+        </div>
+      } @else {
+        @if (id() && listing(); as item) {
+          <div class="flow-section flow-section-top">
+            <div class="stepper" aria-label="Listing status stepper">
+              <span class="step done">{{ 'OWNER_FLOW.STEP_SAVED' | translate }}</span>
+              <span class="step" [class.done]="item.status !== 'Draft'">{{ 'OWNER_FLOW.STEP_PAYMENT' | translate }}</span>
+              <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_INSPECTION' | translate }}</span>
+              <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_REVIEW' | translate }}</span>
+              <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_PUBLISHED' | translate }}</span>
+            </div>
+            <h2>{{ 'PAYMENT.TITLE' | translate }}</h2>
+            @if (flowMsg()) { <div class="ok-msg">{{ flowMsg() }}</div> }
+
+            <div class="status-meta">
+              <span class="ah-badge">{{ item.status }}</span>
+              @if (item.expiresAtUtc) {
+                <span>{{ 'OWNER_FLOW.EXPIRES_ON' | translate }}: <strong>{{ item.expiresAtUtc | date:'mediumDate' }}</strong></span>
+              }
+              @if (item.resubmitDeadlineUtc) {
+                <span>{{ 'OWNER_FLOW.RESUBMIT_DEADLINE' | translate }}: <strong>{{ item.resubmitDeadlineUtc | date:'mediumDate' }}</strong></span>
+              }
+              @if (item.availabilityConfirmedAtUtc) {
+                <span>{{ 'LISTINGS.AVAILABILITY_CONFIRMED_ON' | translate }}: <strong>{{ item.availabilityConfirmedAtUtc | date:'mediumDate' }}</strong></span>
+              }
+            </div>
+
+            <div class="fee-row">
+              <label class="field">
+                <span>{{ 'PAYMENT.PERIOD' | translate }}</span>
+                <select class="ah-input" name="periodDays" [(ngModel)]="periodDays" (ngModelChange)="loadQuote()">
+                  <option [ngValue]="15">15 {{ 'PAYMENT.DAYS' | translate }}</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>{{ 'PAYMENT.TIER_ADDON' | translate }}</span>
+                <select class="ah-input" name="selectedTier" [(ngModel)]="selectedTier" (ngModelChange)="loadQuote()">
+                  <option value="Free">Free</option>
+                  <option value="Featured">Featured</option>
+                  <option value="Premium">Premium</option>
+                </select>
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer;">
+                <input type="checkbox" name="isExpress" [(ngModel)]="isExpress" (ngModelChange)="loadQuote()" />
+                <span>{{ 'PAYMENT.EXPRESS_LABEL' | translate }}</span>
+              </label>
+              @if (feeQuote(); as q) {
+                <div class="quote-box">
+                  <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+                  @if (q.isBaseFeeDoubled) {
+                    <div style="color: #8a5a12; font-weight: 600;">{{ 'PAYMENT.BASE_DOUBLED' | translate }}</div>
+                  }
+                  <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+                  <div>{{ 'PAYMENT.DISCOUNT' | translate }}: <strong>{{ q.discountPercent }}%</strong></div>
+                  @if (q.expressAddOnAmountEtb > 0) {
+                    <div>{{ 'PAYMENT.URGENT_BADGE' | translate }}: <strong>{{ q.expressAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+                  }
+                  <div>{{ 'PAYMENT.FINAL_FEE' | translate }}: <strong>{{ q.finalAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+                </div>
+              }
+            </div>
+
+            <p class="ah-muted" style="margin: 0;">{{ 'PAYMENT.TARGET_PUBLICATION' | translate }}</p>
+            <div class="action-bar">
+              <button class="ah-btn ah-btn-primary" type="button" (click)="pay(item.status === 'Approved')">
+                {{ (item.status === 'Approved' ? 'PAYMENT.RENEW_PAY' : 'PAYMENT.PAY_CHAPA') | translate }}
+              </button>
+              @if (item.status === 'Approved') {
+                <button class="ah-btn ah-btn-outline" type="button" (click)="confirmAvail()">
+                  {{ 'OWNER_FLOW.CONFIRM_AVAILABILITY' | translate }}
+                </button>
+                <button class="ah-btn ah-btn-outline" type="button" (click)="markStatus('Rented')">
+                  {{ 'OWNER_FLOW.MARK_RENTED' | translate }}
+                </button>
+                <button class="ah-btn ah-btn-outline" type="button" (click)="markStatus('Sold')">
+                  {{ 'OWNER_FLOW.MARK_SOLD' | translate }}
+                </button>
+              }
+            </div>
+          </div>
+        }
 
       <form (ngSubmit)="submit()" novalidate class="form-stack">
         <label class="field">
@@ -211,85 +299,6 @@ import { OwnerService } from '../../core/services/owner.service';
           {{ (saving() ? 'COMMON.LOADING' : 'COMMON.SAVE') | translate }}
         </button>
       </form>
-
-      @if (id() && listing(); as item) {
-        <div class="flow-section">
-          <div class="stepper" aria-label="Listing status stepper">
-            <span class="step done">{{ 'OWNER_FLOW.STEP_SAVED' | translate }}</span>
-            <span class="step" [class.done]="item.status !== 'Draft'">{{ 'OWNER_FLOW.STEP_PAYMENT' | translate }}</span>
-            <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_INSPECTION' | translate }}</span>
-            <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_REVIEW' | translate }}</span>
-            <span class="step" [class.done]="item.status === 'Approved'">{{ 'OWNER_FLOW.STEP_PUBLISHED' | translate }}</span>
-          </div>
-          <h2>{{ 'PAYMENT.TITLE' | translate }}</h2>
-          @if (flowMsg()) { <div class="ok-msg">{{ flowMsg() }}</div> }
-
-          <div class="status-meta">
-            <span class="ah-badge">{{ item.status }}</span>
-            @if (item.expiresAtUtc) {
-              <span>{{ 'OWNER_FLOW.EXPIRES_ON' | translate }}: <strong>{{ item.expiresAtUtc | date:'mediumDate' }}</strong></span>
-            }
-            @if (item.resubmitDeadlineUtc) {
-              <span>{{ 'OWNER_FLOW.RESUBMIT_DEADLINE' | translate }}: <strong>{{ item.resubmitDeadlineUtc | date:'mediumDate' }}</strong></span>
-            }
-            @if (item.availabilityConfirmedAtUtc) {
-              <span>{{ 'LISTINGS.AVAILABILITY_CONFIRMED_ON' | translate }}: <strong>{{ item.availabilityConfirmedAtUtc | date:'mediumDate' }}</strong></span>
-            }
-          </div>
-
-          <div class="fee-row">
-            <label class="field">
-              <span>{{ 'PAYMENT.PERIOD' | translate }}</span>
-              <select class="ah-input" name="periodDays" [(ngModel)]="periodDays" (ngModelChange)="loadQuote()">
-                <option [ngValue]="15">15 {{ 'PAYMENT.DAYS' | translate }}</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>{{ 'PAYMENT.TIER_ADDON' | translate }}</span>
-              <select class="ah-input" name="selectedTier" [(ngModel)]="selectedTier" (ngModelChange)="loadQuote()">
-                <option value="Free">Free</option>
-                <option value="Featured">Featured</option>
-                <option value="Premium">Premium</option>
-              </select>
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer;">
-              <input type="checkbox" name="isExpress" [(ngModel)]="isExpress" (ngModelChange)="loadQuote()" />
-              <span>{{ 'PAYMENT.EXPRESS_LABEL' | translate }}</span>
-            </label>
-            @if (feeQuote(); as q) {
-              <div class="quote-box">
-                <div>{{ 'PAYMENT.BASE_FEE' | translate }}: <strong>{{ q.baseAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
-                @if (q.isBaseFeeDoubled) {
-                  <div style="color: #8a5a12; font-weight: 600;">{{ 'PAYMENT.BASE_DOUBLED' | translate }}</div>
-                }
-                <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
-                <div>{{ 'PAYMENT.DISCOUNT' | translate }}: <strong>{{ q.discountPercent }}%</strong></div>
-                @if (q.expressAddOnAmountEtb > 0) {
-                  <div>{{ 'PAYMENT.URGENT_BADGE' | translate }}: <strong>{{ q.expressAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
-                }
-                <div>{{ 'PAYMENT.FINAL_FEE' | translate }}: <strong>{{ q.finalAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
-              </div>
-            }
-          </div>
-
-          <p class="ah-muted" style="margin: 0;">{{ 'PAYMENT.TARGET_PUBLICATION' | translate }}</p>
-          <div class="action-bar">
-            <button class="ah-btn ah-btn-primary" type="button" (click)="pay(item.status === 'Approved')">
-              {{ (item.status === 'Approved' ? 'PAYMENT.RENEW_PAY' : 'PAYMENT.PAY_CHAPA') | translate }}
-            </button>
-            @if (item.status === 'Approved') {
-              <button class="ah-btn ah-btn-outline" type="button" (click)="confirmAvail()">
-                {{ 'OWNER_FLOW.CONFIRM_AVAILABILITY' | translate }}
-              </button>
-              <button class="ah-btn ah-btn-outline" type="button" (click)="markStatus('Rented')">
-                {{ 'OWNER_FLOW.MARK_RENTED' | translate }}
-              </button>
-              <button class="ah-btn ah-btn-outline" type="button" (click)="markStatus('Sold')">
-                {{ 'OWNER_FLOW.MARK_SOLD' | translate }}
-              </button>
-            }
-          </div>
-        </div>
       }
     </section>
   `,
@@ -297,6 +306,8 @@ import { OwnerService } from '../../core/services/owner.service';
     .editor-card { max-width: 820px; margin: var(--ah-space-5) auto; }
     .form-stack { display: flex; flex-direction: column; gap: var(--ah-space-4); }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ah-space-3); }
+    .flow-section-top { margin-top: 0; margin-bottom: var(--ah-space-5); padding-top: 0; padding-bottom: var(--ah-space-4); border-top: none; border-bottom: 1px solid var(--ah-border); }
+    .loading-box { padding: var(--ah-space-5); text-align: center; color: var(--ah-text-muted); }
     .flow-section { margin-top: var(--ah-space-5); padding-top: var(--ah-space-4); border-top: 1px solid var(--ah-border); display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .stepper { display: flex; flex-wrap: wrap; gap: var(--ah-space-2); font-size: 0.8rem; }
     .step { padding: 4px 10px; border-radius: var(--ah-radius-sm); border: 1px solid var(--ah-border); color: var(--ah-text-muted); }
@@ -359,10 +370,27 @@ export class OwnerListingEditorComponent implements OnInit {
   readonly existingPhotos = signal<string[]>([]);
   readonly listing = signal<ListingDetail | null>(null);
   readonly feeQuote = signal<FeeQuote | null>(null);
+  readonly loadingListing = signal(false);
+  readonly loadErr = signal('');
   readonly flowMsg = signal('');
   readonly err = signal('');
   readonly saving = signal(false);
   readonly validationSummary = signal<string[]>([]);
+  private lastLoadedId: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const listingId = this.id() ?? null;
+      if (listingId && listingId !== this.lastLoadedId) {
+        this.loadListing(listingId);
+      }
+      if (!listingId) {
+        this.lastLoadedId = null;
+        this.loadErr.set('');
+        this.loadingListing.set(false);
+      }
+    });
+  }
 
   periodDays = 15;
   selectedTier: 'Free' | 'Featured' | 'Premium' = 'Free';
@@ -500,32 +528,49 @@ export class OwnerListingEditorComponent implements OnInit {
   ngOnInit(): void {
     this.listingService.getPropertyTypes().subscribe((d) => this.propertyTypes.set(d));
     this.listingService.getNeighborhoods().subscribe((d) => this.neighborhoods.set(d));
+  }
+
+  retryLoad(): void {
     const listingId = this.id();
     if (listingId) {
-      this.ownerService.getListing(listingId).subscribe({
-        next: (d) => {
-          this.listing.set(d);
-          this.existingPhotos.set(d.photoUrls ?? []);
-          this.title = d.title;
-          this.description = d.description;
-          this.purpose = d.purpose;
-          this.priceEtb = d.priceEtb;
-          this.priceInput = this.formatPriceWithCommas(d.priceEtb);
-          this.priceType = d.priceType;
-          this.bedrooms = d.bedrooms;
-          this.bathrooms = d.bathrooms ?? 1;
-          this.areaSqm = d.areaSqm ?? 80;
-          this.landAreaSqm = d.landAreaSqm ?? null;
-          this.buildingAreaSqm = d.buildingAreaSqm ?? null;
-          this.availableFrom = d.availableFrom;
-          this.availableUntil = d.availableUntil ?? '';
-          this.capacity = d.capacity ?? null;
-          this.minimumStayDays = d.minimumStayDays ?? null;
-          this.posterType = d.posterType;
-        }
-      });
-      this.loadQuote();
+      this.lastLoadedId = null;
+      this.loadListing(listingId);
     }
+  }
+
+  loadListing(listingId: string): void {
+    this.lastLoadedId = listingId;
+    this.loadingListing.set(true);
+    this.loadErr.set('');
+    this.ownerService.getListing(listingId).subscribe({
+      next: (d) => {
+        this.loadingListing.set(false);
+        this.listing.set(d);
+        this.existingPhotos.set(d.photoUrls ?? []);
+        this.title = d.title;
+        this.description = d.description;
+        this.purpose = d.purpose;
+        this.priceEtb = d.priceEtb;
+        this.priceInput = this.formatPriceWithCommas(d.priceEtb);
+        this.priceType = d.priceType;
+        this.bedrooms = d.bedrooms;
+        this.bathrooms = d.bathrooms ?? 1;
+        this.areaSqm = d.areaSqm ?? 80;
+        this.landAreaSqm = d.landAreaSqm ?? null;
+        this.buildingAreaSqm = d.buildingAreaSqm ?? null;
+        this.availableFrom = d.availableFrom;
+        this.availableUntil = d.availableUntil ?? '';
+        this.capacity = d.capacity ?? null;
+        this.minimumStayDays = d.minimumStayDays ?? null;
+        this.posterType = d.posterType;
+      },
+      error: (e) => {
+        this.loadingListing.set(false);
+        this.listing.set(null);
+        this.loadErr.set(e?.error?.detail || 'Could not load listing details. Please try again.');
+      }
+    });
+    this.loadQuote();
   }
 
   loadQuote(): void {
@@ -700,6 +745,7 @@ export class OwnerListingEditorComponent implements OnInit {
     this.ownerService.createListing(formData).subscribe({
       next: (created) => {
         this.saving.set(false);
+        this.flowMsg.set('Listing saved. Continue to payment.');
         this.router.navigate(['/owner/listings', created.id, 'edit']);
       },
       error: (e) => {

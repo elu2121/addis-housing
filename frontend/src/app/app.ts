@@ -76,7 +76,6 @@ export class App {
         { labelKey: 'OWNER_NAV.STAY_REQUESTS', route: '/owner/stay-requests' },
         { labelKey: 'ORG.APPLY_TITLE', route: '/owner/organization' },
         { labelKey: 'ORG.GROUP_TITLE', route: '/owner/group-requests' },
-        { labelKey: 'OWNER_NAV.HISTORY', route: '/owner/history' },
         { labelKey: 'OWNER_NAV.NOTIFICATIONS', route: '/owner/notifications' },
         { labelKey: 'OWNER_NAV.SETTINGS', route: '/owner/settings' }
       ];
@@ -132,5 +131,37 @@ export class App {
   logout(): void {
     this.auth.logout();
     this.closeMenu();
+  }
+
+  postHouse(): void {
+    this.closeMenu();
+    if (!this.auth.isAuthenticated()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/owner/listings/new' } });
+      return;
+    }
+    if (this.auth.isOwner()) {
+      this.router.navigate(['/owner/listings/new']);
+      return;
+    }
+    const user = this.auth.currentUser();
+    if (!user) return;
+    const msg = this.auth.currentLang() === 'am'
+      ? 'የባለቤት ሚና ወደ መለያዎ ይጨመር እና የቤት መለጠፊያ ገጽ ይከፈት?'
+      : 'Add the Owner role to your account so you can post a house?';
+    if (!confirm(msg)) return;
+    this.auth.updateProfile({
+      fullName: user.fullName,
+      preferredLanguage: user.preferredLanguage || this.auth.currentLang(),
+      isSeeker: user.isSeeker,
+      isOwner: true
+    }).subscribe({
+      next: () => this.router.navigate(['/owner/listings/new']),
+      error: () => {
+        const errMsg = this.auth.currentLang() === 'am'
+          ? 'የባለቤት ሚና መጨመር አልተቻለም። እባክዎ ከመገለጫዎ ይሞክሩ።'
+          : 'Could not enable the Owner role. Please try from your Profile.';
+        alert(errMsg);
+      }
+    });
   }
 }

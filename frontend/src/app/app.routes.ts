@@ -111,7 +111,6 @@ export const routes: Routes = [
         { labelKey: 'OWNER_NAV.STAY_REQUESTS', route: '/owner/stay-requests' },
         { labelKey: 'ORG.APPLY_TITLE', route: '/owner/organization' },
         { labelKey: 'ORG.GROUP_TITLE', route: '/owner/group-requests' },
-        { labelKey: 'OWNER_NAV.HISTORY', route: '/owner/history' },
         { labelKey: 'OWNER_NAV.NOTIFICATIONS', route: '/owner/notifications' },
         { labelKey: 'OWNER_NAV.SETTINGS', route: '/owner/settings' }
       ] as PortalNavItem[]
@@ -127,7 +126,7 @@ export const routes: Routes = [
       { path: 'stay-requests', component: OwnerStayRequestsComponent },
       { path: 'organization', component: OrganizationApplyComponent },
       { path: 'group-requests', component: GroupRequestsComponent },
-      { path: 'history', component: OwnerHistoryComponent },
+      { path: 'history', redirectTo: 'listings', pathMatch: 'full' },
       { path: 'notifications', component: NotificationsComponent },
       { path: 'settings', component: ProfileComponent }
     ]

@@ -1,11 +1,16 @@
 using AddisHousing.Application.DTOs.Checker;
+using AddisHousing.Application.DTOs.Listings;
+using AddisHousing.Application.DTOs.Moderation;
 using AddisHousing.Application.Interfaces;
 using AddisHousing.Domain.Entities;
 using AddisHousing.Domain.Enums;
 using AddisHousing.Infrastructure.Persistence;
 using AddisHousing.Infrastructure.Services;
+using AddisHousing.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace AddisHousing.Tests;
@@ -180,5 +185,68 @@ public class AgentPostingTests
         });
 
         Assert.Equal(expectedSuccess, res.Succeeded);
+    }
+
+    [Fact]
+    public async Task TrustedOrg_AgentListing_CannotBePublishedWithoutCheckerApproval()
+    {
+        using var db = CreateDb();
+        var (owner, _, listing) = SeedBase(db, PosterType.Agent, isPaid: true, registryStatus: RegistryStatus.SkippedTrustedOrg);
+        owner.IsTrustedOrganization = true;
+        listing.InspectionStatus = InspectionStatus.PendingAssignment;
+        await db.SaveChangesAsync();
+
+        var adminSvc = new AdminModerationService(db);
+        var res = await adminSvc.ModerateListingAsync(Guid.NewGuid(), listing.Id, new ModerateListingRequest
+        {
+            Action = "Approve"
+        });
+
+        Assert.False(res.Succeeded);
+        Assert.Equal(400, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateListingAsync_AgentListing_RequiresHouseNumberAndPermission()
+    {
+        using var db = CreateDb();
+        var owner = new User { Id = Guid.NewGuid(), FullName = "Agent", Email = "a@test.local", IsOwner = true, IsActive = true, CreatedAtUtc = DateTime.UtcNow };
+        db.Users.Add(owner);
+        db.PropertyTypes.Add(new PropertyType { Id = 1, NameEn = "Apartment", NameAm = "አፓርታማ" });
+        db.Neighborhoods.Add(new Neighborhood { Id = 1, NameEn = "Bole", NameAm = "ቦሌ" });
+        await db.SaveChangesAsync();
+
+        var storage = new LocalPhotoStorage(new FakeHostEnvironment());
+        var svc = new ListingsService(db, storage);
+        using var s = new MemoryStream([1, 2, 3]);
+        var photo = new PhotoUploadFile("a.jpg", "image/jpeg", 3, s);
+
+        var missingHouse = await svc.CreateListingAsync(owner.Id, new CreateListingRequest
+        {
+            Title = "Agent Test",
+            Description = "Desc",
+            Purpose = ListingPurpose.ForRent,
+            PropertyTypeId = 1,
+            NeighborhoodId = 1,
+            PriceEtb = 25000m,
+            PriceType = PriceType.PerMonth,
+            Bedrooms = 1,
+            Bathrooms = 1,
+            AreaSqm = 60,
+            AvailableFrom = DateOnly.FromDateTime(DateTime.UtcNow),
+            PosterType = PosterType.Agent,
+            HouseNumber = "",
+            OwnerConsentAccepted = true
+        }, [photo]);
+
+        Assert.False(missingHouse.Succeeded);
+    }
+
+    private sealed class FakeHostEnvironment : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Testing";
+        public string ApplicationName { get; set; } = "AddisHousing.Tests";
+        public string ContentRootPath { get; set; } = Path.Combine(Path.GetTempPath(), "AddisHousingAgentTests", Guid.NewGuid().ToString("N"));
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }

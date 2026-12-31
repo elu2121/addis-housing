@@ -46,7 +46,9 @@ public class ModerationTests
         PriceType = PriceType.PerMonth,
         Bedrooms = 2,
         AvailableFrom = DateOnly.FromDateTime(DateTime.UtcNow),
-        PosterType = posterType
+        PosterType = posterType,
+        HouseNumber = "H-101",
+        OwnerConsentAccepted = true
     };
 
     [Fact]

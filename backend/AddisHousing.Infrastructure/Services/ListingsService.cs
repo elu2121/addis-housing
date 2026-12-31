@@ -71,6 +71,14 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(401, "Unauthorized", "Owner account not found or inactive.");
         }
 
+        if (request.PosterType == PosterType.Agent)
+        {
+            if (string.IsNullOrWhiteSpace(request.HouseNumber))
+                return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "House number is required for agent listings.");
+            if (!request.OwnerConsentAccepted)
+                return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Agents must confirm they have the owner's permission to post this house.");
+        }
+
         if (request.Purpose == ListingPurpose.ForRent && request.PriceType == PriceType.PerMonth && request.PriceEtb < 3000m)
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Minimum price for rent listings is 3,000 ETB.");

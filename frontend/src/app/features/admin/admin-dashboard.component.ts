@@ -28,7 +28,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
             <h1>{{ sectionTitle() }}</h1>
             <p class="subtitle">{{ sectionSubtitle() }}</p>
           </div>
-          @if (section() === 'overview' || section() === 'reports') {
+          @if (section() === 'reports') {
             <button type="button" class="ah-btn ah-btn-outline" (click)="exportReportsCsv()">
               Download Reports CSV
             </button>
@@ -98,7 +98,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                         @for (a of recentActivity(); track a.id) {
                           <tr>
                             <td>
-                              <span class="ah-badge">{{ a.action }}</span>
+                              <span class="ah-badge">{{ formatActivityAction(a.action) }}</span>
                               <div class="muted" style="font-size:0.8rem;">{{ a.actorName }} · {{ a.createdAtUtc | date:'short' }}</div>
                             </td>
                           </tr>
@@ -436,6 +436,29 @@ export class AdminDashboardComponent implements OnInit {
   });
   private readonly route = inject(ActivatedRoute);
   readonly dashboard = signal<AdminDashboard | null>(null);
+  formatActivityAction(action: string): string {
+    const am = this.auth.currentLang() === 'am';
+    switch (action) {
+      case 'RegistryRejected': return am ? 'የመዝገብ ማረጋገጫ ውድቅ ተደርጓል' : 'Registry verification rejected';
+      case 'CreateChecker': return am ? 'አዲስ የተቆጣጣሪ መለያ ተፈጥሯል' : 'New checker account created';
+      case 'AssignChecker':
+      case 'CheckerAssigned': return am ? 'ተቆጣጣሪ ለቤት ተመድቧል' : 'Checker assigned to property';
+      case 'InspectionApproved': return am ? 'የቤት ምርመራ ጸድቋል' : 'Property inspection approved';
+      case 'InspectionRejected': return am ? 'የቤት ምርመራ ውድቅ ተደርጓል' : 'Property inspection rejected';
+      case 'ListingPublished':
+      case 'ApproveListing': return am ? 'ቤት ታትሟል' : 'Property published';
+      case 'ListingRejected':
+      case 'RejectListing': return am ? 'ቤት ውድቅ ተደርጓል' : 'Property rejected';
+      case 'SuspendListing': return am ? 'ቤት ታግዷል' : 'Property suspended';
+      case 'RestoreListing': return am ? 'ቤት ተመልሷል' : 'Property restored';
+      case 'ApproveVerification':
+      case 'VerificationApproved': return am ? 'የተጠቃሚ ማረጋገጫ ጸድቋል' : 'User verification approved';
+      case 'RejectVerification': return am ? 'የተጠቃሚ ማረጋገጫ ውድቅ ተደርጓል' : 'User verification rejected';
+      case 'PriceFlagged': return am ? 'ዋጋ ለግምገማ ተለይቷል' : 'Price flagged for review';
+      default: return action;
+    }
+  }
+
   readonly recentActivity = signal<Array<{ id: string; createdAtUtc: string; actorName: string; action: string; reason?: string | null }>>([]);
   readonly priorityTasks = computed(() => {
     const d = this.dashboard();

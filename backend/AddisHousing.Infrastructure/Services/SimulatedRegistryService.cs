@@ -141,6 +141,17 @@ public class SimulatedRegistryService
                 IsRead = false,
                 CreatedAtUtc = respondedAt
             });
+
+            _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ActorUserId = listing.OwnerId,
+                Action = "RegistryRejected",
+                TargetType = nameof(AddisHousing.Domain.Entities.Listing),
+                TargetId = listing.Id.ToString(),
+                Reason = $"{status}: {note}",
+                CreatedAtUtc = respondedAt
+            });
         }
 
         await _db.SaveChangesAsync(cancellationToken);

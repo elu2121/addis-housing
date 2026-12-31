@@ -254,6 +254,7 @@ public class AgentPostingTests
         Assert.True(res.Succeeded);
         Assert.Equal("NotFound", res.Data!.Status);
         Assert.True(await db.Notifications.AnyAsync(n => n.UserId == owner.Id && n.Type == "RegistryCheckFailed"));
+        Assert.True(await db.AuditLogs.AnyAsync(a => a.TargetId == listing.Id.ToString() && a.Action == "RegistryRejected"));
     }
 
     [Fact]

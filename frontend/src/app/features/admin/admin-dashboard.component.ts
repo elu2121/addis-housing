@@ -102,7 +102,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
           </div>
 
           <section class="ah-card queue-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <h2 style="margin:0;">{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
               @if (statusFilter()) {
                 <span style="display:inline-flex;align-items:center;gap:6px;">
@@ -111,6 +111,13 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                 </span>
               }
             </div>
+            @if (!statusFilter()) {
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="ah-btn" [class.ah-btn-primary]="listingTab() === 'ready'" [class.ah-btn-outline]="listingTab() !== 'ready'" (click)="listingTab.set('ready')">Ready to publish ({{ readyToPublishCount() }})</button>
+                <button type="button" class="ah-btn" [class.ah-btn-primary]="listingTab() === 'rejected'" [class.ah-btn-outline]="listingTab() !== 'rejected'" (click)="listingTab.set('rejected')">Rejected ({{ rejectedCount() }})</button>
+                <button type="button" class="ah-btn" [class.ah-btn-primary]="listingTab() === 'published'" [class.ah-btn-outline]="listingTab() !== 'published'" (click)="listingTab.set('published')">Published ({{ publishedCount() }})</button>
+              </div>
+            }
             @if (filteredListings().length === 0) {
               <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
             } @else {
@@ -367,11 +374,28 @@ export class AdminDashboardComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly dashboard = signal<AdminDashboard | null>(null);
   readonly statusFilter = signal('');
+  readonly listingTab = signal<'ready' | 'rejected' | 'published'>('ready');
   readonly pendingListings = signal<AdminListingQueueItem[]>([]);
+  readonly readyToPublishCount = computed(() =>
+    this.pendingListings().filter((x) => x.status === 'Pending' && x.isPaid && (x.inspectionStatus === 'Approved' || (x as { registryStatus?: string }).registryStatus === 'SkippedTrustedOrg')).length
+  );
+  readonly rejectedCount = computed(() =>
+    this.pendingListings().filter((x) => x.status === 'Rejected').length
+  );
+  readonly publishedCount = computed(() =>
+    this.pendingListings().filter((x) => x.status === 'Approved').length
+  );
   readonly filteredListings = computed(() => {
     const f = this.statusFilter().trim().toLowerCase();
-    if (!f) return this.pendingListings();
-    return this.pendingListings().filter((x) => x.status.toLowerCase() === f);
+    if (f) return this.pendingListings().filter((x) => x.status.toLowerCase() === f);
+    const tab = this.listingTab();
+    if (tab === 'ready') {
+      return this.pendingListings().filter((x) => x.status === 'Pending' && x.isPaid && (x.inspectionStatus === 'Approved' || (x as { registryStatus?: string }).registryStatus === 'SkippedTrustedOrg'));
+    }
+    if (tab === 'rejected') {
+      return this.pendingListings().filter((x) => x.status === 'Rejected');
+    }
+    return this.pendingListings().filter((x) => x.status === 'Approved');
   });
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
   readonly openReports = signal<AdminReportQueueItem[]>([]);

@@ -68,4 +68,103 @@ public class AdminAnalyticsController : ControllerBase
             byNeighborhood
         });
     }
+
+    [HttpGet("periods")]
+    public async Task<IActionResult> GetPeriods(
+        [FromServices] AppDbContext db,
+        [FromQuery] string groupBy = "monthly",
+        CancellationToken cancellationToken = default)
+    {
+        var weekly = string.Equals(groupBy, "weekly", StringComparison.OrdinalIgnoreCase);
+
+        static string PeriodKey(DateTime dt, bool isWeekly)
+        {
+            if (!isWeekly) return dt.ToString("yyyy-MM");
+            var cal = System.Globalization.CultureInfo.InvariantCulture.Calendar;
+            var week = cal.GetWeekOfYear(dt, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
+            return $"{dt.Year}-W{week:00}";
+        }
+
+        var listings = await db.Listings
+            .AsNoTracking()
+            .Select(x => new { x.Id, x.Purpose, x.CreatedAtUtc })
+            .ToListAsync(cancellationToken);
+
+        var purposeById = listings.ToDictionary(x => x.Id.ToString(), x => x.Purpose);
+
+        var rejectionActions = new[] { "InspectionRejected", "RegistryRejected", "RejectListing", "ListingRejected", "Reject" };
+        var rejectionLogs = await db.AuditLogs
+            .AsNoTracking()
+            .Where(a => rejectionActions.Contains(a.Action))
+            .Select(a => new { a.TargetId, a.CreatedAtUtc })
+            .ToListAsync(cancellationToken);
+
+        var payments = await db.ListingPayments
+            .AsNoTracking()
+            .Where(p => p.Status == PaymentStatus.Paid)
+            .Select(p => new { p.ListingId, p.AmountEtb, p.CreatedAtUtc })
+            .ToListAsync(cancellationToken);
+
+        var periods = new SortedDictionary<string, (int RentP, int RentR, decimal RentI, int SaleP, int SaleR, decimal SaleI, int ShortP, int ShortR, decimal ShortI)>();
+
+        void Ensure(string k)
+        {
+            if (!periods.ContainsKey(k))
+                periods[k] = (0, 0, 0m, 0, 0, 0m, 0, 0, 0m);
+        }
+
+        foreach (var l in listings)
+        {
+            var k = PeriodKey(l.CreatedAtUtc, weekly);
+            Ensure(k);
+            var cur = periods[k];
+            if (l.Purpose == ListingPurpose.ForRent) cur.RentP++;
+            else if (l.Purpose == ListingPurpose.ForSale) cur.SaleP++;
+            else cur.ShortP++;
+            periods[k] = cur;
+        }
+
+        foreach (var r in rejectionLogs)
+        {
+            if (!purposeById.TryGetValue(r.TargetId, out var purpose)) continue;
+            var k = PeriodKey(r.CreatedAtUtc, weekly);
+            Ensure(k);
+            var cur = periods[k];
+            if (purpose == ListingPurpose.ForRent) cur.RentR++;
+            else if (purpose == ListingPurpose.ForSale) cur.SaleR++;
+            else cur.ShortR++;
+            periods[k] = cur;
+        }
+
+        foreach (var p in payments)
+        {
+            if (!purposeById.TryGetValue(p.ListingId.ToString(), out var purpose)) continue;
+            var k = PeriodKey(p.CreatedAtUtc, weekly);
+            Ensure(k);
+            var cur = periods[k];
+            if (purpose == ListingPurpose.ForRent) cur.RentI += p.AmountEtb;
+            else if (purpose == ListingPurpose.ForSale) cur.SaleI += p.AmountEtb;
+            else cur.ShortI += p.AmountEtb;
+            periods[k] = cur;
+        }
+
+        var rows = periods.Select(kv => new
+        {
+            period = kv.Key,
+            rentPosted = kv.Value.RentP,
+            rentRejected = kv.Value.RentR,
+            rentIncomeEtb = kv.Value.RentI,
+            salePosted = kv.Value.SaleP,
+            saleRejected = kv.Value.SaleR,
+            saleIncomeEtb = kv.Value.SaleI,
+            shortTermPosted = kv.Value.ShortP,
+            shortTermRejected = kv.Value.ShortR,
+            shortTermIncomeEtb = kv.Value.ShortI,
+            totalPosted = kv.Value.RentP + kv.Value.SaleP + kv.Value.ShortP,
+            totalRejected = kv.Value.RentR + kv.Value.SaleR + kv.Value.ShortR,
+            totalIncomeEtb = kv.Value.RentI + kv.Value.SaleI + kv.Value.ShortI
+        }).ToList();
+
+        return Ok(new { groupBy = weekly ? "weekly" : "monthly", incomeLabel = "Demo income", rows });
+    }
 }

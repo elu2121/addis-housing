@@ -124,6 +124,23 @@ public class SimulatedRegistryService
             listing.Status = ListingStatus.Rejected;
             listing.RejectedAtUtc = respondedAt;
             listing.RejectionReason = $"Registry check ({status}): {note} Correct and resubmit without paying again.";
+
+            _db.Notifications.Add(new AddisHousing.Domain.Entities.Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = listing.OwnerId,
+                Type = "RegistryCheckFailed",
+                ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    listingId = listing.Id,
+                    listingTitle = listing.Title,
+                    status = status.ToString(),
+                    note
+                }),
+                LinkUrl = $"/owner/listings/{listing.Id}/edit",
+                IsRead = false,
+                CreatedAtUtc = respondedAt
+            });
         }
 
         await _db.SaveChangesAsync(cancellationToken);

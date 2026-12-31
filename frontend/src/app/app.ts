@@ -46,9 +46,7 @@ export class App implements OnDestroy {
     if (this.auth.isAdmin()) {
       return [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
-        { labelKey: 'REGISTRY.TITLE', route: '/admin/registry', group: 'House approval' },
-        { labelKey: 'ADMIN_NAV.ASSIGN_CHECKER', route: '/admin/assign-checker', group: 'House approval' },
-        { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings', group: 'House approval' },
+        { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users', group: 'People' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers', group: 'People' },
         { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications', group: 'People' },

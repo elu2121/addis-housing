@@ -4,6 +4,7 @@ import { AdminAnalyticsComponent } from './features/admin/admin-analytics.compon
 import { AdminAssignCheckerComponent } from './features/admin/admin-assign-checker.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { AdminFlaggedPricesComponent } from './features/admin/admin-flagged-prices.component';
+import { AdminHouseApprovalComponent } from './features/admin/admin-house-approval.component';
 import { AdminOrganizationsComponent } from './features/admin/admin-organizations.component';
 import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
@@ -161,9 +162,7 @@ export const routes: Routes = [
       titleKey: 'NAV.ADMIN',
       items: [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
-        { labelKey: 'REGISTRY.TITLE', route: '/admin/registry', group: 'House approval' },
-        { labelKey: 'ADMIN_NAV.ASSIGN_CHECKER', route: '/admin/assign-checker', group: 'House approval' },
-        { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings', group: 'House approval' },
+        { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users', group: 'People' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers', group: 'People' },
         { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications', group: 'People' },
@@ -179,6 +178,7 @@ export const routes: Routes = [
     },
     children: [
       { path: '', component: AdminDashboardComponent, data: { section: 'overview' } },
+      { path: 'house-approval', component: AdminHouseApprovalComponent },
       { path: 'registry', component: AdminRegistryComponent },
       { path: 'checkers', component: AdminDashboardComponent, data: { section: 'checkers' } },
       { path: 'assign-checker', component: AdminAssignCheckerComponent },

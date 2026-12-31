@@ -151,6 +151,21 @@ public class AgentPostingTests
         Assert.Equal(400, res.StatusCode);
     }
 
+    [Fact]
+    public async Task AssignChecker_DuplicateAssignment_ReturnsConflict()
+    {
+        using var db = CreateDb();
+        var (_, checker, listing) = SeedBase(db, PosterType.Owner, isPaid: true, registryStatus: RegistryStatus.Match);
+        var svc = new CheckerService(db, new StubHasher());
+
+        var first = await svc.AssignCheckerAsync(Guid.NewGuid(), listing.Id, new AssignCheckerRequest { CheckerId = checker.Id });
+        Assert.True(first.Succeeded);
+
+        var second = await svc.AssignCheckerAsync(Guid.NewGuid(), listing.Id, new AssignCheckerRequest { CheckerId = checker.Id });
+        Assert.False(second.Succeeded);
+        Assert.Equal(409, second.StatusCode);
+    }
+
     [Theory]
     [InlineData(false, false, false)]
     [InlineData(true, false, false)]

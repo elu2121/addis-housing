@@ -80,6 +80,9 @@ public class CheckerService : ICheckerService
         if (!listing.Owner.IsTrustedOrganization && listing.RegistryStatus != RegistryStatus.Match)
             return ServiceResult<bool>.Fail(400, "Registry Match Required", "A checker can only be assigned after a Registry Match (or for Trusted Organizations).");
 
+        if (listing.AssignedCheckerId.HasValue && listing.InspectionStatus == InspectionStatus.Assigned)
+            return ServiceResult<bool>.Fail(409, "Already Assigned", "This listing already has an assigned checker.");
+
         var checker = await _dbContext.Users.FirstOrDefaultAsync(x => x.Id == request.CheckerId && x.IsChecker && x.IsActive, cancellationToken);
         if (checker is null)
             return ServiceResult<bool>.Fail(404, "Not Found", "Active checker account not found.");

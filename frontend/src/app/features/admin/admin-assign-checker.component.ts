@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { API_CONFIG } from '../../core/config/api.config';
+import { AuthService } from '../../core/services/auth.service';
 
 interface AssignableListing {
   id: string;
@@ -19,6 +20,9 @@ interface CheckerItem {
   fullName: string;
   email: string;
   isActive: boolean;
+  openCount?: number;
+  completedCount?: number;
+  rejectedCount?: number;
 }
 
 @Component({
@@ -27,19 +31,31 @@ interface CheckerItem {
   imports: [FormsModule, TranslatePipe],
   template: `
     <section class="ah-card page-card">
-      <h1>{{ 'ADMIN_NAV.ASSIGN_CHECKER' | translate }}</h1>
-      <p class="muted">Select a listing that passed the registry check and assign an active checker.</p>
+      <h1>{{ auth.currentLang() === 'am' ? 'አረጋጋጭ መመደብ' : 'Assign Checker' }}</h1>
+      <p class="muted">{{ auth.currentLang() === 'am' ? 'የመዝገብ ምርመራ ያለፉ ቤቶችን ለንቁ አረጋጋጮች ይመድቡ።' : 'Assign eligible properties to active checkers for physical inspection.' }}</p>
 
       @if (msg()) { <div class="ok-msg">{{ msg() }}</div> }
       @if (err()) { <div class="err-msg">{{ err() }}</div> }
 
+      <div class="tabs" role="tablist">
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="tab() === 'awaiting'" [class.ah-btn-outline]="tab() !== 'awaiting'" (click)="tab.set('awaiting')">
+          {{ auth.currentLang() === 'am' ? 'ምደባን በመጠባበቅ ላይ' : 'Awaiting Assignment' }} ({{ awaitingCount() }})
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="tab() === 'assigned'" [class.ah-btn-outline]="tab() !== 'assigned'" (click)="tab.set('assigned')">
+          {{ auth.currentLang() === 'am' ? 'ተመድቧል' : 'Assigned' }} ({{ assignedCount() }})
+        </button>
+        <button type="button" class="ah-btn" [class.ah-btn-primary]="tab() === 'submitted'" [class.ah-btn-outline]="tab() !== 'submitted'" (click)="tab.set('submitted')">
+          {{ auth.currentLang() === 'am' ? 'የምርመራ ውጤት ቀርቧል' : 'Inspection Submitted' }} ({{ submittedCount() }})
+        </button>
+      </div>
+
       @if (loading()) {
         <p class="muted">{{ 'COMMON.LOADING' | translate }}</p>
-      } @else if (listings().length === 0) {
-        <p class="muted">No listings are waiting for checker assignment.</p>
+      } @else if (visibleListings().length === 0) {
+        <p class="muted">{{ auth.currentLang() === 'am' ? 'በዚህ ክፍል ውስጥ ምንም ቤቶች የሉም።' : 'No listings in this status.' }}</p>
       } @else {
         <div class="list">
-          @for (item of listings(); track item.id) {
+          @for (item of visibleListings(); track item.id) {
             <article class="ah-card row-card">
               <div>
                 <div class="title-row">
@@ -47,46 +63,100 @@ interface CheckerItem {
                   <span class="ah-badge">{{ item.posterType }}</span>
                   <span class="ah-badge">{{ item.registryStatus || 'Match' }}</span>
                 </div>
-                <p class="meta">{{ item.neighborhood || 'Addis Ababa' }} · {{ item.inspectionStatus || 'PendingAssignment' }}</p>
+                <p class="meta">{{ auth.currentLang() === 'am' ? 'ቦታ' : 'Location' }}: {{ item.neighborhood || 'Addis Ababa' }} · {{ item.inspectionStatus || 'PendingAssignment' }}</p>
               </div>
-              <div class="assign-controls">
-                <select class="ah-input" [(ngModel)]="selectedChecker[item.id]">
-                  <option value="">Select checker</option>
-                  @for (c of activeCheckers(); track c.id) {
-                    <option [value]="c.id">{{ c.fullName }} ({{ c.email }})</option>
-                  }
-                </select>
-                <button class="ah-btn ah-btn-primary" type="button" [disabled]="!selectedChecker[item.id]" (click)="assign(item.id)">
-                  Assign
-                </button>
-              </div>
+              @if (tab() === 'awaiting') {
+                <div class="assign-controls">
+                  <select class="ah-input" [(ngModel)]="selectedChecker[item.id]">
+                    <option value="">{{ auth.currentLang() === 'am' ? 'አረጋጋጭ ይምረጡ' : 'Select checker' }}</option>
+                    @for (c of activeCheckers(); track c.id) {
+                      <option [value]="c.id">{{ c.fullName }} ({{ auth.currentLang() === 'am' ? 'ክፍት' : 'Open' }}: {{ c.openCount ?? 0 }} / {{ auth.currentLang() === 'am' ? 'ጠቅላላ' : 'Total' }}: {{ totalWorkload(c) }})</option>
+                    }
+                  </select>
+                  <button class="ah-btn ah-btn-primary" type="button" [disabled]="!selectedChecker[item.id] || assigning()" (click)="requestConfirm(item)">
+                    {{ auth.currentLang() === 'am' ? 'መድብ' : 'Assign' }}
+                  </button>
+                </div>
+              }
             </article>
           }
+        </div>
+      }
+
+      @if (pendingConfirm(); as pc) {
+        <div class="ah-card confirm-box" role="dialog" aria-modal="true">
+          <h3>{{ auth.currentLang() === 'am' ? 'ምደባን ያረጋግጡ' : 'Confirm Assignment' }}</h3>
+          <p><strong>{{ pc.listing.title }}</strong> ({{ pc.listing.neighborhood || 'Addis Ababa' }})</p>
+          <p>
+            {{ auth.currentLang() === 'am' ? 'አረጋጋጭ' : 'Checker' }}: <strong>{{ pc.checker.fullName }}</strong>
+            · {{ auth.currentLang() === 'am' ? 'ክፍት' : 'Open' }}: {{ pc.checker.openCount ?? 0 }}
+            · {{ auth.currentLang() === 'am' ? 'የተጠናቀቀ' : 'Completed' }}: {{ pc.checker.completedCount ?? 0 }}
+            · {{ auth.currentLang() === 'am' ? 'ጠቅላላ' : 'Total' }}: {{ totalWorkload(pc.checker) }}
+          </p>
+          <div class="assign-controls">
+            <button class="ah-btn ah-btn-primary" type="button" [disabled]="assigning()" (click)="confirmAssign()">
+              {{ assigning() ? '...' : (auth.currentLang() === 'am' ? 'ምደባን አረጋግጥ' : 'Confirm Assignment') }}
+            </button>
+            <button class="ah-btn ah-btn-outline" type="button" [disabled]="assigning()" (click)="pendingConfirm.set(null)">
+              {{ 'COMMON.CANCEL' | translate }}
+            </button>
+          </div>
         </div>
       }
     </section>
   `,
   styles: [`
     .page-card { display: flex; flex-direction: column; gap: var(--ah-space-3); }
+    .tabs { display: flex; gap: var(--ah-space-2); flex-wrap: wrap; }
     .list { display: flex; flex-direction: column; gap: var(--ah-space-3); }
     .row-card { display: flex; justify-content: space-between; align-items: center; gap: var(--ah-space-3); flex-wrap: wrap; }
     .title-row { display: flex; align-items: center; gap: var(--ah-space-2); flex-wrap: wrap; }
     .meta, .muted { color: var(--ah-text-muted); margin: 4px 0 0; font-size: 0.9rem; }
     .assign-controls { display: flex; gap: var(--ah-space-2); align-items: center; flex-wrap: wrap; }
+    .confirm-box { border: 2px solid var(--ah-accent, #C5A46D); display: flex; flex-direction: column; gap: 8px; }
+    .confirm-box h3, .confirm-box p { margin: 0; }
     .ok-msg { background: var(--ah-success-bg); color: var(--ah-success); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); }
     .err-msg { background: var(--ah-error-bg); color: var(--ah-error); padding: var(--ah-space-3); border-radius: var(--ah-radius-sm); }
   `]
 })
 export class AdminAssignCheckerComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  protected readonly auth = inject(AuthService);
   private readonly base = API_CONFIG.baseUrl;
 
   readonly loading = signal(true);
-  readonly listings = signal<AssignableListing[]>([]);
+  readonly assigning = signal(false);
+  readonly tab = signal<'awaiting' | 'assigned' | 'submitted'>('awaiting');
+  readonly allListings = signal<AssignableListing[]>([]);
   readonly activeCheckers = signal<CheckerItem[]>([]);
+  readonly pendingConfirm = signal<{ listing: AssignableListing; checker: CheckerItem } | null>(null);
   readonly msg = signal('');
   readonly err = signal('');
   selectedChecker: Record<string, string> = {};
+
+  readonly awaitingListings = computed(() =>
+    this.allListings().filter((x) => !x.assignedCheckerId && (x.registryStatus === 'Match' || x.registryStatus === 'SkippedTrustedOrg' || x.inspectionStatus === 'PendingAssignment'))
+  );
+  readonly assignedListings = computed(() =>
+    this.allListings().filter((x) => !!x.assignedCheckerId && x.inspectionStatus === 'Assigned')
+  );
+  readonly submittedListings = computed(() =>
+    this.allListings().filter((x) => x.inspectionStatus === 'Approved' || x.inspectionStatus === 'Rejected')
+  );
+
+  readonly awaitingCount = computed(() => this.awaitingListings().length);
+  readonly assignedCount = computed(() => this.assignedListings().length);
+  readonly submittedCount = computed(() => this.submittedListings().length);
+
+  readonly visibleListings = computed(() => {
+    if (this.tab() === 'assigned') return this.assignedListings();
+    if (this.tab() === 'submitted') return this.submittedListings();
+    return this.awaitingListings();
+  });
+
+  totalWorkload(c: CheckerItem): number {
+    return (c.openCount ?? 0) + (c.completedCount ?? 0) + (c.rejectedCount ?? 0);
+  }
 
   ngOnInit(): void {
     this.load();
@@ -97,7 +167,7 @@ export class AdminAssignCheckerComponent implements OnInit {
     this.err.set('');
     this.http.get<AssignableListing[]>(`${this.base}/api/admin/listings`).subscribe({
       next: (list) => {
-        this.listings.set(list.filter((x) => !x.assignedCheckerId && (x.registryStatus === 'Match' || x.registryStatus === 'SkippedTrustedOrg' || x.inspectionStatus === 'PendingAssignment')));
+        this.allListings.set(list);
         this.loading.set(false);
       },
       error: (e) => {
@@ -106,22 +176,36 @@ export class AdminAssignCheckerComponent implements OnInit {
       }
     });
     this.http.get<CheckerItem[]>(`${this.base}/api/admin/checkers`).subscribe({
-      next: (checkers) => this.activeCheckers.set(checkers.filter((c) => c.isActive)),
+      next: (checkers) => this.activeCheckers.set(checkers.filter((c) => c.isActive !== false)),
       error: () => {}
     });
   }
 
-  assign(listingId: string): void {
-    const checkerId = this.selectedChecker[listingId];
-    if (!checkerId) return;
+  requestConfirm(listing: AssignableListing): void {
+    const checkerId = this.selectedChecker[listing.id];
+    const checker = this.activeCheckers().find((c) => c.id === checkerId);
+    if (!checker) return;
+    this.pendingConfirm.set({ listing, checker });
+  }
+
+  confirmAssign(): void {
+    const pc = this.pendingConfirm();
+    if (!pc || this.assigning()) return;
+    this.assigning.set(true);
     this.msg.set('');
     this.err.set('');
-    this.http.post(`${this.base}/api/admin/listings/${listingId}/assign-checker`, { checkerId }).subscribe({
+    this.http.post(`${this.base}/api/admin/listings/${pc.listing.id}/assign-checker`, { checkerId: pc.checker.id }).subscribe({
       next: () => {
-        this.msg.set('Checker assigned.');
+        this.assigning.set(false);
+        this.pendingConfirm.set(null);
+        this.msg.set(this.auth.currentLang() === 'am' ? 'አረጋጋጭ ተመድቧል።' : 'Checker assigned.');
         this.load();
       },
-      error: (e) => this.err.set(e?.error?.detail || 'Could not assign checker.')
+      error: (e) => {
+        this.assigning.set(false);
+        this.pendingConfirm.set(null);
+        this.err.set(e?.error?.detail || 'Could not assign checker.');
+      }
     });
   }
 }

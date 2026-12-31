@@ -23,7 +23,10 @@ public class AdminModerationService : IAdminModerationService
             PendingListingsCount = await _dbContext.Listings.CountAsync(x => x.Status == ListingStatus.Pending, cancellationToken),
             SuspendedListingsCount = await _dbContext.Listings.CountAsync(x => x.Status == ListingStatus.Suspended, cancellationToken),
             PendingVerificationsCount = await _dbContext.VerificationSubmissions.CountAsync(x => x.Status == VerificationStatus.Pending, cancellationToken),
-            OpenReportsCount = await _dbContext.ListingReports.CountAsync(x => x.Status == ReportStatus.Open, cancellationToken)
+            OpenReportsCount = await _dbContext.ListingReports.CountAsync(x => x.Status == ReportStatus.Open, cancellationToken),
+            PendingRegistryChecksCount = await _dbContext.Listings.CountAsync(x => x.IsPaid && x.RegistryStatus == RegistryStatus.None && x.Status == ListingStatus.Pending, cancellationToken),
+            WaitingForCheckerAssignmentCount = await _dbContext.Listings.CountAsync(x => x.IsPaid && x.AssignedCheckerId == null && (x.RegistryStatus == RegistryStatus.Match || x.RegistryStatus == RegistryStatus.SkippedTrustedOrg) && x.Status == ListingStatus.Pending, cancellationToken),
+            InspectionsAwaitingApprovalCount = await _dbContext.Listings.CountAsync(x => x.InspectionStatus == InspectionStatus.Approved && x.Status == ListingStatus.Pending, cancellationToken)
         };
 
         return ServiceResult<AdminDashboardDto>.Ok(dto);

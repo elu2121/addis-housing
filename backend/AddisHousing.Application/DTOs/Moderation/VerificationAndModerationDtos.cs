@@ -67,6 +67,9 @@ public class AdminDashboardDto
     public int SuspendedListingsCount { get; set; }
     public int PendingVerificationsCount { get; set; }
     public int OpenReportsCount { get; set; }
+    public int PendingRegistryChecksCount { get; set; }
+    public int WaitingForCheckerAssignmentCount { get; set; }
+    public int InspectionsAwaitingApprovalCount { get; set; }
 }
 
 public class AdminListingQueueItemDto

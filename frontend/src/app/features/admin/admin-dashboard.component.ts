@@ -54,6 +54,18 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                 <span class="stat-label">{{ 'ADMIN.OPEN_REPORTS' | translate }}</span>
                 <strong class="stat-val">{{ d.openReportsCount }}</strong>
               </a>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/registry">
+                <span class="stat-label">Pending Registry Checks</span>
+                <strong class="stat-val">{{ d.pendingRegistryChecksCount ?? 0 }}</strong>
+              </a>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/assign-checker">
+                <span class="stat-label">Waiting for Checker</span>
+                <strong class="stat-val">{{ d.waitingForCheckerAssignmentCount ?? 0 }}</strong>
+              </a>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/listings">
+                <span class="stat-label">Awaiting Final Approval</span>
+                <strong class="stat-val">{{ d.inspectionsAwaitingApprovalCount ?? 0 }}</strong>
+              </a>
             </div>
           }
           <div class="ah-card">

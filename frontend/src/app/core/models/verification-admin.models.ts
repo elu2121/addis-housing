@@ -12,6 +12,9 @@ export interface AdminDashboard {
   suspendedListingsCount: number;
   pendingVerificationsCount: number;
   openReportsCount: number;
+  pendingRegistryChecksCount?: number;
+  waitingForCheckerAssignmentCount?: number;
+  inspectionsAwaitingApprovalCount?: number;
 }
 
 export interface AdminListingQueueItem {

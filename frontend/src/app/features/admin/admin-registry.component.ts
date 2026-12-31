@@ -8,6 +8,7 @@ import { API_CONFIG } from '../../core/config/api.config';
 interface RegistryQueueItem {
   id: string;
   title: string;
+  posterType?: string;
   ownerFullName?: string | null;
   ownerNationalIdLast4?: string | null;
   houseNumber?: string | null;
@@ -38,6 +39,7 @@ interface RegistryQueueItem {
             <article class="ah-card row">
               <div>
                 <strong>{{ item.title }}</strong>
+                <span class="ah-badge" style="margin-left: 8px;">{{ item.posterType || 'Owner' }}</span>
                 <p class="meta">
                   {{ item.ownerFullName || '—' }} · {{ 'REGISTRY.ID_LAST4' | translate }}: {{ item.ownerNationalIdLast4 || '—' }} · {{ item.houseNumber || '—' }}
                 </p>
@@ -56,7 +58,7 @@ interface RegistryQueueItem {
                   {{ 'REGISTRY.SEND_BTN' | translate }}
                 </button>
                 @if (item.registryStatus === 'Match' || item.registryStatus === 'SkippedTrustedOrg') {
-                  <a class="ah-btn ah-btn-outline" routerLink="/admin">{{ 'REGISTRY.ASSIGN_CHECKER' | translate }}</a>
+                  <a class="ah-btn ah-btn-outline" routerLink="/admin/assign-checker">{{ 'REGISTRY.ASSIGN_CHECKER' | translate }}</a>
                 }
               </div>
             </article>

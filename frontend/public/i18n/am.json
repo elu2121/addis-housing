@@ -63,6 +63,7 @@
     "SEND_GROUP": "ለተመረጡት ላክ"
   },
   "ADMIN_NAV": {
+    "HOUSE_APPROVAL": "የቤት ማጽደቅ",
     "CHECKERS": "ተቆጣጣሪዎችን አስተዳድር",
     "ASSIGN_CHECKER": "ተቆጣጣሪ መድብ",
     "SYSTEM_LOG": "የስርዓት መዝገብ",
@@ -91,7 +92,7 @@
     "MEDIAN_PRICE": "መካከለኛ ዋጋ",
     "NOT_ENOUGH": "በቂ መረጃ የለም",
     "BY_STATUS": "በሁኔታ",
-    "BY_NEIGHBORHOOD": "በሰፈር"
+    "BY_NEIGHBORHOOD": "በቦታ"
   },
   "REGISTRY": {
     "TITLE": "የማስመሰያ መዝገብ ወረፋ",
@@ -155,7 +156,7 @@
     "PRICE_MIN": "ዋጋው ቢያንስ {{min}} ብር መሆን አለበት።",
     "AREA_POSITIVE": "ስፋቱ ከ0 በላይ መሆን አለበት።",
     "WHOLE_NUMBER_MIN_0": "0 ወይም ከዚያ በላይ ሙሉ ቁጥር ያስገቡ።",
-    "NEIGHBORHOOD_REQUIRED": "ሰፈር ይምረጡ።",
+    "NEIGHBORHOOD_REQUIRED": "ቦታ ይምረጡ።",
     "PHOTOS_RANGE": "ከ1 እስከ 10 ፎቶ ያስገቡ።",
     "PHONE_INVALID": "ትክክለኛ ስልክ ያስገቡ፤ ለምሳሌ 0912345678።",
     "CONSENT_REQUIRED": "ከማስገባትዎ በፊት ይስማሙ።",
@@ -276,7 +277,7 @@
     "SHORT_TERM": "አጭር ቆይታ",
     "GUESTHOUSE": "ጌስት ሃውስ",
     "PROPERTY_TYPE": "የንብረት ዓይነት",
-    "NEIGHBORHOOD": "ሰፈር",
+    "NEIGHBORHOOD": "ቦታ",
     "MIN_BEDROOMS": "ዝቅተኛ መኝታ ክፍል",
     "MIN_PRICE": "ዝቅተኛ ዋጋ (ETB)",
     "MAX_PRICE": "ከፍተኛ ዋጋ (ETB)",

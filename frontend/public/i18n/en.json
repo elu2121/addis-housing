@@ -63,6 +63,7 @@
     "SEND_GROUP": "Send to selected"
   },
   "ADMIN_NAV": {
+    "HOUSE_APPROVAL": "House Approval",
     "CHECKERS": "Manage Checkers",
     "ASSIGN_CHECKER": "Assign Checker",
     "SYSTEM_LOG": "System Log",
@@ -91,7 +92,7 @@
     "MEDIAN_PRICE": "Median asking price",
     "NOT_ENOUGH": "Not enough data",
     "BY_STATUS": "Listings by status",
-    "BY_NEIGHBORHOOD": "Listings by neighborhood"
+    "BY_NEIGHBORHOOD": "Listings by location"
   },
   "REGISTRY": {
     "TITLE": "Simulated Registry Queue",
@@ -154,7 +155,7 @@
     "PRICE_MIN": "Price must be at least {{min}} ETB.",
     "AREA_POSITIVE": "Area must be greater than 0.",
     "WHOLE_NUMBER_MIN_0": "Enter a whole number, 0 or more.",
-    "NEIGHBORHOOD_REQUIRED": "Choose a neighborhood.",
+    "NEIGHBORHOOD_REQUIRED": "Choose a location.",
     "PHOTOS_RANGE": "Add 1 to 10 photos.",
     "PHONE_INVALID": "Enter a valid phone, for example 0912345678.",
     "CONSENT_REQUIRED": "Please accept before submitting.",
@@ -275,7 +276,7 @@
     "SHORT_TERM": "Short-term",
     "GUESTHOUSE": "Guesthouse",
     "PROPERTY_TYPE": "Property Type",
-    "NEIGHBORHOOD": "Neighborhood",
+    "NEIGHBORHOOD": "Location",
     "MIN_BEDROOMS": "Min Bedrooms",
     "MIN_PRICE": "Min Price (ETB)",
     "MAX_PRICE": "Max Price (ETB)",
@@ -388,7 +389,7 @@
     "TRUST_2_DESC": "Search for housing that matches your preferred location and needs.",
     "TRUST_3_TITLE": "Simple and Transparent",
     "TRUST_3_DESC": "Connect with property owners and explore housing options with greater confidence.",
-    "NEIGHBORHOODS_TITLE": "Popular Addis Ababa Neighborhoods",
+    "NEIGHBORHOODS_TITLE": "Popular Addis Ababa Locations",
     "EXPLORE": "Explore",
     "FEATURED_LISTINGS": "Featured Listings",
     "VIEW_ALL": "View All",

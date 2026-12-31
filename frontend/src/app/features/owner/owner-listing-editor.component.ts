@@ -263,14 +263,16 @@ import { OwnerService } from '../../core/services/owner.service';
         </label>
 
         <div class="grid-3">
-          <label class="field">
-            <span>{{ 'REGISTRY.OWNER_FULL_NAME' | translate }}</span>
-            <input class="ah-input" type="text" name="ownerFullName" [(ngModel)]="ownerFullName" />
-          </label>
-          <label class="field">
-            <span>{{ 'REGISTRY.FAKE_ID_LABEL' | translate }}</span>
-            <input class="ah-input" type="text" name="ownerNationalId" [(ngModel)]="ownerNationalId" placeholder="FAKE-1000-0001" />
-          </label>
+          @if (posterType !== 'Agent') {
+            <label class="field">
+              <span>{{ 'REGISTRY.OWNER_FULL_NAME' | translate }}</span>
+              <input class="ah-input" type="text" name="ownerFullName" [(ngModel)]="ownerFullName" />
+            </label>
+            <label class="field">
+              <span>{{ 'REGISTRY.FAKE_ID_LABEL' | translate }}</span>
+              <input class="ah-input" type="text" name="ownerNationalId" [(ngModel)]="ownerNationalId" placeholder="FAKE-1000-0001" />
+            </label>
+          }
           <label class="field">
             <span>{{ 'REGISTRY.HOUSE_NUMBER' | translate }}</span>
             <input class="ah-input" type="text" name="houseNumber" [(ngModel)]="houseNumber" placeholder="H-101" />
@@ -280,7 +282,7 @@ import { OwnerService } from '../../core/services/owner.service';
         <div class="field">
           <label class="consent-row" [class.is-invalid]="showError('consent')">
             <input type="checkbox" name="consentAccepted" [(ngModel)]="consentAccepted" (change)="touch('consent')" />
-            <span>{{ 'VALIDATION.CONSENT_LABEL' | translate }}</span>
+            <span>{{ posterType === 'Agent' ? (auth.currentLang() === 'am' ? 'ይህን ቤት ለመለጠፍ የባለቤቱ ፈቃድ አለኝ' : "I have the owner's permission to post this house") : ('VALIDATION.CONSENT_LABEL' | translate) }}</span>
           </label>
           @if (showError('consent'); as e) { <small class="field-err" data-field-error>{{ e }}</small> }
         </div>
@@ -745,8 +747,7 @@ export class OwnerListingEditorComponent implements OnInit {
     this.ownerService.createListing(formData).subscribe({
       next: (created) => {
         this.saving.set(false);
-        this.flowMsg.set('Listing saved. Continue to payment.');
-        this.router.navigate(['/owner/listings', created.id, 'edit']);
+        this.router.navigate(['/owner/listings', created.id, 'pay']);
       },
       error: (e) => {
         this.saving.set(false);

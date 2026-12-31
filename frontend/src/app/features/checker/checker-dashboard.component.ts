@@ -51,6 +51,9 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
                 <div>
                   <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     <h2 style="margin: 0;">{{ item.listingTitle }}</h2>
+                    @if (item.posterType === 'Agent') {
+                      <span class="ah-badge" style="background: var(--ah-accent, #C5A46D); color: var(--ah-primary-dark, #2E1D14);">{{ 'CHECKER.POSTED_BY_AGENT' | translate }}</span>
+                    }
                     @if (item.isExpress) {
                       <span class="ah-badge" style="background: var(--ah-primary); color: var(--ah-on-primary);">{{ 'PAYMENT.URGENT_BADGE' | translate }}</span>
                     }
@@ -97,6 +100,16 @@ import { CheckerAssignment } from '../../core/models/verification-admin.models';
                     <input type="checkbox" name="rightToTransactConfirmed" [(ngModel)]="rightToTransactConfirmed" />
                     {{ 'CHECKER.RIGHT_TO_TRANSACT' | translate }}
                   </label>
+                  @if (item.posterType === 'Agent' && approve) {
+                    <label class="check">
+                      <input type="checkbox" name="enteredHouseConfirmed" [(ngModel)]="enteredHouseConfirmed" />
+                      {{ 'CHECKER.ENTERED_HOUSE' | translate }}
+                    </label>
+                    <label class="check">
+                      <input type="checkbox" name="photosMatchConfirmed" [(ngModel)]="photosMatchConfirmed" />
+                      {{ 'CHECKER.PHOTOS_MATCH' | translate }}
+                    </label>
+                  }
                   <label class="field">
                     {{ 'CHECKER.CORRECT_AREA' | translate }}
                     <input type="number" min="0.01" step="0.01" class="ah-input" name="correctedAreaSqm" [(ngModel)]="correctedAreaSqm" />
@@ -189,6 +202,8 @@ export class CheckerDashboardComponent implements OnInit {
   availabilityConfirmed = true;
   priceConfirmed = true;
   rightToTransactConfirmed = true;
+  enteredHouseConfirmed = false;
+  photosMatchConfirmed = false;
   notes = '';
   correctedAreaSqm: number | null = null;
   correctionReason = '';
@@ -215,11 +230,22 @@ export class CheckerDashboardComponent implements OnInit {
 
   select(item: CheckerAssignment): void {
     this.selectedListingId.set(item.listingId);
+    this.enteredHouseConfirmed = false;
+    this.photosMatchConfirmed = false;
     this.message.set(null);
     this.error.set(null);
   }
 
   submit(listingId: string): void {
+    const item = this.assignments().find((x) => x.listingId === listingId);
+    if (this.approve && item?.posterType === 'Agent' && (!this.enteredHouseConfirmed || !this.photosMatchConfirmed)) {
+      this.error.set(
+        document.documentElement.lang === 'am'
+          ? 'በደላላ ለተለጠፈ ቤት ከማጽደቅዎ በፊት ወደ ቤቱ መግባትዎን እና ፎቶዎቹ መዛመዳቸውን ያረጋግጡ።'
+          : 'For agent-posted listings, confirm you entered the house and that photos match the house before approving.'
+      );
+      return;
+    }
     this.submitting.set(true);
     this.error.set(null);
     this.message.set(null);
@@ -228,6 +254,8 @@ export class CheckerDashboardComponent implements OnInit {
       availabilityConfirmed: this.availabilityConfirmed,
       priceConfirmed: this.priceConfirmed,
       rightToTransactConfirmed: this.rightToTransactConfirmed,
+      enteredHouseConfirmed: this.enteredHouseConfirmed,
+      photosMatchConfirmed: this.photosMatchConfirmed,
       notes: this.notes || undefined,
       correctedAreaSqm: this.correctedAreaSqm ?? undefined,
       correctionReason: this.correctedAreaSqm ? (this.correctionReason || undefined) : undefined,

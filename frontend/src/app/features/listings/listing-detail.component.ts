@@ -177,14 +177,16 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
               <h3>{{ 'LISTINGS.REPORT_TITLE' | translate }}</h3>
               @if (reportMsg()) { <p class="ok-msg">{{ reportMsg() }}</p> }
               @if (reportErr()) { <p class="err-msg">{{ reportErr() }}</p> }
-              <select class="ah-input" name="reportReason" [(ngModel)]="reportReason">
-                <option [ngValue]="1">Suspicious price</option>
-                <option [ngValue]="2">Fake or stolen photos</option>
-                <option [ngValue]="3">Already rented</option>
-                <option [ngValue]="4">Asks for money before viewing</option>
-                <option [ngValue]="5">Other</option>
+              <select class="ah-input" name="reportReason" [(ngModel)]="reportReason" required>
+                <option [ngValue]="6">{{ auth.currentLang() === 'am' ? 'ሐሰተኛ ወይም አሳሳች ማስታወቂያ' : 'Fake or misleading listing' }}</option>
+                <option [ngValue]="7">{{ auth.currentLang() === 'am' ? 'ቤቱ የለም / አይገኝም' : 'Property does not exist' }}</option>
+                <option [ngValue]="2">{{ auth.currentLang() === 'am' ? 'ሐሰተኛ ወይም የተሳሳቱ ፎቶዎች' : 'Incorrect photos' }}</option>
+                <option [ngValue]="1">{{ auth.currentLang() === 'am' ? 'አጠራጣሪ ዋጋ ወይም መረጃ' : 'Incorrect price or property information' }}</option>
+                <option [ngValue]="4">{{ auth.currentLang() === 'am' ? 'አጠራጣሪ ባለቤት ወይም ደላላ' : 'Suspicious owner or agent' }}</option>
+                <option [ngValue]="3">{{ auth.currentLang() === 'am' ? 'ቤቱ አስቀድሞ ተከራይቷል ወይም ተሽጧል' : 'Property is already rented or sold' }}</option>
+                <option [ngValue]="5">{{ auth.currentLang() === 'am' ? 'ሌላ' : 'Other' }}</option>
               </select>
-              <textarea class="ah-input" name="reportNote" [(ngModel)]="reportNote" rows="2" placeholder="Optional note"></textarea>
+              <textarea class="ah-input" name="reportNote" [(ngModel)]="reportNote" rows="2" required [placeholder]="auth.currentLang() === 'am' ? 'ተጨማሪ ማብራሪያ (ግዴታ)' : 'Additional explanation (required)'"></textarea>
               <button class="ah-btn ah-btn-primary" type="submit">{{ 'COMMON.SUBMIT' | translate }}</button>
             </form>
           }
@@ -457,7 +459,11 @@ export class ListingDetailComponent implements OnInit {
   submitReport(): void {
     this.reportMsg.set('');
     this.reportErr.set('');
-    this.listingService.reportListing(this.id(), { reason: Number(this.reportReason) as unknown as string, note: this.reportNote || undefined }).subscribe({
+    if (!this.reportNote.trim()) {
+      this.reportErr.set(this.auth.currentLang() === 'am' ? 'እባክዎ ተጨማሪ ማብራሪያ ያስገቡ።' : 'Please enter an explanation for your report.');
+      return;
+    }
+    this.listingService.reportListing(this.id(), { reason: Number(this.reportReason) as unknown as string, note: this.reportNote.trim() }).subscribe({
       next: () => this.reportMsg.set('Report submitted.'),
       error: (err) => this.reportErr.set(err?.error?.detail || 'Could not submit report.')
     });

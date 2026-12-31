@@ -14,11 +14,16 @@ public enum ReportReason
     FakeOrStolenPhotos = 2,
     AlreadyRented = 3,
     AsksForMoneyBeforeViewing = 4,
-    Other = 5
+    Other = 5,
+    FakeOrMisleadingListing = 6,
+    PropertyDoesNotExist = 7
 }
 
 public enum ReportStatus
 {
     Open = 1,
-    Closed = 2
+    Closed = 2,
+    Reviewed = 3,
+    Resolved = 4,
+    Rejected = 5
 }

@@ -36,6 +36,8 @@ public class SubmitInspectionRequest
     public bool AvailabilityConfirmed { get; set; }
     public bool PriceConfirmed { get; set; }
     public bool RightToTransactConfirmed { get; set; }
+    public bool EnteredHouseConfirmed { get; set; }
+    public bool PhotosMatchConfirmed { get; set; }
 
     [MaxLength(1000)]
     public string? Notes { get; set; }

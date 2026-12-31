@@ -672,6 +672,11 @@ public class ListingsService : IListingsService
         AddisHousing.Application.DTOs.Moderation.ReportListingRequest request,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(request.Note))
+        {
+            return ServiceResult<bool>.Fail(400, "Validation Error", "An explanation is required when submitting a report.");
+        }
+
         var listing = await _dbContext.Listings.FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
         if (listing is null || listing.Status != ListingStatus.Approved)
         {
@@ -679,7 +684,7 @@ public class ListingsService : IListingsService
         }
 
         var alreadyReported = await _dbContext.ListingReports
-            .AnyAsync(x => x.ListingId == listingId && x.ReporterId == reporterId, cancellationToken);
+            .AnyAsync(x => x.ListingId == listingId && x.ReporterId == reporterId && x.Status == ReportStatus.Open, cancellationToken);
         if (alreadyReported)
         {
             return ServiceResult<bool>.Fail(409, "Conflict", "You have already reported this listing.");
@@ -695,6 +700,31 @@ public class ListingsService : IListingsService
             Status = ReportStatus.Open,
             CreatedAtUtc = DateTime.UtcNow
         });
+
+        var adminIds = await _dbContext.Users
+            .Where(u => u.IsAdmin && u.IsActive)
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+        var now = DateTime.UtcNow;
+        foreach (var adminId in adminIds)
+        {
+            _dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = adminId,
+                Type = "ListingReported",
+                ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    listingId,
+                    listingTitle = listing.Title,
+                    reason = request.Reason.ToString(),
+                    reporterId
+                }),
+                LinkUrl = "/admin/reports",
+                IsRead = false,
+                CreatedAtUtc = now
+            });
+        }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -744,6 +774,67 @@ public class ListingsService : IListingsService
         listing.IsHiddenForUnconfirmedAvailability = false;
         listing.UpdatedAtUtc = now;
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
+    }
+
+    public async Task<ServiceResult<List<ListingSummaryDto>>> GetOwnerListingsAsync(
+        Guid ownerId,
+        CancellationToken cancellationToken = default)
+    {
+        var items = await _dbContext.Listings
+            .AsNoTracking()
+            .Include(x => x.PropertyType)
+            .Include(x => x.Neighborhood)
+            .Include(x => x.Photos)
+            .Where(x => x.OwnerId == ownerId)
+            .OrderByDescending(x => x.UpdatedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<List<ListingSummaryDto>>.Ok(items.Select(x => new ListingSummaryDto
+        {
+            Id = x.Id,
+            Title = x.Title,
+            Purpose = x.Purpose.ToString(),
+            PropertyType = x.PropertyType.NameEn,
+            PropertyTypeNameAm = x.PropertyType.NameAm,
+            Neighborhood = x.Neighborhood.NameEn,
+            NeighborhoodNameAm = x.Neighborhood.NameAm,
+            PriceEtb = x.PriceEtb,
+            PriceType = x.PriceType.ToString(),
+            Bedrooms = x.Bedrooms,
+            Bathrooms = x.Bathrooms,
+            AreaSqm = x.AreaSqm,
+            LandAreaSqm = x.LandAreaSqm,
+            BuildingAreaSqm = x.BuildingAreaSqm,
+            Capacity = x.Capacity,
+            MinimumStayDays = x.MinimumStayDays,
+            PriceUpdatedAtUtc = x.PriceUpdatedAtUtc,
+            Tier = x.Tier.ToString(),
+            Status = x.Status.ToString(),
+            PosterType = x.PosterType.ToString(),
+            PrimaryPhotoUrl = x.Photos.OrderBy(p => p.DisplayOrder).Select(p => $"/api/listings/{x.Id}/photos/{p.Id}").FirstOrDefault(),
+            ApprovedAtUtc = x.ApprovedAtUtc
+        }).ToList());
+    }
+
+    public async Task<ServiceResult<ListingDetailDto>> GetOwnerListingDetailAsync(
+        Guid ownerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == listingId, cancellationToken);
+        if (listing is null)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(404, "Not Found", "Listing not found.");
+        }
+
+        if (listing.OwnerId != ownerId)
+        {
+            return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
+        }
 
         return await GetOwnerDetailAsync(ownerId, listingId, 200, cancellationToken);
     }

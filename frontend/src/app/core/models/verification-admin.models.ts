@@ -57,6 +57,8 @@ export interface SubmitInspectionPayload {
   availabilityConfirmed: boolean;
   priceConfirmed: boolean;
   rightToTransactConfirmed: boolean;
+  enteredHouseConfirmed?: boolean;
+  photosMatchConfirmed?: boolean;
   notes?: string;
   correctedAreaSqm?: number;
   correctionReason?: string;

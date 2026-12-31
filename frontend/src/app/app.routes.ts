@@ -36,6 +36,7 @@ import { OwnerHistoryComponent } from './features/owner/owner-history.component'
 import { OwnerInquiriesComponent } from './features/owner/owner-inquiries.component';
 import { OwnerListingEditorComponent } from './features/owner/owner-listing-editor.component';
 import { OwnerListingsComponent } from './features/owner/owner-listings.component';
+import { OwnerPaymentComponent } from './features/owner/owner-payment.component';
 import { OwnerPaymentsComponent } from './features/owner/owner-payments.component';
 import { OwnerStayRequestsComponent } from './features/owner/owner-stay-requests.component';
 import { PortalLayoutComponent, PortalNavItem } from './shared/components/portal-layout.component';
@@ -120,6 +121,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: OwnerDashboardComponent },
       { path: 'listings', component: OwnerListingsComponent },
       { path: 'listings/new', component: OwnerListingEditorComponent },
+      { path: 'listings/:id/pay', component: OwnerPaymentComponent },
       { path: 'listings/:id/edit', component: OwnerListingEditorComponent },
       { path: 'listings/:id/inquiries', component: OwnerInquiriesComponent },
       { path: 'payments', component: OwnerPaymentsComponent },

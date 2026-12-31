@@ -18,7 +18,8 @@
     "AGREE_LABEL": "I agree to the",
     "BODY_1": "Addis Housing connects property owners, agents, and seekers in Addis Ababa. Always visit a property in person before paying or signing any agreement.",
     "BODY_2": "Listing fees are for review and publication for 15 days. Draft agreements generated on the platform are not legal advice and are not registered agreements.",
-    "BODY_3": "False, duplicated, or unauthorized listings may be suspended or removed."
+    "BODY_3": "False, duplicated, or unauthorized listings may be suspended or removed.",
+    "BODY_4": "Agents are responsible for having the owner's permission. False listings will be removed."
   },
   "FAQ": {
     "TITLE": "Frequently Asked Questions",
@@ -123,6 +124,9 @@
     "NO_RESULTS": "No short-term stays match your filters."
   },
   "OWNER_NAV": {
+    "UNDER_REVIEW_NOTE": "Under review. We aim to post it within 24–48 hours. A checker may visit, so please be available.",
+    "UNDER_REVIEW_TRUSTED_NOTE": "Under review. We aim to post it within 24–48 hours.",
+    "CHECKER_ASSIGNED_NOTE": "A checker has been assigned to visit your house. Please be available and cooperate.",
     "TITLE": "Owner Portal",
     "MENU": "Owner Menu",
     "DASHBOARD": "Dashboard",
@@ -451,6 +455,10 @@
     "NO": "No"
   },
   "CHECKER": {
+    "POSTED_BY_AGENT": "Posted by agent",
+    "ENTERED_HOUSE": "I was able to enter the house.",
+    "PHOTOS_MATCH": "Photos match the house.",
+    "AGENT_CHECKS_REQUIRED": "For agent-posted listings, confirm you entered the house and that photos match the house before approving.",
     "TITLE": "Checker Dashboard",
     "SUBTITLE": "Inspect assigned listings and submit your verification report.",
     "NO_ASSIGNMENTS": "You have no assigned inspections.",

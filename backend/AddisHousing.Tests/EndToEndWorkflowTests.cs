@@ -169,9 +169,9 @@ public class EndToEndWorkflowTests
         db.Listings.Add(listing);
         await db.SaveChangesAsync();
 
-        await listingsService.ReportListingAsync(s1, listing.Id, new ReportListingRequest { Reason = ReportReason.AlreadyRented });
-        await listingsService.ReportListingAsync(s2, listing.Id, new ReportListingRequest { Reason = ReportReason.AlreadyRented });
-        await listingsService.ReportListingAsync(s3, listing.Id, new ReportListingRequest { Reason = ReportReason.AlreadyRented });
+        await listingsService.ReportListingAsync(s1, listing.Id, new ReportListingRequest { Reason = ReportReason.AlreadyRented, Note = "Confirmed already rented." });
+        await listingsService.ReportListingAsync(s2, listing.Id, new ReportListingRequest { Reason = ReportReason.AlreadyRented, Note = "Owner said it is rented." });
+        await listingsService.ReportListingAsync(s3, listing.Id, new ReportListingRequest { Reason = ReportReason.AlreadyRented, Note = "Visited and it is taken." });
 
         var reloaded = await db.Listings.FindAsync(listing.Id);
         Assert.Equal(ListingStatus.Suspended, reloaded!.Status);

@@ -10,6 +10,15 @@ public interface IListingsService
     Task<ServiceResult<List<ReferenceItemDto>>> GetNeighborhoodsAsync(CancellationToken cancellationToken = default);
     Task<ServiceResult<List<ReferenceItemDto>>> GetFacilitiesAsync(CancellationToken cancellationToken = default);
 
+    Task<ServiceResult<List<ListingSummaryDto>>> GetOwnerListingsAsync(
+        Guid ownerId,
+        CancellationToken cancellationToken = default);
+
+    Task<ServiceResult<ListingDetailDto>> GetOwnerListingDetailAsync(
+        Guid ownerId,
+        Guid listingId,
+        CancellationToken cancellationToken = default);
+
     Task<ServiceResult<ListingDetailDto>> CreateListingAsync(
         Guid ownerId,
         CreateListingRequest request,

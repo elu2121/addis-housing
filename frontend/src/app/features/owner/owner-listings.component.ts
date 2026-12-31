@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ListingSummary } from '../../core/models/listing.models';
+import { AuthService } from '../../core/services/auth.service';
 import { OwnerService } from '../../core/services/owner.service';
 
 @Component({
@@ -78,11 +79,17 @@ import { OwnerService } from '../../core/services/owner.service';
                 {{ item.neighborhood }} · {{ item.priceEtb.toLocaleString() }} ETB · {{ item.tier }}
                 @if (item.approvedAtUtc) { · {{ item.approvedAtUtc | date:'mediumDate' }} }
               </p>
+              @if (item.status === 'PendingInspection' || item.status === 'PendingApproval') {
+                <p class="expired-badge">{{ reviewNoteKey(item) | translate }}</p>
+              }
               @if (isExpired(item)) {
                 <p class="expired-badge">{{ 'OWNER_NAV.EXPIRED_BADGE' | translate }}</p>
               }
             </div>
             <div class="actions">
+              @if (item.status === 'Draft' || item.status === 'PendingPayment') {
+                <a class="ah-btn ah-btn-primary" [routerLink]="['/owner/listings', item.id, 'pay']">Continue payment</a>
+              }
               <a class="ah-btn ah-btn-outline" [routerLink]="['/owner/listings', item.id, 'edit']">{{ 'COMMON.EDIT' | translate }}</a>
               <a class="ah-btn ah-btn-outline" [routerLink]="['/owner/listings', item.id, 'inquiries']">{{ 'OWNER.INQUIRIES' | translate }}</a>
               @if (canMarkRented(item)) {
@@ -119,7 +126,16 @@ import { OwnerService } from '../../core/services/owner.service';
   `]
 })
 export class OwnerListingsComponent implements OnInit {
+  private readonly auth = inject(AuthService);
   private readonly ownerService = inject(OwnerService);
+
+  reviewNoteKey(item: ListingSummary): string {
+    const user = this.auth.currentUser() as { isTrustedOrganization?: boolean } | null;
+    if (user?.isTrustedOrganization) return 'OWNER_NAV.UNDER_REVIEW_TRUSTED_NOTE';
+    const insp = (item as { inspectionStatus?: string }).inspectionStatus;
+    if (insp === 'Assigned') return 'OWNER_NAV.CHECKER_ASSIGNED_NOTE';
+    return 'OWNER_NAV.UNDER_REVIEW_NOTE';
+  }
   readonly listings = signal<ListingSummary[]>([]);
   readonly purposeFilter = signal<'all' | 'ForRent' | 'ForSale' | 'ShortTerm'>('all');
   readonly statusFilter = signal<string>('all');

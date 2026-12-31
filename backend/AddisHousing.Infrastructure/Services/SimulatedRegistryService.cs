@@ -63,6 +63,25 @@ public class SimulatedRegistryService
             status = RegistryStatus.SkippedTrustedOrg;
             note = "Skipped for Admin-approved Trusted Organization.";
         }
+        else if (listing.PosterType == PosterType.Agent)
+        {
+            var houseNum = listing.HouseNumber?.Trim();
+            if (string.IsNullOrWhiteSpace(houseNum))
+            {
+                status = RegistryStatus.NotFound;
+                note = "Agent listing is missing a house number.";
+            }
+            else if (FakeRecords.Any(r => string.Equals(r.HouseNumber, houseNum, StringComparison.OrdinalIgnoreCase)))
+            {
+                status = RegistryStatus.Match;
+                note = "Agent listing: house number matched simulated registry record.";
+            }
+            else
+            {
+                status = RegistryStatus.NotFound;
+                note = "Agent listing: house number not found in simulated registry.";
+            }
+        }
         else if (string.IsNullOrWhiteSpace(rawId))
         {
             status = RegistryStatus.NotFound;

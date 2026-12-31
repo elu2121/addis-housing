@@ -12,11 +12,11 @@ export class OwnerService {
   private readonly base = API_CONFIG.baseUrl;
 
   getListings(): Observable<ListingSummary[]> {
-    return this.http.get<ListingSummary[]>(`${this.base}/api/listings`);
+    return this.http.get<ListingSummary[]>(`${this.base}/api/listings/my`);
   }
 
   getListing(id: string): Observable<ListingDetail> {
-    return this.http.get<ListingDetail>(`${this.base}/api/listings/${id}`);
+    return this.http.get<ListingDetail>(`${this.base}/api/listings/my/${id}`);
   }
 
   createListing(formData: FormData): Observable<ListingDetail> {

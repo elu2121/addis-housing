@@ -130,7 +130,7 @@ public class ModerationTests
 
         for (var i = 0; i < 3; i++)
         {
-            var r = await listings.ReportListingAsync(Guid.NewGuid(), listingId, new ReportListingRequest { Reason = ReportReason.SuspiciousPrice });
+            var r = await listings.ReportListingAsync(Guid.NewGuid(), listingId, new ReportListingRequest { Reason = ReportReason.SuspiciousPrice, Note = "Suspicious pricing compared to area." });
             Assert.True(r.Succeeded);
         }
 

@@ -11,6 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       <p>{{ 'TERMS.BODY_1' | translate }}</p>
       <p>{{ 'TERMS.BODY_2' | translate }}</p>
       <p>{{ 'TERMS.BODY_3' | translate }}</p>
+      <p><strong>{{ 'TERMS.BODY_4' | translate }}</strong></p>
     </section>
   `,
   styles: [`.info-card { max-width: 780px; margin: var(--ah-space-5) auto; line-height: 1.7; }`]

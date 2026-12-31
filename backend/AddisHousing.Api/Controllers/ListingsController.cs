@@ -26,6 +26,37 @@ public class ListingsController : ControllerBase
         return Ok(result.Data);
     }
 
+    [HttpGet("my")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> GetMyListings(CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _listingsService.GetOwnerListingsAsync(ownerId, cancellationToken);
+        return Ok(result.Data);
+    }
+
+    [HttpGet("my/{id:guid}")]
+    [Authorize(Policy = "OwnerOnly")]
+    public async Task<IActionResult> GetMyListing(Guid id, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var ownerId))
+        {
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var result = await _listingsService.GetOwnerListingDetailAsync(ownerId, id, cancellationToken);
+        if (!result.Succeeded)
+        {
+            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
+        }
+
+        return Ok(result.Data);
+    }
+
     [HttpGet("{id:guid}")]
     [Authorize]
     public async Task<IActionResult> GetDetail(Guid id, CancellationToken cancellationToken)
@@ -200,7 +231,7 @@ public class ListingsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/report")]
-    [Authorize]
+    [Authorize(Policy = "SeekerOnly")]
     public async Task<IActionResult> Report(
         Guid id,
         [FromBody] AddisHousing.Application.DTOs.Moderation.ReportListingRequest request,

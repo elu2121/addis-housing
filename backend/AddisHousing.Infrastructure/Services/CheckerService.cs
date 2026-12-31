@@ -128,6 +128,26 @@ public class CheckerService : ICheckerService
             CreatedAtUtc = now
         });
 
+        if (!listing.Owner.IsTrustedOrganization)
+        {
+            _dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = listing.OwnerId,
+                Type = "CheckerAssignedToOwner",
+                ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    listingId,
+                    listingTitle = listing.Title,
+                    messageEn = "A checker has been assigned to visit your house. Please be available and cooperate.",
+                    messageAm = "Checker ተመድቧል። ቤትዎን ለማየት ይመጣል፤ እባክዎ ይተባበሩት።"
+                }),
+                LinkUrl = "/owner/listings",
+                IsRead = false,
+                CreatedAtUtc = now
+            });
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
         return ServiceResult<bool>.Ok(true);
     }
@@ -192,6 +212,10 @@ public class CheckerService : ICheckerService
 
         if (request.Approve && !request.PriceConfirmed)
             return ServiceResult<bool>.Fail(400, "Validation Error", "If the price does not match, reject the inspection with a reason instead of approving.");
+
+        if (request.Approve && listing.PosterType == PosterType.Agent
+            && (!request.EnteredHouseConfirmed || !request.PhotosMatchConfirmed))
+            return ServiceResult<bool>.Fail(400, "Validation Error", "For agent-posted listings, confirm you entered the house and that photos match the house before approving.");
 
         if (request.CorrectedAreaSqm.HasValue)
         {

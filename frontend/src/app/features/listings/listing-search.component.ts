@@ -111,6 +111,9 @@ import { ListingService } from '../../core/services/listing.service';
                 · {{ item.bedrooms }} {{ 'LISTINGS.BEDS' | translate }}
                 @if (item.areaSqm) { · {{ item.areaSqm }} {{ 'LISTINGS.SQM_UNIT' | translate }} }
               </p>
+              @if (item.posterType === 'Agent') {
+                <span class="ah-badge">{{ auth.currentLang() === 'am' ? 'በደላላ የተለጠፈ' : 'Posted by agent' }}</span>
+              }
               <p class="price">{{ item.priceEtb.toLocaleString() }} ETB <span class="price-type">/ {{ ('PRICE_TYPE.' + item.priceType) | translate }}</span></p>
             </div>
           </a>

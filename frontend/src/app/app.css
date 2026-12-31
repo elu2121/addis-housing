@@ -23,6 +23,7 @@
   align-items: center;
   gap: var(--ah-space-2);
   flex-shrink: 0;
+  margin-right: var(--ah-space-3);
 }
 
 .brand {
@@ -232,7 +233,7 @@
   color: #fff;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .nav-inner {
     flex-wrap: wrap;
   }

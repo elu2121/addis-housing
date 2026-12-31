@@ -57,7 +57,7 @@ export class App implements OnDestroy {
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments', group: 'Money' },
         { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices', group: 'Money' },
         { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports', group: 'Problems' },
-        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics', group: 'Problems' }
+        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
       ];
     }
     if (this.auth.isChecker()) {

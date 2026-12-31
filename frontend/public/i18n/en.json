@@ -66,7 +66,7 @@
     "CHECKERS": "Manage Checkers",
     "ASSIGN_CHECKER": "Assign Checker",
     "LISTINGS": "Listings & Publish",
-    "REPORTS": "Reports",
+    "REPORTS": "Complaints",
     "VERIFICATIONS": "Verifications",
     "USERS": "Users",
     "MESSAGES": "Messages",
@@ -80,7 +80,7 @@
     "MARK_REVIEWED": "Mark reviewed"
   },
   "ANALYTICS": {
-    "TITLE": "Analytics & Reports",
+    "TITLE": "Statistics",
     "EXPORT_CSV": "Export CSV",
     "FROM": "From date",
     "TO": "To date",

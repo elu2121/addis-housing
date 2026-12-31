@@ -36,10 +36,30 @@ public class AppDbContext : DbContext
     public DbSet<SeekerAvailabilityCheck> SeekerAvailabilityChecks => Set<SeekerAvailabilityCheck>();
     public DbSet<FeeSetting> FeeSettings => Set<FeeSetting>();
     public DbSet<FeeSettingChangeLog> FeeSettingChangeLogs => Set<FeeSettingChangeLog>();
+    public DbSet<NearbyNeighborhood> NearbyNeighborhoods => Set<NearbyNeighborhood>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.Neighborhood)
+            .WithMany()
+            .HasForeignKey(u => u.NeighborhoodId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<NearbyNeighborhood>(b =>
+        {
+            b.HasKey(x => new { x.NeighborhoodId, x.NearbyNeighborhoodId });
+            b.HasOne(x => x.Neighborhood)
+                .WithMany()
+                .HasForeignKey(x => x.NeighborhoodId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Nearby)
+                .WithMany()
+                .HasForeignKey(x => x.NearbyNeighborhoodId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225223812_AddSimulatedRegistry";
+    public override string LastMigrationId => "20261231231151_AddCheckerLocationAndNearbyNeighborhoods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -945,6 +945,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MatchAlerts");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.NearbyNeighborhood", b =>
+            {
+                b.Property<int>("NeighborhoodId")
+                    .HasColumnType("int");
+
+                b.Property<int>("NearbyNeighborhoodId")
+                    .HasColumnType("int");
+
+                b.HasKey("NeighborhoodId", "NearbyNeighborhoodId");
+
+                b.HasIndex("NearbyNeighborhoodId");
+
+                b.ToTable("NearbyNeighborhoods");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.Neighborhood", b =>
             {
                 var id = b.Property<int>("Id")
@@ -1413,6 +1428,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsTrustedOrganization")
                     .HasColumnType("bit");
 
+                b.Property<int?>("NeighborhoodId")
+                    .HasColumnType("int");
+
                 b.Property<string>("PasswordHash")
                     .IsRequired()
                     .HasMaxLength(512)
@@ -1453,6 +1471,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Email")
                     .IsUnique()
                     .HasFilter("[Email] IS NOT NULL");
+
+                b.HasIndex("NeighborhoodId");
 
                 b.HasIndex("Phone")
                     .IsUnique()
@@ -1777,6 +1797,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Listing");
             });
 
+        modelBuilder.Entity("AddisHousing.Domain.Entities.NearbyNeighborhood", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Nearby")
+                    .WithMany()
+                    .HasForeignKey("NearbyNeighborhoodId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Neighborhood")
+                    .WithMany()
+                    .HasForeignKey("NeighborhoodId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Nearby");
+
+                b.Navigation("Neighborhood");
+            });
+
         modelBuilder.Entity("AddisHousing.Domain.Entities.Notification", b =>
             {
                 b.HasOne("AddisHousing.Domain.Entities.User", "User")
@@ -1835,6 +1874,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Listing");
 
                 b.Navigation("Seeker");
+            });
+
+        modelBuilder.Entity("AddisHousing.Domain.Entities.User", b =>
+            {
+                b.HasOne("AddisHousing.Domain.Entities.Neighborhood", "Neighborhood")
+                    .WithMany()
+                    .HasForeignKey("NeighborhoodId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Neighborhood");
             });
 
         modelBuilder.Entity("AddisHousing.Domain.Entities.VerificationSubmission", b =>

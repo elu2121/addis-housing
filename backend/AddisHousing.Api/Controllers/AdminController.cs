@@ -168,6 +168,7 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> GetCheckerWorkload(CancellationToken cancellationToken)
     {
         var checkers = await _db.Users
+            .Include(u => u.Neighborhood)
             .Where(u => u.IsChecker)
             .Select(u => new
             {
@@ -175,6 +176,9 @@ public class AdminController : ControllerBase
                 u.FullName,
                 u.Email,
                 u.IsActive,
+                u.NeighborhoodId,
+                neighborhoodNameEn = u.Neighborhood != null ? u.Neighborhood.NameEn : null,
+                neighborhoodNameAm = u.Neighborhood != null ? u.Neighborhood.NameAm : null,
                 openCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && (i.Status == AddisHousing.Domain.Enums.InspectionStatus.Assigned || i.Status == AddisHousing.Domain.Enums.InspectionStatus.PendingAssignment)),
                 completedCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && i.Status == AddisHousing.Domain.Enums.InspectionStatus.Approved),
                 rejectedCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && i.Status == AddisHousing.Domain.Enums.InspectionStatus.Rejected)
@@ -182,6 +186,79 @@ public class AdminController : ControllerBase
             .ToListAsync(cancellationToken);
 
         return Ok(checkers);
+    }
+
+    public sealed record UpdateCheckerLocationRequest(int? NeighborhoodId);
+
+    [HttpPatch("checkers/{id:guid}/location")]
+    public async Task<IActionResult> UpdateCheckerLocation(
+        Guid id,
+        [FromBody] UpdateCheckerLocationRequest request,
+        CancellationToken cancellationToken)
+    {
+        var checker = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.IsChecker, cancellationToken);
+        if (checker is null)
+            return Problem(title: "Not Found", detail: "Checker not found.", statusCode: StatusCodes.Status404NotFound);
+
+        if (request.NeighborhoodId.HasValue)
+        {
+            var exists = await _db.Neighborhoods.AnyAsync(n => n.Id == request.NeighborhoodId.Value, cancellationToken);
+            if (!exists)
+                return Problem(title: "Validation Error", detail: "Location not found.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        checker.NeighborhoodId = request.NeighborhoodId;
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { id = checker.Id, neighborhoodId = checker.NeighborhoodId });
+    }
+
+    [HttpGet("listings/{listingId:guid}/eligible-checkers")]
+    public async Task<IActionResult> GetEligibleCheckers(Guid listingId, CancellationToken cancellationToken)
+    {
+        var listing = await _db.Listings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(l => l.Id == listingId, cancellationToken);
+        if (listing is null)
+            return Problem(title: "Not Found", detail: "Listing not found.", statusCode: StatusCodes.Status404NotFound);
+
+        var nearbyIds = await _db.NearbyNeighborhoods
+            .AsNoTracking()
+            .Where(n => n.NeighborhoodId == listing.NeighborhoodId)
+            .Select(n => n.NearbyNeighborhoodId)
+            .ToListAsync(cancellationToken);
+
+        var activeCheckers = await _db.Users
+            .AsNoTracking()
+            .Include(u => u.Neighborhood)
+            .Where(u => u.IsChecker && u.IsActive && u.Id != listing.OwnerId)
+            .Select(u => new
+            {
+                u.Id,
+                u.FullName,
+                u.Email,
+                u.IsActive,
+                u.NeighborhoodId,
+                neighborhoodNameEn = u.Neighborhood != null ? u.Neighborhood.NameEn : null,
+                neighborhoodNameAm = u.Neighborhood != null ? u.Neighborhood.NameAm : null,
+                openCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && (i.Status == AddisHousing.Domain.Enums.InspectionStatus.Assigned || i.Status == AddisHousing.Domain.Enums.InspectionStatus.PendingAssignment)),
+                completedCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && i.Status == AddisHousing.Domain.Enums.InspectionStatus.Approved),
+                rejectedCount = _db.ListingInspections.Count(i => i.CheckerId == u.Id && i.Status == AddisHousing.Domain.Enums.InspectionStatus.Rejected)
+            })
+            .ToListAsync(cancellationToken);
+
+        var exact = activeCheckers
+            .Where(c => c.NeighborhoodId == listing.NeighborhoodId)
+            .OrderBy(c => c.openCount)
+            .ToList();
+
+        var nearby = exact.Count == 0
+            ? activeCheckers
+                .Where(c => c.NeighborhoodId.HasValue && nearbyIds.Contains(c.NeighborhoodId.Value))
+                .OrderBy(c => c.openCount)
+                .ToList()
+            : [];
+
+        return Ok(new { exactLocationCheckers = exact, nearbyLocationCheckers = nearby });
     }
 
     [HttpPost("checkers/{id:guid}/toggle-active")]

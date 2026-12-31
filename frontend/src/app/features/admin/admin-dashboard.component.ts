@@ -200,6 +200,12 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
               <input class="ah-input" type="email" name="newCheckerEmail" autocomplete="off" [(ngModel)]="checkerEmail" [placeholder]="'ADMIN_CHECKER.EMAIL' | translate" />
               <input class="ah-input" type="text" name="newCheckerPhone" autocomplete="off" [(ngModel)]="checkerPhone" [placeholder]="'ADMIN_CHECKER.PHONE' | translate" />
               <input class="ah-input" type="password" name="newCheckerPassword" autocomplete="new-password" [(ngModel)]="checkerPassword" [placeholder]="'ADMIN_CHECKER.PASSWORD' | translate" />
+              <select class="ah-input" name="newCheckerNeighborhood" [(ngModel)]="checkerNeighborhoodId">
+                <option [ngValue]="null">{{ auth.currentLang() === 'am' ? 'ቦታ ይምረጡ (አማራጭ)' : 'Select Location (optional)' }}</option>
+                @for (loc of locations(); track loc.id) {
+                  <option [ngValue]="loc.id">{{ auth.currentLang() === 'am' ? loc.nameAm : loc.nameEn }}</option>
+                }
+              </select>
               <button class="ah-btn ah-btn-primary" type="button" (click)="createChecker()">{{ 'ADMIN_CHECKER.CREATE_BTN' | translate }}</button>
             </form>
           </section>
@@ -215,6 +221,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                     <tr>
                       <th>{{ auth.currentLang() === 'am' ? 'ስም' : 'Name' }}</th>
                       <th>{{ auth.currentLang() === 'am' ? 'ኢሜይል' : 'Email' }}</th>
+                      <th>{{ auth.currentLang() === 'am' ? 'ቦታ' : 'Location' }}</th>
                       <th>{{ auth.currentLang() === 'am' ? 'ቤቶች' : 'Houses' }}</th>
                       <th>{{ auth.currentLang() === 'am' ? 'ሁኔታ' : 'Status' }}</th>
                       <th></th>
@@ -225,6 +232,14 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                       <tr>
                         <td>{{ c.fullName }}</td>
                         <td>{{ c.email }}</td>
+                        <td>
+                          <select class="ah-input" style="width:auto;padding:4px 8px;" [ngModel]="c.neighborhoodId ?? null" (ngModelChange)="updateCheckerLocation(c.id, $event)" aria-label="Checker location">
+                            <option [ngValue]="null">{{ auth.currentLang() === 'am' ? 'ያልተመደበ' : 'Unassigned' }}</option>
+                            @for (loc of locations(); track loc.id) {
+                              <option [ngValue]="loc.id">{{ auth.currentLang() === 'am' ? loc.nameAm : loc.nameEn }}</option>
+                            }
+                          </select>
+                        </td>
                         <td>{{ c.openCount + c.completedCount + c.rejectedCount }}</td>
                         <td><span class="ah-badge">{{ c.isActive !== false ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Not active') }}</span></td>
                         <td>
@@ -503,7 +518,21 @@ export class AdminDashboardComponent implements OnInit {
   });
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
   readonly openReports = signal<AdminReportQueueItem[]>([]);
-  readonly workload = signal<Array<{ id: string; fullName: string; email: string; isActive?: boolean; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+  readonly locations = signal<Array<{ id: number; nameEn: string; nameAm: string }>>([]);
+  readonly workload = signal<Array<{ id: string; fullName: string; email: string; isActive?: boolean; neighborhoodId?: number | null; neighborhoodNameEn?: string | null; neighborhoodNameAm?: string | null; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+  checkerNeighborhoodId: number | null = null;
+
+  updateCheckerLocation(checkerId: string, neighborhoodId: number | null): void {
+    this.msg.set('');
+    this.err.set('');
+    this.http.patch(`${this.base}/api/admin/checkers/${checkerId}/location`, { neighborhoodId }).subscribe({
+      next: () => {
+        this.msg.set(this.auth.currentLang() === 'am' ? 'የተቆጣጣሪው ቦታ ተዘምኗል።' : 'Checker location updated.');
+        this.loadDashboard();
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Could not update checker location.')
+    });
+  }
 
   toggleCheckerActive(c: { id: string; fullName: string; isActive?: boolean }): void {
     const action = c.isActive !== false ? 'deactivate' : 'reactivate';
@@ -543,6 +572,10 @@ export class AdminDashboardComponent implements OnInit {
   ngOnInit(): void {
     const initialSection = this.route.snapshot.data['section'] as AdminSection | undefined;
     if (initialSection) this.section.set(initialSection);
+    this.http.get<Array<{ id: number; nameEn: string; nameAm: string }>>(`${this.base}/api/reference-data/neighborhoods`).subscribe({
+      next: (locs) => this.locations.set(locs),
+      error: () => {}
+    });
     this.route.queryParamMap.subscribe((qp) => this.statusFilter.set(qp.get('status') ?? ''));
     this.loadDashboard();
     this.http.get<{ items: Array<{ id: string; createdAtUtc: string; actorName: string; action: string; reason?: string | null }> }>(`${this.base}/api/admin/audit-logs?page=1`).subscribe({

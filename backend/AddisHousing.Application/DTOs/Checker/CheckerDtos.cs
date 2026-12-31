@@ -20,6 +20,8 @@ public class CreateCheckerRequest
     [MinLength(8)]
     [MaxLength(128)]
     public string Password { get; set; } = string.Empty;
+
+    public int? NeighborhoodId { get; set; }
 }
 
 public class AssignCheckerRequest

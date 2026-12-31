@@ -43,6 +43,7 @@ public class CheckerService : ICheckerService
             VerificationStatus = VerificationStatus.Verified,
             PreferredLanguage = "en",
             IsActive = true,
+            NeighborhoodId = request.NeighborhoodId,
             CreatedAtUtc = now
         };
         checker.PasswordHash = _passwordHasher.HashPassword(checker, request.Password);

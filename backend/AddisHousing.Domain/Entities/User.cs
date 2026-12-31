@@ -23,5 +23,7 @@ public class User
     public bool IsEmailVerified { get; set; } = true;
     public bool IsPhoneVerified { get; set; } = true;
     public bool IsActive { get; set; } = true;
+    public int? NeighborhoodId { get; set; }
+    public Neighborhood? Neighborhood { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }

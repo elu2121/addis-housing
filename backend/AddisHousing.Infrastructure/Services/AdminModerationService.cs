@@ -37,7 +37,10 @@ public class AdminModerationService : IAdminModerationService
         var items = await _dbContext.Listings
             .AsNoTracking()
             .Include(x => x.Owner)
-            .Where(x => x.Status == ListingStatus.Pending || x.Status == ListingStatus.Suspended)
+            .Where(x => x.Status == ListingStatus.Pending
+                || x.Status == ListingStatus.Suspended
+                || x.Status == ListingStatus.Approved
+                || x.Status == ListingStatus.Rejected)
             .OrderByDescending(x => x.CreatedAtUtc)
             .Select(x => new AdminListingQueueItemDto
             {

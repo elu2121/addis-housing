@@ -11,6 +11,7 @@ import {
   AdminReportQueueItem,
   AdminVerificationQueueItem
 } from '../../core/models/verification-admin.models';
+import { AuthService } from '../../core/services/auth.service';
 import { AdminService } from '../../core/services/admin.service';
 
 type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifications' | 'users' | 'messages' | 'fees';
@@ -24,12 +25,14 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
       <main class="admin-main">
         <div class="hub-header">
           <div>
-            <h1>{{ 'PAGES.ADMIN_TITLE' | translate }}</h1>
-            <p class="subtitle">{{ 'PAGES.ADMIN_DESC' | translate }}</p>
+            <h1>{{ sectionTitle() }}</h1>
+            <p class="subtitle">{{ sectionSubtitle() }}</p>
           </div>
-          <button type="button" class="ah-btn ah-btn-outline" (click)="exportReportsCsv()">
-            Download Reports CSV
-          </button>
+          @if (section() === 'overview' || section() === 'reports') {
+            <button type="button" class="ah-btn ah-btn-outline" (click)="exportReportsCsv()">
+              Download Reports CSV
+            </button>
+          }
         </div>
 
         @if (msg()) { <div class="ok-msg">{{ msg() }}</div> }
@@ -39,71 +42,93 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
           @if (dashboard(); as d) {
             <div class="stats-grid">
               <a class="ah-card stat-card stat-link" routerLink="/admin/listings">
-                <span class="stat-label">{{ 'ADMIN.PENDING_LISTINGS' | translate }}</span>
+                <span class="stat-label">{{ auth.currentLang() === 'am' ? 'በመጠባበቅ ላይ ያሉ ቤቶች' : 'Pending Listings' }}</span>
                 <strong class="stat-val">{{ d.pendingListingsCount }}</strong>
+                <small class="muted">{{ auth.currentLang() === 'am' ? 'የአስተዳዳሪ እርምጃ የሚጠብቁ ቤቶች።' : 'Properties waiting for Admin action.' }}</small>
               </a>
               <a class="ah-card stat-card stat-link" routerLink="/admin/listings" [queryParams]="{ status: 'Suspended' }">
-                <span class="stat-label">{{ 'ADMIN.SUSPENDED_LISTINGS' | translate }}</span>
+                <span class="stat-label">{{ auth.currentLang() === 'am' ? 'የታገዱ ቤቶች' : 'Suspended Listings' }}</span>
                 <strong class="stat-val">{{ d.suspendedListingsCount }}</strong>
+                <small class="muted">{{ auth.currentLang() === 'am' ? 'ለጊዜው ከሕዝብ የተደበቁ ቤቶች።' : 'Properties temporarily hidden from the public.' }}</small>
               </a>
               <a class="ah-card stat-card stat-link" routerLink="/admin/verifications">
-                <span class="stat-label">{{ 'ADMIN.PENDING_VERIFICATIONS' | translate }}</span>
+                <span class="stat-label">{{ auth.currentLang() === 'am' ? 'የሚጠብቁ ማረጋገጫዎች' : 'Pending Verifications' }}</span>
                 <strong class="stat-val">{{ d.pendingVerificationsCount }}</strong>
+                <small class="muted">{{ auth.currentLang() === 'am' ? 'የመታወቂያ እና የቤት ቁጥር ማረጋገጫ የሚጠብቁ።' : 'Users waiting for National ID and house number verification.' }}</small>
               </a>
               <a class="ah-card stat-card stat-link" routerLink="/admin/reports">
-                <span class="stat-label">{{ 'ADMIN.OPEN_REPORTS' | translate }}</span>
+                <span class="stat-label">{{ auth.currentLang() === 'am' ? 'ክፍት ቅሬታዎች' : 'Open Complaints' }}</span>
                 <strong class="stat-val">{{ d.openReportsCount }}</strong>
-              </a>
-              <a class="ah-card stat-card stat-link" routerLink="/admin/registry">
-                <span class="stat-label">Pending Registry Checks</span>
-                <strong class="stat-val">{{ d.pendingRegistryChecksCount ?? 0 }}</strong>
-              </a>
-              <a class="ah-card stat-card stat-link" routerLink="/admin/assign-checker">
-                <span class="stat-label">Waiting for Checker</span>
-                <strong class="stat-val">{{ d.waitingForCheckerAssignmentCount ?? 0 }}</strong>
-              </a>
-              <a class="ah-card stat-card stat-link" routerLink="/admin/listings">
-                <span class="stat-label">Awaiting Final Approval</span>
-                <strong class="stat-val">{{ d.inspectionsAwaitingApprovalCount ?? 0 }}</strong>
+                <small class="muted">{{ auth.currentLang() === 'am' ? 'የአስተዳዳሪ ግምገማ የሚጠብቁ ቅሬታዎች።' : 'User and Checker problems awaiting Admin review.' }}</small>
               </a>
             </div>
+
+            <div class="admin-grid" style="margin-top: var(--ah-space-4);">
+              <section class="ah-card">
+                <h2 style="margin-top:0;">{{ auth.currentLang() === 'am' ? 'ቅድሚያ የሚሰጣቸው ስራዎች' : 'Priority Tasks' }}</h2>
+                <p class="muted" style="margin-bottom:12px;">{{ auth.currentLang() === 'am' ? 'ትኩረትዎን የሚሹ ስራዎች።' : 'Work that needs your attention.' }}</p>
+                @if (priorityTasks().length === 0) {
+                  <p class="muted">{{ auth.currentLang() === 'am' ? 'በጣም ጥሩ! በአሁኑ ጊዜ አስቸኳይ ስራ የለም።' : 'Great! There are no urgent tasks right now.' }}</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table>
+                      <tbody>
+                        @for (t of priorityTasks(); track t.route + t.label) {
+                          <tr>
+                            <td><strong>{{ t.label }}</strong></td>
+                            <td><span class="ah-badge">{{ t.count }}</span></td>
+                            <td><a class="ah-btn ah-btn-outline" [routerLink]="t.route" [queryParams]="t.queryParams || null">{{ auth.currentLang() === 'am' ? 'ክፈት' : 'Open' }}</a></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              <section class="ah-card">
+                <h2 style="margin-top:0;">{{ auth.currentLang() === 'am' ? 'የቅርብ ጊዜ እንቅስቃሴ' : 'Recent Activity' }}</h2>
+                <p class="muted" style="margin-bottom:12px;">{{ auth.currentLang() === 'am' ? 'በአዲስ ሀውሲንግ ላይ የተከናወኑ የቅርብ ጊዜ ተግባራት።' : 'See the latest actions performed on Addis Housing.' }}</p>
+                @if (recentActivity().length === 0) {
+                  <p class="muted">{{ auth.currentLang() === 'am' ? 'እስካሁን የተመዘገበ እንቅስቃሴ የለም።' : 'No recent activity recorded yet.' }}</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table>
+                      <tbody>
+                        @for (a of recentActivity(); track a.id) {
+                          <tr>
+                            <td>
+                              <span class="ah-badge">{{ a.action }}</span>
+                              <div class="muted" style="font-size:0.8rem;">{{ a.actorName }} · {{ a.createdAtUtc | date:'short' }}</div>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+            </div>
           }
-          <div class="ah-card">
-            <h2>Quick Controls</h2>
-            <p class="muted">Use the left sidebar to publish listings, manage checkers, review seeker reports, verify IDs, answer contact messages, and view fee settings.</p>
-          </div>
+
+          <section class="ah-card" style="margin-top: var(--ah-space-4);">
+            <h2 style="margin-top:0;">{{ auth.currentLang() === 'am' ? 'ፈጣን ተግባራት' : 'Quick Actions' }}</h2>
+            <p class="muted" style="margin-bottom:12px;">{{ auth.currentLang() === 'am' ? 'በተደጋጋሚ የሚጠቀሙባቸውን ገጾች በፍጥነት ይክፈቱ።' : 'Quickly open frequently used Admin tasks.' }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a class="ah-btn ah-btn-primary" routerLink="/admin/listings">{{ auth.currentLang() === 'am' ? 'ዝርዝሮችን ገምግም' : 'Review Listings' }}</a>
+              <a class="ah-btn ah-btn-outline" routerLink="/admin/registry">{{ auth.currentLang() === 'am' ? 'መዝገብ ፈትሽ' : 'Check Registry' }}</a>
+              <a class="ah-btn ah-btn-outline" routerLink="/admin/assign-checker">{{ auth.currentLang() === 'am' ? 'ተቆጣጣሪ መድብ' : 'Assign Checker' }}</a>
+              <a class="ah-btn ah-btn-outline" routerLink="/admin/verifications">{{ auth.currentLang() === 'am' ? 'ማረጋገጫዎች' : 'Review Verifications' }}</a>
+              <a class="ah-btn ah-btn-outline" routerLink="/admin/reports">{{ auth.currentLang() === 'am' ? 'ቅሬታዎች' : 'Review Complaints' }}</a>
+              <a class="ah-btn ah-btn-outline" routerLink="/admin/checkers">{{ auth.currentLang() === 'am' ? 'ተቆጣጣሪዎችን አስተዳድር' : 'Manage Checkers' }}</a>
+            </div>
+          </section>
         }
 
         @if (section() === 'listings') {
-          <div class="admin-grid">
-            <section class="ah-card form-card">
-              <h2>{{ 'ADMIN.MODERATE_LISTING' | translate }}</h2>
-              <input class="ah-input" type="text" [(ngModel)]="listingId" placeholder="Listing ID (GUID)" />
-              <select class="ah-input" [(ngModel)]="listingAction">
-                <option value="Approve">Approve & Publish</option>
-                <option value="Reject">Reject</option>
-                <option value="Suspend">Suspend</option>
-                <option value="Restore">Restore</option>
-              </select>
-              <input class="ah-input" type="text" [(ngModel)]="listingReason" placeholder="Reason (required for Reject/Suspend)" />
-              <button class="ah-btn ah-btn-primary" type="button" (click)="moderateListing()">{{ 'COMMON.SUBMIT' | translate }}</button>
-            </section>
-
-            <section class="ah-card form-card">
-              <h2>{{ 'ADMIN.ASSIGN_TIER' | translate }}</h2>
-              <input class="ah-input" type="text" [(ngModel)]="tierListingId" placeholder="Listing ID (GUID)" />
-              <select class="ah-input" [(ngModel)]="tierValue">
-                <option value="Free">Free</option>
-                <option value="Featured">Featured</option>
-                <option value="Premium">Premium</option>
-              </select>
-              <button class="ah-btn ah-btn-primary" type="button" (click)="assignTier()">{{ 'COMMON.SAVE' | translate }}</button>
-            </section>
-          </div>
-
           <section class="ah-card queue-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <h2 style="margin:0;">{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
+              <h2 style="margin:0;">{{ auth.currentLang() === 'am' ? 'ዝርዝሮች እና ማተም' : 'Listings & Publish' }}</h2>
               @if (statusFilter()) {
                 <span style="display:inline-flex;align-items:center;gap:6px;">
                   <span class="ah-badge">Filter: {{ statusFilter() }}</span>
@@ -141,7 +166,23 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                         <td><span class="ah-badge">{{ item.status }}</span></td>
                         <td><span class="ah-badge">{{ (item.isPaid ? 'OWNER_FLOW.PAID' : 'OWNER_FLOW.UNPAID') | translate }}</span></td>
                         <td><span class="ah-badge">{{ item.inspectionStatus || 'None' }}</span></td>
-                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.id)">{{ 'ADMIN.SELECT' | translate }}</button></td>
+                        <td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                          <select class="ah-input" style="width:auto;padding:4px 8px;" [ngModel]="item.tier" (ngModelChange)="changeRowTier(item.id, $event)" aria-label="Listing tier">
+                            <option value="Free">Free</option>
+                            <option value="Featured">Featured</option>
+                            <option value="Premium">Premium</option>
+                          </select>
+                          @if (item.status === 'Pending') {
+                            <button class="ah-btn ah-btn-primary" type="button" (click)="quickModerate(item.id, 'Approve')">Publish</button>
+                            <button class="ah-btn ah-btn-outline" type="button" (click)="quickModerate(item.id, 'Reject')">Reject</button>
+                          }
+                          @if (item.status === 'Approved') {
+                            <button class="ah-btn ah-btn-outline" type="button" (click)="quickModerate(item.id, 'Suspend')">Stop showing</button>
+                          }
+                          @if (item.status === 'Suspended') {
+                            <button class="ah-btn ah-btn-primary" type="button" (click)="quickModerate(item.id, 'Restore')">Restore</button>
+                          }
+                        </td>
                       </tr>
                     }
                   </tbody>
@@ -152,46 +193,42 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
         }
 
         @if (section() === 'checkers') {
-          <div class="admin-grid">
-            <section class="ah-card form-card">
-              <h2>{{ 'ADMIN_CHECKER.CREATE_TITLE' | translate }}</h2>
-              <input class="ah-input" type="text" [(ngModel)]="checkerName" [placeholder]="'ADMIN_CHECKER.FULL_NAME' | translate" />
-              <input class="ah-input" type="email" [(ngModel)]="checkerEmail" [placeholder]="'ADMIN_CHECKER.EMAIL' | translate" />
-              <input class="ah-input" type="text" [(ngModel)]="checkerPhone" [placeholder]="'ADMIN_CHECKER.PHONE' | translate" />
-              <input class="ah-input" type="password" [(ngModel)]="checkerPassword" [placeholder]="'ADMIN_CHECKER.PASSWORD' | translate" />
+          <section class="ah-card form-card">
+            <h2>{{ 'ADMIN_CHECKER.CREATE_TITLE' | translate }}</h2>
+            <form autocomplete="off" style="display:contents;">
+              <input class="ah-input" type="text" name="newCheckerName" autocomplete="off" [(ngModel)]="checkerName" [placeholder]="'ADMIN_CHECKER.FULL_NAME' | translate" />
+              <input class="ah-input" type="email" name="newCheckerEmail" autocomplete="off" [(ngModel)]="checkerEmail" [placeholder]="'ADMIN_CHECKER.EMAIL' | translate" />
+              <input class="ah-input" type="text" name="newCheckerPhone" autocomplete="off" [(ngModel)]="checkerPhone" [placeholder]="'ADMIN_CHECKER.PHONE' | translate" />
+              <input class="ah-input" type="password" name="newCheckerPassword" autocomplete="new-password" [(ngModel)]="checkerPassword" [placeholder]="'ADMIN_CHECKER.PASSWORD' | translate" />
               <button class="ah-btn ah-btn-primary" type="button" (click)="createChecker()">{{ 'ADMIN_CHECKER.CREATE_BTN' | translate }}</button>
-            </section>
-
-            <section class="ah-card form-card">
-              <h2>{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</h2>
-              <input class="ah-input" type="text" [(ngModel)]="assignListingId" placeholder="Listing ID (GUID)" />
-              <input class="ah-input" type="text" [(ngModel)]="assignCheckerId" [placeholder]="'ADMIN_CHECKER.ASSIGN_PLACEHOLDER' | translate" />
-              <button class="ah-btn ah-btn-primary" type="button" (click)="assignChecker()">{{ 'ADMIN_CHECKER.ASSIGN_BTN' | translate }}</button>
-            </section>
-          </div>
+            </form>
+          </section>
 
           <section class="ah-card queue-card">
-            <h2>Checker Workload</h2>
+            <h2>{{ auth.currentLang() === 'am' ? 'ተቆጣጣሪዎች' : 'Checkers' }}</h2>
             @if (workload().length === 0) {
-              <p class="muted">No checker accounts created yet.</p>
+              <p class="muted">{{ auth.currentLang() === 'am' ? 'እስካሁን ምንም ተቆጣጣሪ አልተፈጠረም።' : 'No checker accounts created yet.' }}</p>
             } @else {
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>Name</th><th>Email</th><th>Status</th><th>Open</th><th>Completed</th><th>Rejected</th><th></th></tr>
+                    <tr>
+                      <th>{{ auth.currentLang() === 'am' ? 'ስም' : 'Name' }}</th>
+                      <th>{{ auth.currentLang() === 'am' ? 'ኢሜይል' : 'Email' }}</th>
+                      <th>{{ auth.currentLang() === 'am' ? 'ቤቶች' : 'Houses' }}</th>
+                      <th>{{ auth.currentLang() === 'am' ? 'ሁኔታ' : 'Status' }}</th>
+                      <th></th>
+                    </tr>
                   </thead>
                   <tbody>
                     @for (c of workload(); track c.id) {
                       <tr>
                         <td>{{ c.fullName }}</td>
                         <td>{{ c.email }}</td>
-                        <td><span class="ah-badge">{{ c.isActive !== false ? 'Active' : 'Inactive' }}</span></td>
-                        <td>{{ c.openCount }}</td>
-                        <td>{{ c.completedCount }}</td>
-                        <td>{{ c.rejectedCount }}</td>
-                        <td style="display:flex;gap:6px;">
-                          <button class="ah-btn ah-btn-outline" type="button" (click)="assignCheckerId = c.id">Select</button>
-                          <button class="ah-btn ah-btn-outline" type="button" (click)="toggleCheckerActive(c)">{{ c.isActive !== false ? 'Deactivate' : 'Reactivate' }}</button>
+                        <td>{{ c.openCount + c.completedCount + c.rejectedCount }}</td>
+                        <td><span class="ah-badge">{{ c.isActive !== false ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Not active') }}</span></td>
+                        <td>
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="toggleCheckerActive(c)">{{ c.isActive !== false ? (auth.currentLang() === 'am' ? 'አጥፋ' : 'Turn off') : (auth.currentLang() === 'am' ? 'አብራ' : 'Turn on') }}</button>
                         </td>
                       </tr>
                     }
@@ -366,13 +403,57 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
   `]
 })
 export class AdminDashboardComponent implements OnInit {
+  protected readonly auth = inject(AuthService);
   private readonly adminService = inject(AdminService);
   private readonly http = inject(HttpClient);
   private readonly base = API_CONFIG.baseUrl;
 
   readonly section = signal<AdminSection>('overview');
+  readonly sectionTitle = computed(() => {
+    const am = this.auth.currentLang() === 'am';
+    switch (this.section()) {
+      case 'listings': return am ? 'ዝርዝሮች እና ማተም' : 'Listings & Publish';
+      case 'checkers': return am ? 'ተቆጣጣሪዎችን አስተዳድር' : 'Manage Checkers';
+      case 'reports': return am ? 'ቅሬታዎች' : 'Complaints';
+      case 'verifications': return am ? 'ማረጋገጫዎች' : 'Verifications';
+      case 'users': return am ? 'ተጠቃሚዎች' : 'Users';
+      case 'fees': return am ? 'ክፍያዎች እና ዋጋ' : 'Fees & Pricing';
+      case 'messages': return am ? 'መልዕክቶች' : 'Messages';
+      default: return am ? 'ዳሽቦርድ' : 'Dashboard';
+    }
+  });
+  readonly sectionSubtitle = computed(() => {
+    const am = this.auth.currentLang() === 'am';
+    switch (this.section()) {
+      case 'listings': return am ? 'ቤቶችን ይገምግሙ፣ ያትሙ ወይም ያቁሙ።' : 'Review, publish, reject, or stop showing listings.';
+      case 'checkers': return am ? 'የተቆጣጣሪ መለያዎችን ይፍጠሩ እና ያስተዳድሩ።' : 'Create checker accounts and turn them on or off.';
+      case 'reports': return am ? 'የቀረቡ ቅሬታዎችን ይመልከቱ እና ሁኔታቸውን ያዘምኑ።' : 'Review seeker complaints and update their status.';
+      case 'verifications': return am ? 'የተጠቃሚ ማንነት ማረጋገጫ ጥያቄዎችን ይገምግሙ።' : 'Approve or reject user identity verification requests.';
+      case 'users': return am ? 'የተጠቃሚ መለያዎችን ያስተዳድሩ።' : 'Manage user accounts on the platform.';
+      case 'fees': return am ? 'የማስታወቂያ ክፍያዎችን እና የዋጋ ገደቦችን ያዘጋጁ።' : 'Update posting fees and price check limits.';
+      default: return am ? 'የአዲስ ሀውሲንግ እንቅስቃሴን ይከታተሉ እና ትኩረት የሚሹ ስራዎችን ያስተዳድሩ።' : 'Monitor Addis Housing activity and manage tasks that need your attention.';
+    }
+  });
   private readonly route = inject(ActivatedRoute);
   readonly dashboard = signal<AdminDashboard | null>(null);
+  readonly recentActivity = signal<Array<{ id: string; createdAtUtc: string; actorName: string; action: string; reason?: string | null }>>([]);
+  readonly priorityTasks = computed(() => {
+    const d = this.dashboard();
+    if (!d) return [];
+    const am = this.auth.currentLang() === 'am';
+    const tasks: Array<{ label: string; count: number; route: string; queryParams?: Record<string, string> }> = [];
+    if ((d.pendingRegistryChecksCount ?? 0) > 0)
+      tasks.push({ label: am ? 'የመዝገብ ምርመራ የሚጠብቁ' : 'Registry checks awaiting action', count: d.pendingRegistryChecksCount!, route: '/admin/registry' });
+    if ((d.waitingForCheckerAssignmentCount ?? 0) > 0)
+      tasks.push({ label: am ? 'ተቆጣጣሪ ምደባ የሚጠብቁ' : 'Waiting for checker assignment', count: d.waitingForCheckerAssignmentCount!, route: '/admin/assign-checker' });
+    if ((d.inspectionsAwaitingApprovalCount ?? 0) > 0)
+      tasks.push({ label: am ? 'የመጨረሻ ማጽደቅ የሚጠብቁ' : 'Completed inspections awaiting approval', count: d.inspectionsAwaitingApprovalCount!, route: '/admin/listings' });
+    if (d.pendingVerificationsCount > 0)
+      tasks.push({ label: am ? 'የማንነት ማረጋገጫ የሚጠብቁ' : 'Pending identity verifications', count: d.pendingVerificationsCount, route: '/admin/verifications' });
+    if (d.openReportsCount > 0)
+      tasks.push({ label: am ? 'ክፍት ቅሬታዎች' : 'Open complaints', count: d.openReportsCount, route: '/admin/reports' });
+    return tasks;
+  });
   readonly statusFilter = signal('');
   readonly listingTab = signal<'ready' | 'rejected' | 'published'>('ready');
   readonly pendingListings = signal<AdminListingQueueItem[]>([]);
@@ -441,6 +522,41 @@ export class AdminDashboardComponent implements OnInit {
     if (initialSection) this.section.set(initialSection);
     this.route.queryParamMap.subscribe((qp) => this.statusFilter.set(qp.get('status') ?? ''));
     this.loadDashboard();
+    this.http.get<{ items: Array<{ id: string; createdAtUtc: string; actorName: string; action: string; reason?: string | null }> }>(`${this.base}/api/admin/audit-logs?page=1`).subscribe({
+      next: (res) => this.recentActivity.set((res.items ?? []).slice(0, 6)),
+      error: () => this.recentActivity.set([])
+    });
+  }
+
+  quickModerate(id: string, action: 'Approve' | 'Reject' | 'Suspend' | 'Restore'): void {
+    let reason: string | undefined;
+    if (action === 'Reject' || action === 'Suspend') {
+      const promptText = action === 'Reject' ? 'Reason for rejecting:' : 'Reason for stopping this listing:';
+      const entered = prompt(promptText);
+      if (!entered || !entered.trim()) return;
+      reason = entered.trim();
+    }
+    this.msg.set('');
+    this.err.set('');
+    this.adminService.moderateListing(id, action, reason).subscribe({
+      next: () => {
+        this.msg.set(`Listing updated (${action}).`);
+        this.loadDashboard();
+      },
+      error: (e) => this.err.set(e?.error?.detail || 'Could not update listing.')
+    });
+  }
+
+  changeRowTier(id: string, tier: 'Free' | 'Featured' | 'Premium'): void {
+    this.msg.set('');
+    this.err.set('');
+    this.adminService.assignTier(id, tier).subscribe({
+      next: () => {
+        this.msg.set(`Tier updated to ${tier}.`);
+        this.loadDashboard();
+      },
+      error: (e: { error?: { detail?: string } }) => this.err.set(e?.error?.detail || 'Could not update tier.')
+    });
   }
 
   updateReportStatus(reportId: string, status: 'Reviewed' | 'Resolved' | 'Rejected'): void {

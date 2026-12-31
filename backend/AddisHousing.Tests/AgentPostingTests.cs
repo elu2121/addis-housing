@@ -242,6 +242,40 @@ public class AgentPostingTests
         Assert.False(missingHouse.Succeeded);
     }
 
+    [Fact]
+    public async Task AgentRegistry_NotFound_CreatesOwnerNotification()
+    {
+        using var db = CreateDb();
+        var (owner, _, listing) = SeedBase(db, PosterType.Agent, isPaid: true, registryStatus: RegistryStatus.None, houseNumber: "H-999");
+        var svc = new SimulatedRegistryService(db);
+
+        var res = await svc.CheckListingAsync(listing.Id);
+
+        Assert.True(res.Succeeded);
+        Assert.Equal("NotFound", res.Data!.Status);
+        Assert.True(await db.Notifications.AnyAsync(n => n.UserId == owner.Id && n.Type == "RegistryCheckFailed"));
+    }
+
+    [Fact]
+    public async Task AdminDashboard_ReturnsRealWorkflowCounts()
+    {
+        using var db = CreateDb();
+        var (_, _, l1) = SeedBase(db, PosterType.Owner, isPaid: true, registryStatus: RegistryStatus.None);
+        var (_, _, l2) = SeedBase(db, PosterType.Owner, isPaid: true, registryStatus: RegistryStatus.Match);
+        l2.AssignedCheckerId = null;
+        var (_, _, l3) = SeedBase(db, PosterType.Owner, isPaid: true, registryStatus: RegistryStatus.Match);
+        l3.InspectionStatus = InspectionStatus.Approved;
+        await db.SaveChangesAsync();
+
+        var adminSvc = new AdminModerationService(db);
+        var res = await adminSvc.GetDashboardAsync();
+
+        Assert.True(res.Succeeded);
+        Assert.Equal(1, res.Data!.PendingRegistryChecksCount);
+        Assert.Equal(2, res.Data.WaitingForCheckerAssignmentCount);
+        Assert.Equal(1, res.Data.InspectionsAwaitingApprovalCount);
+    }
+
     private sealed class FakeHostEnvironment : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = "Testing";

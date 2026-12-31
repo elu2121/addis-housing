@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -102,8 +102,16 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
           </div>
 
           <section class="ah-card queue-card">
-            <h2>{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
-            @if (pendingListings().length === 0) {
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h2 style="margin:0;">{{ 'ADMIN.LISTING_QUEUE' | translate }}</h2>
+              @if (statusFilter()) {
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="ah-badge">Filter: {{ statusFilter() }}</span>
+                  <button class="ah-btn ah-btn-outline" type="button" (click)="statusFilter.set('')">Clear filter</button>
+                </span>
+              }
+            </div>
+            @if (filteredListings().length === 0) {
               <p class="muted">{{ 'ADMIN.EMPTY_QUEUE' | translate }}</p>
             } @else {
               <div class="table-wrap">
@@ -119,7 +127,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                     </tr>
                   </thead>
                   <tbody>
-                    @for (item of pendingListings(); track item.id) {
+                    @for (item of filteredListings(); track item.id) {
                       <tr>
                         <td>{{ item.title }}</td>
                         <td>{{ item.posterType }}</td>
@@ -206,7 +214,12 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                         <td>{{ item.reason }}</td>
                         <td><span class="ah-badge">{{ item.status }}</span></td>
                         <td>{{ item.createdAtUtc | date:'mediumDate' }}</td>
-                        <td><button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.listingId); section.set('listings')">Moderate</button></td>
+                        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="updateReportStatus(item.id, 'Reviewed')">Reviewed</button>
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="updateReportStatus(item.id, 'Resolved')">Resolved</button>
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="updateReportStatus(item.id, 'Rejected')">Rejected</button>
+                          <button class="ah-btn ah-btn-outline" type="button" (click)="selectListing(item.listingId); section.set('listings')">Moderate</button>
+                        </td>
                       </tr>
                     }
                   </tbody>
@@ -353,7 +366,13 @@ export class AdminDashboardComponent implements OnInit {
   readonly section = signal<AdminSection>('overview');
   private readonly route = inject(ActivatedRoute);
   readonly dashboard = signal<AdminDashboard | null>(null);
+  readonly statusFilter = signal('');
   readonly pendingListings = signal<AdminListingQueueItem[]>([]);
+  readonly filteredListings = computed(() => {
+    const f = this.statusFilter().trim().toLowerCase();
+    if (!f) return this.pendingListings();
+    return this.pendingListings().filter((x) => x.status.toLowerCase() === f);
+  });
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
   readonly openReports = signal<AdminReportQueueItem[]>([]);
   readonly workload = signal<Array<{ id: string; fullName: string; email: string; isActive?: boolean; openCount: number; completedCount: number; rejectedCount: number }>>([]);
@@ -396,7 +415,20 @@ export class AdminDashboardComponent implements OnInit {
   ngOnInit(): void {
     const initialSection = this.route.snapshot.data['section'] as AdminSection | undefined;
     if (initialSection) this.section.set(initialSection);
+    this.route.queryParamMap.subscribe((qp) => this.statusFilter.set(qp.get('status') ?? ''));
     this.loadDashboard();
+  }
+
+  updateReportStatus(reportId: string, status: 'Reviewed' | 'Resolved' | 'Rejected'): void {
+    this.msg.set('');
+    this.err.set('');
+    this.http.patch(`${this.base}/api/admin/reports/${reportId}/status`, { status }).subscribe({
+      next: () => {
+        this.msg.set(`Report marked as ${status}.`);
+        this.loadDashboard();
+      },
+      error: (e) => this.err.set(e?.error?.detail || `Could not mark report as ${status}.`)
+    });
   }
 
   loadDashboard(): void {

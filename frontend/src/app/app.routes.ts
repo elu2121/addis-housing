@@ -160,18 +160,18 @@ export const routes: Routes = [
       titleKey: 'NAV.ADMIN',
       items: [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
-        { labelKey: 'REGISTRY.TITLE', route: '/admin/registry' },
-        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
-        { labelKey: 'ADMIN_NAV.ASSIGN_CHECKER', route: '/admin/assign-checker' },
-        { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings' },
-        { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports' },
-        { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications' },
-        { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
-        { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
-        { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments' },
-        { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices' },
-        { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations' },
-        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
+        { labelKey: 'REGISTRY.TITLE', route: '/admin/registry', group: 'House approval' },
+        { labelKey: 'ADMIN_NAV.ASSIGN_CHECKER', route: '/admin/assign-checker', group: 'House approval' },
+        { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings', group: 'House approval' },
+        { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users', group: 'People' },
+        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers', group: 'People' },
+        { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications', group: 'People' },
+        { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations', group: 'People' },
+        { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees', group: 'Money' },
+        { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments', group: 'Money' },
+        { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices', group: 'Money' },
+        { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports', group: 'Problems' },
+        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics', group: 'Problems' }
       ] as PortalNavItem[]
     },
     children: [

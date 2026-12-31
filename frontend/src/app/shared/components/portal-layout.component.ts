@@ -8,6 +8,7 @@ export interface PortalNavItem {
   labelKey: string;
   route: string;
   exact?: boolean;
+  group?: string;
 }
 
 @Component({
@@ -20,7 +21,10 @@ export interface PortalNavItem {
         <aside class="portal-sidebar ah-card" aria-label="Role navigation">
           <div class="sidebar-title">{{ resolvedTitle() | translate }}</div>
           <nav class="sidebar-nav">
-            @for (item of resolvedItems(); track item.route) {
+            @for (item of resolvedItems(); track item.route; let i = $index) {
+              @if (item.group && (i === 0 || resolvedItems()[i - 1].group !== item.group)) {
+                <div class="sidebar-group">{{ item.group }}</div>
+              }
               <a [routerLink]="item.route"
                  routerLinkActive="active"
                  [routerLinkActiveOptions]="{ exact: !!item.exact }"
@@ -45,6 +49,7 @@ export interface PortalNavItem {
     .portal-shell.collapsed { grid-template-columns: 1fr; }
     .portal-sidebar { position: sticky; top: 76px; padding: var(--ah-space-3); }
     .sidebar-title { font-weight: 700; font-size: 0.95rem; margin-bottom: var(--ah-space-3); color: var(--ah-primary); }
+    .sidebar-group { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ah-text-muted); padding: 10px 12px 2px; }
     .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
     .sidebar-nav a { display: flex; align-items: center; justify-content: space-between; gap: var(--ah-space-2); padding: 8px 12px; border-radius: var(--ah-radius-sm); text-decoration: none; color: var(--ah-text); font-weight: 500; font-size: 0.92rem; }
     .sidebar-nav a:hover { background: var(--ah-surface-2, rgba(0,0,0,0.04)); }

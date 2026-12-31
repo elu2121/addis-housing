@@ -23,19 +23,27 @@ public class RegistryController : ControllerBase
     {
         var items = await db.Listings
             .AsNoTracking()
+            .Include(x => x.Owner)
+            .Include(x => x.Neighborhood)
             .Where(x => x.IsPaid)
             .OrderByDescending(x => x.UpdatedAtUtc)
             .Select(x => new
             {
                 x.Id,
                 x.Title,
-                x.OwnerFullName,
-                x.OwnerNationalIdLast4,
+                x.Description,
+                Purpose = x.Purpose.ToString(),
+                Neighborhood = x.Neighborhood.NameEn,
+                PosterType = x.Owner.IsTrustedOrganization ? "TrustedOrganization" : x.PosterType.ToString(),
+                IsTrustedOrganization = x.Owner.IsTrustedOrganization,
+                OwnerFullName = x.PosterType == AddisHousing.Domain.Enums.PosterType.Agent ? null : x.OwnerFullName,
+                OwnerNationalIdLast4 = x.PosterType == AddisHousing.Domain.Enums.PosterType.Agent ? null : x.OwnerNationalIdLast4,
                 x.HouseNumber,
                 RegistryStatus = x.RegistryStatus.ToString(),
                 x.RegistryResultNote,
                 x.RegistryRequestedAtUtc,
                 x.RegistryRespondedAtUtc,
+                x.CreatedAtUtc,
                 Status = x.Status.ToString()
             })
             .ToListAsync(cancellationToken);

@@ -63,7 +63,8 @@
     "SEND_GROUP": "Send to selected"
   },
   "ADMIN_NAV": {
-    "CHECKERS": "Assign Checker",
+    "CHECKERS": "Manage Checkers",
+    "ASSIGN_CHECKER": "Assign Checker",
     "LISTINGS": "Listings & Publish",
     "REPORTS": "Reports",
     "VERIFICATIONS": "Verifications",
@@ -197,7 +198,7 @@
     "HOME_TITLE": "Browse Addis Ababa Listings",
     "HOME_DESC": "Search and filter approved housing listings in Addis Ababa.",
     "LOGIN_TITLE": "Log In",
-    "LOGIN_DESC": "Sign in to manage listings, Housing Needs, or inquiries.",
+    "LOGIN_DESC": "Sign in to manage listings, Housing Needs, or requests.",
     "REGISTER_TITLE": "Create Account",
     "REGISTER_DESC": "Register as a Seeker, Owner, or both.",
     "PROFILE_TITLE": "My Profile",
@@ -305,12 +306,12 @@
     "TotalForSale": "for sale"
   },
   "INQUIRY": {
-    "TITLE": "Send Inquiry",
+    "TITLE": "Ask Request",
     "MOVE_IN_DATE": "Intended Move-In Date",
     "OCCUPANTS": "Number of Occupants",
     "DURATION": "Intended Duration",
     "BUDGET_CONFIRMED": "I confirm my budget matches this listing",
-    "SUBMIT": "Send Inquiry"
+    "SUBMIT": "Ask Request"
   },
   "SEEKER": {
     "NEW_NEED": "New Housing Need",
@@ -326,8 +327,8 @@
     "MATCH_FOUND": "New Match Found",
     "NO_MATCHES": "No match alerts yet.",
     "VIEW_LISTING": "View Listing",
-    "MY_INQUIRIES": "My Inquiries",
-    "NO_INQUIRIES": "No inquiries yet.",
+    "MY_INQUIRIES": "My Requests",
+    "NO_INQUIRIES": "No requests yet.",
     "FAVORITES": "Favorites",
     "NO_FAVORITES": "No saved favorites yet."
   },
@@ -346,8 +347,8 @@
     "AVAILABLE_FROM": "Available From",
     "POSTER_TYPE": "Poster Type",
     "PHOTOS": "Photos (1-10, JPEG/PNG/WebP)",
-    "INQUIRIES": "Inquiries",
-    "INQUIRIES_COMPARE": "Compare Inquiries",
+    "INQUIRIES": "Requests",
+    "INQUIRIES_COMPARE": "Compare Requests",
     "CONTACT_HIDDEN": "Contact details hidden until Shortlisted, Contacted, or Selected."
   },
   "VERIFICATION": {

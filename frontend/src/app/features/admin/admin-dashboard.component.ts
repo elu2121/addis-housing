@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { API_CONFIG } from '../../core/config/api.config';
 import {
@@ -18,23 +18,9 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslatePipe],
+  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
   template: `
     <div class="admin-shell">
-      <aside class="ah-card admin-sidebar">
-        <div class="sidebar-title">{{ 'PAGES.ADMIN_TITLE' | translate }}</div>
-        <nav class="sidebar-nav" aria-label="Admin sections">
-          <button type="button" [class.active]="section() === 'overview'" (click)="section.set('overview')">Overview</button>
-          <button type="button" [class.active]="section() === 'listings'" (click)="section.set('listings')">Listings & Publish</button>
-          <button type="button" [class.active]="section() === 'checkers'" (click)="section.set('checkers')">Manage Checkers</button>
-          <button type="button" [class.active]="section() === 'reports'" (click)="section.set('reports')">Reports & Export</button>
-          <button type="button" [class.active]="section() === 'verifications'" (click)="section.set('verifications')">Verifications</button>
-          <button type="button" [class.active]="section() === 'users'" (click)="section.set('users')">Users</button>
-          <button type="button" [class.active]="section() === 'messages'" (click)="section.set('messages')">Messages</button>
-          <button type="button" [class.active]="section() === 'fees'" (click)="section.set('fees')">Fees & Pricing</button>
-        </nav>
-      </aside>
-
       <main class="admin-main">
         <div class="hub-header">
           <div>
@@ -52,10 +38,22 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
         @if (section() === 'overview') {
           @if (dashboard(); as d) {
             <div class="stats-grid">
-              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.PENDING_LISTINGS' | translate }}</span><strong class="stat-val">{{ d.pendingListingsCount }}</strong></div>
-              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.SUSPENDED_LISTINGS' | translate }}</span><strong class="stat-val">{{ d.suspendedListingsCount }}</strong></div>
-              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.PENDING_VERIFICATIONS' | translate }}</span><strong class="stat-val">{{ d.pendingVerificationsCount }}</strong></div>
-              <div class="ah-card stat-card"><span class="stat-label">{{ 'ADMIN.OPEN_REPORTS' | translate }}</span><strong class="stat-val">{{ d.openReportsCount }}</strong></div>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/listings">
+                <span class="stat-label">{{ 'ADMIN.PENDING_LISTINGS' | translate }}</span>
+                <strong class="stat-val">{{ d.pendingListingsCount }}</strong>
+              </a>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/listings" [queryParams]="{ status: 'Suspended' }">
+                <span class="stat-label">{{ 'ADMIN.SUSPENDED_LISTINGS' | translate }}</span>
+                <strong class="stat-val">{{ d.suspendedListingsCount }}</strong>
+              </a>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/verifications">
+                <span class="stat-label">{{ 'ADMIN.PENDING_VERIFICATIONS' | translate }}</span>
+                <strong class="stat-val">{{ d.pendingVerificationsCount }}</strong>
+              </a>
+              <a class="ah-card stat-card stat-link" routerLink="/admin/reports">
+                <span class="stat-label">{{ 'ADMIN.OPEN_REPORTS' | translate }}</span>
+                <strong class="stat-val">{{ d.openReportsCount }}</strong>
+              </a>
             </div>
           }
           <div class="ah-card">
@@ -308,7 +306,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
     </div>
   `,
   styles: [`
-    .admin-shell { display: grid; grid-template-columns: 240px 1fr; gap: var(--ah-space-4); margin: var(--ah-space-3) 0; align-items: start; }
+    .admin-shell { display: block; margin: 0; }
     .admin-sidebar { position: sticky; top: 16px; padding: var(--ah-space-3); display: flex; flex-direction: column; gap: var(--ah-space-2); }
     .sidebar-title { font-family: var(--ah-font-heading); font-weight: 700; font-size: 1.15rem; padding: var(--ah-space-2); border-bottom: 1px solid var(--ah-border); color: var(--ah-primary); }
     .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
@@ -319,6 +317,8 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
     .subtitle { color: var(--ah-text-muted); margin: 0; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ah-space-3); }
     .stat-card { display: flex; flex-direction: column; gap: 4px; }
+    .stat-link { text-decoration: none; color: inherit; cursor: pointer; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .stat-link:hover, .stat-link:focus-visible { border-color: var(--ah-accent, #C5A46D); transform: translateY(-2px); outline: none; }
     .stat-label { color: var(--ah-text-muted); font-size: 0.85rem; }
     .stat-val { font-size: 1.75rem; color: var(--ah-primary); }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ah-space-4); }

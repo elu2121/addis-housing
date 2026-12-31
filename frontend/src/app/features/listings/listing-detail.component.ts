@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { API_CONFIG } from '../../core/config/api.config';
 import { ListingDetail } from '../../core/models/listing.models';
@@ -165,6 +165,9 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
                   [title]="(isFavorited() ? 'LISTINGS.UNFAVORITE' : 'LISTINGS.FAVORITE') | translate">
                   <span class="heart" aria-hidden="true">{{ isFavorited() ? '♥' : '♡' }}</span>
                 </button>
+                <a class="ah-btn ah-btn-primary" href="#ask-request-form" (click)="scrollToAskRequest($event)">
+                  {{ 'INQUIRY.TITLE' | translate }}
+                </a>
                 <button class="ah-btn ah-btn-outline" type="button" (click)="showReport.set(!showReport())">
                   {{ 'LISTINGS.REPORT' | translate }}
                 </button>
@@ -225,7 +228,7 @@ import { NeighborhoodMapComponent } from '../../shared/components/neighborhood-m
           }
 
           @if (auth.isSeeker()) {
-            <form class="ah-card side-card" (ngSubmit)="submitInquiry()">
+            <form id="ask-request-form" class="ah-card side-card" (ngSubmit)="submitInquiry()">
               <h3>{{ 'INQUIRY.TITLE' | translate }}</h3>
               @if (inqMsg()) { <p class="ok-msg">{{ inqMsg() }}</p> }
               @if (inqErr()) { <p class="err-msg">{{ inqErr() }}</p> }
@@ -291,6 +294,7 @@ export class ListingDetailComponent implements OnInit {
   readonly id = input.required<string>();
 
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   protected readonly listingService = inject(ListingService);
   private readonly http = inject(HttpClient);
   private readonly translate = inject(TranslateService);
@@ -440,6 +444,11 @@ export class ListingDetailComponent implements OnInit {
     return this.demoGalleryFallback[index % this.demoGalleryFallback.length];
   }
 
+  scrollToAskRequest(event: Event): void {
+    event.preventDefault();
+    document.getElementById('ask-request-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   toggleFavorite(): void {
     const id = this.id();
     this.reportErr.set('');
@@ -450,7 +459,10 @@ export class ListingDetailComponent implements OnInit {
       });
     } else {
       this.listingService.addFavorite(id).subscribe({
-        next: () => this.isFavorited.set(true),
+        next: () => {
+          this.isFavorited.set(true);
+          this.router.navigate(['/seeker/favorites']);
+        },
         error: (err) => this.reportErr.set(err?.error?.detail || 'Could not save favorite.')
       });
     }

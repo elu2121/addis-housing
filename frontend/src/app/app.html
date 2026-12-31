@@ -31,33 +31,98 @@
     </div>
 
     <nav class="nav-links" [class.open]="menuOpen()">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
-        {{ 'NAV.LANDING' | translate }}
-      </a>
-      <a routerLink="/listings" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.HOME' | translate }}
-      </a>
-      <a routerLink="/rent" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'LISTINGS.FOR_RENT' | translate }}
-      </a>
-      <a routerLink="/sale" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'LISTINGS.FOR_SALE' | translate }}
-      </a>
-      <a routerLink="/short-term" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.SHORT_TERM' | translate }}
-      </a>
-      <a routerLink="/market" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'MARKET.TITLE' | translate }}
-      </a>
-      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.ABOUT' | translate }}
-      </a>
-      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.CONTACT' | translate }}
-      </a>
-      <a routerLink="/faq" routerLinkActive="active" (click)="closeMenu()">
-        {{ 'NAV.FAQ' | translate }}
-      </a>
+      @if (!auth.isAdmin()) {
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+          {{ 'NAV.LANDING' | translate }}
+        </a>
+        <a routerLink="/listings" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.HOME' | translate }}
+        </a>
+        <a routerLink="/rent" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'LISTINGS.FOR_RENT' | translate }}
+        </a>
+        <a routerLink="/sale" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'LISTINGS.FOR_SALE' | translate }}
+        </a>
+        <a routerLink="/short-term" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.SHORT_TERM' | translate }}
+        </a>
+        <a routerLink="/market" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'MARKET.TITLE' | translate }}
+        </a>
+        <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.ABOUT' | translate }}
+        </a>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.CONTACT' | translate }}
+        </a>
+        <a routerLink="/faq" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.FAQ' | translate }}
+        </a>
+      } @else {
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+          {{ 'NAV.LANDING' | translate }}
+        </a>
+        <a routerLink="/listings" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.HOME' | translate }}
+        </a>
+        <a routerLink="/rent" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'LISTINGS.FOR_RENT' | translate }}
+        </a>
+        <a routerLink="/sale" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'LISTINGS.FOR_SALE' | translate }}
+        </a>
+        <a routerLink="/market" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'MARKET.TITLE' | translate }}
+        </a>
+        <div style="position: relative; display: inline-flex; align-items: center;">
+          <button
+            type="button"
+            class="link-btn"
+            (click)="toggleNotifPanel()"
+            [attr.aria-expanded]="notifPanelOpen()"
+            [attr.aria-label]="'NOTIF.TITLE' | translate"
+            style="display: inline-flex; align-items: center; gap: 4px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            @if (notif.unreadCount() > 0) {
+              <span class="ah-badge notif-badge">{{ notif.unreadCount() }}</span>
+            }
+          </button>
+
+          @if (notifPanelOpen()) {
+            <div class="ah-card" style="position: absolute; top: 100%; right: 0; width: 320px; max-height: 380px; overflow-y: auto; z-index: 200; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--ah-shadow-md);">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ah-border); padding-bottom: 6px;">
+                <strong>{{ 'NOTIF.TITLE' | translate }}</strong>
+                <div style="display: flex; gap: 6px;">
+                  @if (notif.unreadCount() > 0) {
+                    <button type="button" class="link-btn" style="font-size: 0.78rem;" (click)="markAllNotifRead()">Mark all read</button>
+                  }
+                  <button type="button" class="link-btn" style="font-size: 0.85rem;" (click)="notifPanelOpen.set(false)" aria-label="Close notifications">✕</button>
+                </div>
+              </div>
+              @if (notif.notifications().length === 0) {
+                <p style="margin: 8px 0; color: var(--ah-text-muted); font-size: 0.85rem;">No notifications.</p>
+              } @else {
+                @for (n of notif.notifications(); track n.id) {
+                  <button
+                    type="button"
+                    (click)="openNotif(n.id, n.linkUrl)"
+                    [style.fontWeight]="n.isRead ? '400' : '700'"
+                    style="text-align: left; background: transparent; border: 1px solid var(--ah-border); border-radius: 6px; padding: 8px; cursor: pointer; color: var(--ah-text); font-size: 0.85rem;">
+                    <div>{{ n.type }} @if (!n.isRead) { <span class="ah-badge" style="font-size: 0.65rem;">New</span> }</div>
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.PROFILE' | translate }}
+        </a>
+      }
 
       <div class="nav-controls">
         <button

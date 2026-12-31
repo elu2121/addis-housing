@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
+import { AdminAssignCheckerComponent } from './features/admin/admin-assign-checker.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { AdminFlaggedPricesComponent } from './features/admin/admin-flagged-prices.component';
 import { AdminOrganizationsComponent } from './features/admin/admin-organizations.component';
@@ -161,11 +162,11 @@ export const routes: Routes = [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'REGISTRY.TITLE', route: '/admin/registry' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
+        { labelKey: 'ADMIN_NAV.ASSIGN_CHECKER', route: '/admin/assign-checker' },
         { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings' },
         { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports' },
         { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
-        { labelKey: 'ADMIN_NAV.MESSAGES', route: '/admin/messages' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments' },
         { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices' },
@@ -177,6 +178,7 @@ export const routes: Routes = [
       { path: '', component: AdminDashboardComponent, data: { section: 'overview' } },
       { path: 'registry', component: AdminRegistryComponent },
       { path: 'checkers', component: AdminDashboardComponent, data: { section: 'checkers' } },
+      { path: 'assign-checker', component: AdminAssignCheckerComponent },
       { path: 'listings', component: AdminDashboardComponent, data: { section: 'listings' } },
       { path: 'reports', component: AdminDashboardComponent, data: { section: 'reports' } },
       { path: 'verifications', component: AdminDashboardComponent, data: { section: 'verifications' } },

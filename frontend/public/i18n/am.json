@@ -63,7 +63,8 @@
     "SEND_GROUP": "ለተመረጡት ላክ"
   },
   "ADMIN_NAV": {
-    "CHECKERS": "ተቆጣጣሪ መድብ",
+    "CHECKERS": "ተቆጣጣሪዎችን አስተዳድር",
+    "ASSIGN_CHECKER": "ተቆጣጣሪ መድብ",
     "LISTINGS": "ዝርዝሮች እና ማተሚያ",
     "REPORTS": "ሪፖርቶች",
     "VERIFICATIONS": "ማረጋገጫዎች",

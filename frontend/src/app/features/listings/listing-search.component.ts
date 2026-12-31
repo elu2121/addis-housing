@@ -236,17 +236,29 @@ export class ListingSearchComponent implements OnInit {
     );
   }
 
+  private toNum(v: unknown): number | null {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
   search(): void {
     this.filterError.set('');
-    if ((this.minPriceEtb != null && this.minPriceEtb <= 0) || (this.maxPriceEtb != null && this.maxPriceEtb <= 0)) {
+    const minP = this.toNum(this.minPriceEtb);
+    const maxP = this.toNum(this.maxPriceEtb);
+    const minBeds = this.toNum(this.minBedrooms);
+    const minA = this.toNum(this.minAreaSqm);
+    const maxA = this.toNum(this.maxAreaSqm);
+
+    if ((minP != null && minP <= 0) || (maxP != null && maxP <= 0)) {
       this.filterError.set('Price must be greater than 0.');
       return;
     }
-    if (this.minPriceEtb != null && this.maxPriceEtb != null && this.minPriceEtb >= this.maxPriceEtb) {
+    if (minP != null && maxP != null && minP >= maxP) {
       this.filterError.set('Min price must be less than max price.');
       return;
     }
-    if (this.minAreaSqm != null && this.maxAreaSqm != null && this.minAreaSqm >= this.maxAreaSqm) {
+    if (minA != null && maxA != null && minA >= maxA) {
       this.filterError.set('Min area must be less than max area.');
       return;
     }
@@ -257,11 +269,11 @@ export class ListingSearchComponent implements OnInit {
         purpose: this.purpose || null,
         propertyTypeId: this.propertyTypeId,
         neighborhoodId: this.neighborhoodId,
-        minPriceEtb: this.minPriceEtb,
-        maxPriceEtb: this.maxPriceEtb,
-        minBedrooms: this.minBedrooms,
-        minAreaSqm: this.minAreaSqm,
-        maxAreaSqm: this.maxAreaSqm
+        minPriceEtb: minP,
+        maxPriceEtb: maxP,
+        minBedrooms: minBeds,
+        minAreaSqm: minA,
+        maxAreaSqm: maxA
       },
       queryParamsHandling: 'merge'
     });
@@ -271,11 +283,11 @@ export class ListingSearchComponent implements OnInit {
       purpose: this.purpose || undefined,
       propertyTypeId: this.propertyTypeId ?? undefined,
       neighborhoodId: this.neighborhoodId ?? undefined,
-      minBedrooms: this.minBedrooms ?? undefined,
-      minPriceEtb: this.minPriceEtb ?? undefined,
-      maxPriceEtb: this.maxPriceEtb ?? undefined,
-      minAreaSqm: this.minAreaSqm ?? undefined,
-      maxAreaSqm: this.maxAreaSqm ?? undefined,
+      minBedrooms: minBeds ?? undefined,
+      minPriceEtb: minP ?? undefined,
+      maxPriceEtb: maxP ?? undefined,
+      minAreaSqm: minA ?? undefined,
+      maxAreaSqm: maxA ?? undefined,
       facilityIds: this.selectedFacilities()
     };
     this.listingService.searchListings(params).subscribe({
@@ -283,7 +295,10 @@ export class ListingSearchComponent implements OnInit {
         this.listings.set(data);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: (err) => {
+        this.loading.set(false);
+        this.filterError.set(err?.error?.detail || 'Could not filter listings. Please check your inputs and try again.');
+      }
     });
   }
 

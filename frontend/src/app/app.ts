@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
@@ -14,7 +14,7 @@ import { PortalNavItem } from './shared/components/portal-layout.component';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
+export class App implements OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly notif = inject(NotificationService);
   protected readonly theme = inject(ThemeService);
@@ -22,7 +22,9 @@ export class App {
   private readonly router = inject(Router);
 
   protected readonly menuOpen = signal(false);
+  protected readonly notifPanelOpen = signal(false);
   protected readonly currentUrl = signal(this.router.url);
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly isPortalRoute = computed(() => {
     const url = this.currentUrl().split('?')[0];
@@ -46,18 +48,16 @@ export class App {
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'REGISTRY.TITLE', route: '/admin/registry' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
+        { labelKey: 'ADMIN_NAV.ASSIGN_CHECKER', route: '/admin/assign-checker' },
         { labelKey: 'ADMIN_NAV.LISTINGS', route: '/admin/listings' },
         { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports' },
         { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
-        { labelKey: 'ADMIN_NAV.MESSAGES', route: '/admin/messages' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees' },
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments' },
         { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices' },
         { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations' },
-        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' },
-        { labelKey: 'NOTIF.TITLE', route: '/notifications' },
-        { labelKey: 'NAV.PROFILE', route: '/profile' }
+        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
       ];
     }
     if (this.auth.isChecker()) {
@@ -99,7 +99,34 @@ export class App {
 
     if (this.auth.isAuthenticated()) {
       this.notif.load().subscribe({ error: () => {} });
+      this.pollTimer = setInterval(() => {
+        if (this.auth.isAuthenticated()) {
+          this.notif.load().subscribe({ error: () => {} });
+        }
+      }, 30_000);
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollTimer) clearInterval(this.pollTimer);
+  }
+
+  toggleNotifPanel(): void {
+    const next = !this.notifPanelOpen();
+    this.notifPanelOpen.set(next);
+    if (next && this.auth.isAuthenticated()) {
+      this.notif.load().subscribe({ error: () => {} });
+    }
+  }
+
+  openNotif(id: string, linkUrl?: string | null): void {
+    this.notif.markRead(id).subscribe({ error: () => {} });
+    this.notifPanelOpen.set(false);
+    if (linkUrl) this.router.navigateByUrl(linkUrl);
+  }
+
+  markAllNotifRead(): void {
+    this.notif.markAllRead().subscribe({ error: () => {} });
   }
 
   toggleMenu(): void {

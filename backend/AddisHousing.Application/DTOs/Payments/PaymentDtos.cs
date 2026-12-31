@@ -9,6 +9,7 @@ public class FeeQuoteDto
     public int DiscountPercent { get; set; }
     public string SelectedTier { get; set; } = "Free";
     public decimal TierAddOnAmountEtb { get; set; }
+    public decimal AgentSurchargeAmountEtb { get; set; }
     public bool IsExpress { get; set; }
     public decimal ExpressAddOnAmountEtb { get; set; }
     public decimal FinalAmountEtb { get; set; }

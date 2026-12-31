@@ -74,6 +74,7 @@ export interface FeeQuote {
   discountPercent: number;
   selectedTier?: string;
   tierAddOnAmountEtb: number;
+  agentSurchargeAmountEtb?: number;
   isExpress?: boolean;
   expressAddOnAmountEtb: number;
   finalAmountEtb: number;

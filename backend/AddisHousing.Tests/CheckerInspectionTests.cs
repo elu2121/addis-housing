@@ -54,7 +54,7 @@ public class CheckerInspectionTests
             Status = ListingStatus.Pending,
             RegistryStatus = RegistryStatus.Match,
             Tier = ListingTier.Free,
-            IsPaid = false,
+            IsPaid = true,
             InspectionStatus = InspectionStatus.None,
             CreatedAtUtc = now,
             UpdatedAtUtc = now

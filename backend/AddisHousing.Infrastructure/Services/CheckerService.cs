@@ -74,6 +74,9 @@ public class CheckerService : ICheckerService
         if (listing is null)
             return ServiceResult<bool>.Fail(404, "Not Found", "Listing not found.");
 
+        if (!listing.IsPaid)
+            return ServiceResult<bool>.Fail(400, "Payment Required", "Unpaid listings cannot be assigned a checker.");
+
         if (!listing.Owner.IsTrustedOrganization && listing.RegistryStatus != RegistryStatus.Match)
             return ServiceResult<bool>.Fail(400, "Registry Match Required", "A checker can only be assigned after a Registry Match (or for Trusted Organizations).");
 

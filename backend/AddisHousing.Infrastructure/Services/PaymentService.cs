@@ -96,7 +96,11 @@ public class PaymentService : IPaymentService
         var tier2Pct = (int)GetSetting("Discount:Tier2Percent", 20m);
         var tier3Pct = (int)GetSetting("Discount:Tier3Percent", 40m);
         var discountPercent = priorDistinctPaid >= tier3Min ? tier3Pct : (priorDistinctPaid >= tier2Min ? tier2Pct : 0);
-        var discountableSubtotal = baseAmount + tierAddOn;
+        var agentSurcharge = listing.PosterType == PosterType.Agent
+            ? GetSetting("Fees:AgentSurcharge", 100m)
+            : 0m;
+
+        var discountableSubtotal = baseAmount + tierAddOn + agentSurcharge;
         var discountedSubtotal = Math.Round(discountableSubtotal * (100 - discountPercent) / 100m, 2);
         var finalAmount = discountedSubtotal + expressAddOn;
 
@@ -109,6 +113,7 @@ public class PaymentService : IPaymentService
             DiscountPercent = discountPercent,
             SelectedTier = parsedTier.ToString(),
             TierAddOnAmountEtb = tierAddOn,
+            AgentSurchargeAmountEtb = agentSurcharge,
             IsExpress = isExpress,
             ExpressAddOnAmountEtb = expressAddOn,
             FinalAmountEtb = finalAmount,

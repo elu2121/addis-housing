@@ -72,6 +72,9 @@ import { OwnerService } from '../../core/services/owner.service';
                 <div class="doubled-note">{{ 'PAYMENT.BASE_DOUBLED' | translate }}</div>
               }
               <div>{{ 'PAYMENT.TIER_ADDON' | translate }}: <strong>{{ q.tierAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
+              @if ((q.agentSurchargeAmountEtb ?? 0) > 0) {
+                <div>Agent surcharge: <strong>{{ (q.agentSurchargeAmountEtb ?? 0).toLocaleString() }} {{ q.currency }}</strong></div>
+              }
               @if (q.expressAddOnAmountEtb > 0) {
                 <div>{{ 'PAYMENT.URGENT_BADGE' | translate }}: <strong>{{ q.expressAddOnAmountEtb.toLocaleString() }} {{ q.currency }}</strong></div>
               }

@@ -65,6 +65,7 @@
   "ADMIN_NAV": {
     "CHECKERS": "ተቆጣጣሪዎችን አስተዳድር",
     "ASSIGN_CHECKER": "ተቆጣጣሪ መድብ",
+    "SYSTEM_LOG": "የስርዓት መዝገብ",
     "LISTINGS": "ዝርዝሮች እና ማተሚያ",
     "REPORTS": "ሪፖርቶች",
     "VERIFICATIONS": "ማረጋገጫዎች",
@@ -100,6 +101,7 @@
     "CHECKED_AT": "የተፈተሸበት ሰዓት",
     "SEND_BTN": "ወደ መዝገብ ላክ",
     "ASSIGN_CHECKER": "ተቆጣጣሪ መድብ",
+    "SYSTEM_LOG": "የስርዓት መዝገብ",
     "OWNER_FULL_NAME": "የባለቤቱ ሙሉ ስም",
     "FAKE_ID_LABEL": "መታወቂያ ቁጥር (ሙከራ፡ እውነተኛ መታወቂያ አያስገቡ)",
     "HOUSE_NUMBER": "የቤት ቁጥር"

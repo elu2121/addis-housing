@@ -5,6 +5,22 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { API_CONFIG } from '../../core/config/api.config';
 import { AuthService } from '../../core/services/auth.service';
 
+interface PeriodRow {
+  period: string;
+  rentPosted: number;
+  rentRejected: number;
+  rentIncomeEtb: number;
+  salePosted: number;
+  saleRejected: number;
+  saleIncomeEtb: number;
+  shortTermPosted: number;
+  shortTermRejected: number;
+  shortTermIncomeEtb: number;
+  totalPosted: number;
+  totalRejected: number;
+  totalIncomeEtb: number;
+}
+
 interface AnalyticsResponse {
   totalListings: number;
   postingFeeIncomeEtb: number;
@@ -93,6 +109,45 @@ interface AnalyticsResponse {
             }
           </div>
         </div>
+
+        <div class="ah-card" style="margin-top: var(--ah-space-4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h3 style="margin:0;">{{ auth.currentLang() === 'am' ? 'ሳምንታዊ / ወርሃዊ ስታቲስቲክስ (የሙከራ ገቢ)' : 'Weekly / Monthly Statistics (Demo income)' }}</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ah-btn" [class.ah-btn-primary]="groupBy() === 'weekly'" [class.ah-btn-outline]="groupBy() !== 'weekly'" (click)="setGroupBy('weekly')">{{ auth.currentLang() === 'am' ? 'ሳምንታዊ' : 'Weekly' }}</button>
+              <button type="button" class="ah-btn" [class.ah-btn-primary]="groupBy() === 'monthly'" [class.ah-btn-outline]="groupBy() !== 'monthly'" (click)="setGroupBy('monthly')">{{ auth.currentLang() === 'am' ? 'ወርሃዊ' : 'Monthly' }}</button>
+              <button type="button" class="ah-btn ah-btn-outline" (click)="exportPeriodsCsv()" [disabled]="periodRows().length === 0">{{ 'ANALYTICS.EXPORT_CSV' | translate }}</button>
+            </div>
+          </div>
+          @if (periodRows().length === 0) {
+            <p style="color: var(--ah-text-muted); margin: 0;">{{ auth.currentLang() === 'am' ? 'ምንም መረጃ የለም።' : 'No data available.' }}</p>
+          } @else {
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;padding:6px;border-bottom:1px solid var(--ah-border);">{{ auth.currentLang() === 'am' ? 'ጊዜ' : 'Period' }}</th>
+                    <th style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ auth.currentLang() === 'am' ? 'ኪራይ (ተለጠፈ/ተመለሰ/ገቢ)' : 'Rent (Posted / Rej / ETB)' }}</th>
+                    <th style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ auth.currentLang() === 'am' ? 'ሽያጭ (ተለጠፈ/ተመለሰ/ገቢ)' : 'Sale (Posted / Rej / ETB)' }}</th>
+                    <th style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ auth.currentLang() === 'am' ? 'አጭር ቆይታ (ተለጠፈ/ተመለሰ/ገቢ)' : 'Short-term (Posted / Rej / ETB)' }}</th>
+                    <th style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ auth.currentLang() === 'am' ? 'ጠቅላላ (ተለጠፈ/ተመለሰ/ገቢ)' : 'Total (Posted / Rej / ETB)' }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of periodRows(); track r.period) {
+                    <tr>
+                      <td style="padding:6px;border-bottom:1px solid var(--ah-border);"><strong>{{ r.period }}</strong></td>
+                      <td style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ r.rentPosted }} / {{ r.rentRejected }} / {{ r.rentIncomeEtb.toLocaleString() }}</td>
+                      <td style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ r.salePosted }} / {{ r.saleRejected }} / {{ r.saleIncomeEtb.toLocaleString() }}</td>
+                      <td style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);">{{ r.shortTermPosted }} / {{ r.shortTermRejected }} / {{ r.shortTermIncomeEtb.toLocaleString() }}</td>
+                      <td style="text-align:right;padding:6px;border-bottom:1px solid var(--ah-border);"><strong>{{ r.totalPosted }} / {{ r.totalRejected }} / {{ r.totalIncomeEtb.toLocaleString() }}</strong></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       }
     </section>
   `,
@@ -119,10 +174,39 @@ export class AdminAnalyticsComponent implements OnInit {
   to = '';
   purpose = '';
   readonly data = signal<AnalyticsResponse | null>(null);
+  readonly groupBy = signal<'weekly' | 'monthly'>('monthly');
+  readonly periodRows = signal<PeriodRow[]>([]);
   readonly err = signal('');
 
   ngOnInit(): void {
     this.load();
+    this.loadPeriods();
+  }
+
+  setGroupBy(mode: 'weekly' | 'monthly'): void {
+    this.groupBy.set(mode);
+    this.loadPeriods();
+  }
+
+  loadPeriods(): void {
+    this.http.get<{ rows: PeriodRow[] }>(`${API_CONFIG.baseUrl}/api/admin/analytics/periods?groupBy=${this.groupBy()}`).subscribe({
+      next: (res) => this.periodRows.set(res.rows ?? []),
+      error: () => this.periodRows.set([])
+    });
+  }
+
+  exportPeriodsCsv(): void {
+    const header = 'Period,RentPosted,RentRejected,RentDemoIncomeETB,SalePosted,SaleRejected,SaleDemoIncomeETB,ShortTermPosted,ShortTermRejected,ShortTermDemoIncomeETB,TotalPosted,TotalRejected,TotalDemoIncomeETB';
+    const lines = this.periodRows().map((r) =>
+      [r.period, r.rentPosted, r.rentRejected, r.rentIncomeEtb, r.salePosted, r.saleRejected, r.saleIncomeEtb, r.shortTermPosted, r.shortTermRejected, r.shortTermIncomeEtb, r.totalPosted, r.totalRejected, r.totalIncomeEtb].join(',')
+    );
+    const blob = new Blob(['\uFEFF' + [header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `statistics-${this.groupBy()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   load(): void {

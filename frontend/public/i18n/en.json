@@ -65,6 +65,7 @@
   "ADMIN_NAV": {
     "CHECKERS": "Manage Checkers",
     "ASSIGN_CHECKER": "Assign Checker",
+    "SYSTEM_LOG": "System Log",
     "LISTINGS": "Listings & Publish",
     "REPORTS": "Complaints",
     "VERIFICATIONS": "Verifications",

@@ -7,6 +7,7 @@ import { AdminFlaggedPricesComponent } from './features/admin/admin-flagged-pric
 import { AdminOrganizationsComponent } from './features/admin/admin-organizations.component';
 import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
+import { AdminSystemLogComponent } from './features/admin/admin-system-log.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
 import { FakePaymentComponent } from './features/payments/fake-payment.component';
 import { PaymentVerifyComponent } from './features/payments/payment-verify.component';
@@ -171,7 +172,9 @@ export const routes: Routes = [
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments', group: 'Money' },
         { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices', group: 'Money' },
         { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports', group: 'Problems' },
-        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' }
+        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' },
+        { labelKey: 'ADMIN_NAV.SYSTEM_LOG', route: '/admin/system-log', group: 'System' },
+        { labelKey: 'OWNER_NAV.SETTINGS', route: '/admin/settings', group: 'System' }
       ] as PortalNavItem[]
     },
     children: [
@@ -188,7 +191,9 @@ export const routes: Routes = [
       { path: 'payments', component: AdminPaymentsComponent },
       { path: 'flagged-prices', component: AdminFlaggedPricesComponent },
       { path: 'organizations', component: AdminOrganizationsComponent },
-      { path: 'analytics', component: AdminAnalyticsComponent }
+      { path: 'analytics', component: AdminAnalyticsComponent },
+      { path: 'system-log', component: AdminSystemLogComponent },
+      { path: 'settings', component: ProfileComponent }
     ]
   },
   { path: '**', redirectTo: '' }

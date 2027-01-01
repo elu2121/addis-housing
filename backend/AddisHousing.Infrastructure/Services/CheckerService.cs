@@ -27,13 +27,21 @@ public class CheckerService : ICheckerService
         if (await _dbContext.Users.AnyAsync(x => x.Email != null && x.Email.ToLower() == email, cancellationToken))
             return ServiceResult<Guid>.Fail(409, "Conflict", "Email is already in use.");
 
+        var normalizedPhone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+        if (normalizedPhone is not null && await _dbContext.Users.AnyAsync(x => x.Phone == normalizedPhone, cancellationToken))
+            return ServiceResult<Guid>.Fail(409, "Conflict", "Phone number is already in use.");
+
+        if (request.NeighborhoodId.HasValue &&
+            !await _dbContext.Neighborhoods.AnyAsync(n => n.Id == request.NeighborhoodId.Value && n.IsActive, cancellationToken))
+            return ServiceResult<Guid>.Fail(400, "Validation Error", "Selected location was not found.");
+
         var now = DateTime.UtcNow;
         var checker = new User
         {
             Id = Guid.NewGuid(),
             FullName = request.FullName.Trim(),
             Email = email,
-            Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+            Phone = normalizedPhone,
             IsSeeker = false,
             IsOwner = false,
             IsAdmin = false,

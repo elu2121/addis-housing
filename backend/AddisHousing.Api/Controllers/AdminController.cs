@@ -547,6 +547,52 @@ public class AdminController : ControllerBase
         return Ok(new { id = checker.Id, isActive = checker.IsActive });
     }
 
+    [HttpPost("checkers/{id:guid}/reset-password")]
+    public async Task<IActionResult> ResetCheckerPassword(
+        Guid id,
+        [FromServices] IPasswordHasherService passwordHasher,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var checker = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.IsChecker, cancellationToken);
+        if (checker is null)
+            return Problem(title: "Not Found", detail: "Checker not found.", statusCode: StatusCodes.Status404NotFound);
+
+        // Cryptographically secure temporary password (12 chars, mixed classes)
+        const string upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const string lower = "abcdefghijkmnopqrstuvwxyz";
+        const string digits = "23456789";
+        const string symbols = "!@#$%*";
+        const string all = upper + lower + digits + symbols;
+
+        var chars = new char[12];
+        chars[0] = upper[System.Security.Cryptography.RandomNumberGenerator.GetInt32(upper.Length)];
+        chars[1] = lower[System.Security.Cryptography.RandomNumberGenerator.GetInt32(lower.Length)];
+        chars[2] = digits[System.Security.Cryptography.RandomNumberGenerator.GetInt32(digits.Length)];
+        chars[3] = symbols[System.Security.Cryptography.RandomNumberGenerator.GetInt32(symbols.Length)];
+        for (var i = 4; i < chars.Length; i++)
+            chars[i] = all[System.Security.Cryptography.RandomNumberGenerator.GetInt32(all.Length)];
+
+        var tempPassword = new string(chars);
+        checker.PasswordHash = passwordHasher.HashPassword(checker, tempPassword);
+
+        _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = "ResetCheckerPassword",
+            TargetType = nameof(AddisHousing.Domain.Entities.User),
+            TargetId = checker.Id.ToString(),
+            Reason = "Admin reset checker password",
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { temporaryPassword = tempPassword });
+    }
+
     [HttpGet("checkers/{id:guid}/assignments")]
     public async Task<IActionResult> GetCheckerAssignments(Guid id, CancellationToken cancellationToken)
     {

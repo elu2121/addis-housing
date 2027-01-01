@@ -157,7 +157,10 @@ interface CheckerDetail {
                     <td>{{ locLabel(c.neighborhoodNameEn, c.neighborhoodNameAm) }}</td>
                     <td>{{ c.openCount }} / {{ c.completedCount }} / {{ c.rejectedCount }}</td>
                     <td><span class="ah-badge">{{ c.isActive ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Not active') }}</span></td>
-                    <td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button class="ah-btn ah-btn-outline" type="button" (click)="resetPassword(c)">
+                        {{ auth.currentLang() === 'am' ? 'የይለፍ ቃል ቀይር' : 'Reset Password' }}
+                      </button>
                       <button class="ah-btn ah-btn-outline" type="button" (click)="toggleActive(c)">
                         {{ c.isActive ? (auth.currentLang() === 'am' ? 'አጥፋ' : 'Turn off') : (auth.currentLang() === 'am' ? 'አብራ' : 'Turn on') }}
                       </button>
@@ -395,8 +398,34 @@ export class AdminCheckersHubComponent implements OnInit {
       },
       error: (e) => {
         this.saving.set(false);
-        this.err.set(e?.error?.detail || 'Could not create checker.');
+        const validationErrors = e?.error?.errors;
+        if (validationErrors && typeof validationErrors === 'object') {
+          const firstKey = Object.keys(validationErrors)[0];
+          const firstMsg = firstKey && Array.isArray(validationErrors[firstKey]) ? validationErrors[firstKey][0] : null;
+          if (firstMsg) {
+            this.err.set(firstMsg);
+            return;
+          }
+        }
+        this.err.set(e?.error?.detail || e?.error?.title || 'Could not create checker.');
       }
+    });
+  }
+
+  resetPassword(c: CheckerRow): void {
+    const am = this.auth.currentLang() === 'am';
+    if (!confirm(am ? `የ ${c.fullName} የይለፍ ቃል መቀየርዎን እርግጠኛ ነዎት?` : `Are you sure you want to reset the password for ${c.fullName}?`)) return;
+    this.msg.set('');
+    this.err.set('');
+    this.http.post<{ temporaryPassword: string }>(`${this.base}/api/admin/checkers/${c.id}/reset-password`, {}).subscribe({
+      next: (res) => {
+        this.msg.set(
+          am
+            ? `የ ${c.fullName} ጊዜያዊ የይለፍ ቃል (አንድ ጊዜ ብቻ ይታያል): ${res.temporaryPassword}`
+            : `Temporary password for ${c.fullName} (shown once — copy now): ${res.temporaryPassword}`
+        );
+      },
+      error: (e) => this.err.set(e?.error?.detail || e?.error?.title || 'Could not reset password.')
     });
   }
 

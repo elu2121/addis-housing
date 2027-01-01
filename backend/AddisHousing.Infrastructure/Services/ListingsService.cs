@@ -113,33 +113,14 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Available Until date must be on or after Available From date.");
         }
 
-        // FR-SCAM-03: Unverified users max 2 active listings and max 5 created per day; Verified users max 20 active.
+        // Single active listing limit of 20 for all users.
         var activeCount = await _dbContext.Listings.CountAsync(
             x => x.OwnerId == ownerId && (x.Status == ListingStatus.Pending || x.Status == ListingStatus.Approved),
             cancellationToken);
 
-        if (owner.VerificationStatus == VerificationStatus.Verified)
+        if (activeCount >= 20)
         {
-            if (activeCount >= 20)
-            {
-                return ServiceResult<ListingDetailDto>.Fail(400, "Listing Limit Reached", "Verified users may have at most 20 active listings.");
-            }
-        }
-        else
-        {
-            if (activeCount >= 2)
-            {
-                return ServiceResult<ListingDetailDto>.Fail(400, "Listing Limit Reached", "Unverified users may have at most 2 active listings. Verify your National ID to increase your limit.");
-            }
-
-            var todayUtc = DateTime.UtcNow.Date;
-            var createdToday = await _dbContext.Listings.CountAsync(
-                x => x.OwnerId == ownerId && x.CreatedAtUtc >= todayUtc,
-                cancellationToken);
-            if (createdToday >= 5)
-            {
-                return ServiceResult<ListingDetailDto>.Fail(400, "Daily Limit Reached", "Unverified users may create at most 5 listings per day.");
-            }
+            return ServiceResult<ListingDetailDto>.Fail(400, "Listing Limit Reached", "Users may have at most 20 active listings.");
         }
 
         if (!await _dbContext.PropertyTypes.AnyAsync(x => x.Id == request.PropertyTypeId, cancellationToken))

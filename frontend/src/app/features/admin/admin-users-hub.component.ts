@@ -15,7 +15,6 @@ interface AdminUserRow {
   isChecker: boolean;
   isOwner: boolean;
   isSeeker: boolean;
-  verificationStatus: string;
   createdAtUtc: string;
   listingsCount: number;
 }
@@ -41,7 +40,7 @@ interface AdminUserDetail {
             <p class="muted">{{ auth.currentLang() === 'am' ? 'ሁሉንም ተጠቃሚዎች ይፈልጉ፣ ያጣሩ እና ያስተዳድሩ።' : 'Search, filter, and manage all user accounts.' }}</p>
           } @else {
             <h1>{{ auth.currentLang() === 'am' ? 'ተጠቃሚ' : 'User' }}</h1>
-            <p class="muted">{{ auth.currentLang() === 'am' ? 'ተጠቃሚዎችን፣ የመታወቂያ ማረጋገጫዎችን እና ድርጅቶችን ያስተዳድሩ።' : 'Manage users, identity verifications, and organizations.' }}</p>
+            <p class="muted">{{ auth.currentLang() === 'am' ? 'ተጠቃሚዎችን እና ድርጅቶችን ያስተዳድሩ።' : 'Manage users and organizations.' }}</p>
           }
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -64,12 +63,6 @@ interface AdminUserDetail {
             <span class="hub-count">{{ users().length }} {{ auth.currentLang() === 'am' ? 'ተጠቃሚዎች' : 'users' }}</span>
           </button>
 
-          <a class="ah-card hub-card" routerLink="/admin/verifications">
-            <h2>{{ auth.currentLang() === 'am' ? 'የተጠቃሚ ማረጋገጫዎች' : 'User Verifications' }}</h2>
-            <p class="muted">{{ auth.currentLang() === 'am' ? 'የመታወቂያ ማረጋገጫ ጥያቄዎችን ይገምግሙ፣ ያጽድቁ ወይም ይቃወሙ።' : 'Review, approve, or reject identity verification requests.' }}</p>
-            <span class="hub-count">{{ pendingIdCount() }} {{ auth.currentLang() === 'am' ? 'በመጠባበቅ ላይ' : 'waiting' }}</span>
-          </a>
-
           <a class="ah-card hub-card" routerLink="/admin/organizations">
             <h2>{{ auth.currentLang() === 'am' ? 'ድርጅቶች' : 'Organizations' }}</h2>
             <p class="muted">{{ auth.currentLang() === 'am' ? 'የታመኑ ድርጅቶችን እና ቤቶቻቸውን ያስተዳድሩ።' : 'Manage trusted organizations and their listings.' }}</p>
@@ -89,10 +82,6 @@ interface AdminUserDetail {
           <button type="button" class="ah-card stat-card" [class.active]="filter() === 'inactive'" (click)="filter.set('inactive')">
             <span class="stat-label">{{ auth.currentLang() === 'am' ? 'ንቁ ያልሆኑ' : 'Not active' }}</span>
             <strong class="stat-val">{{ inactiveCount() }}</strong>
-          </button>
-          <button type="button" class="ah-card stat-card" [class.active]="filter() === 'pendingId'" (click)="filter.set('pendingId')">
-            <span class="stat-label">{{ auth.currentLang() === 'am' ? 'የመታወቂያ ማረጋገጫ የሚጠብቁ' : 'Waiting for ID check' }}</span>
-            <strong class="stat-val">{{ pendingIdCount() }}</strong>
           </button>
         </div>
 
@@ -118,7 +107,6 @@ interface AdminUserDetail {
                   <th>{{ auth.currentLang() === 'am' ? 'ኢሜይል' : 'Email' }}</th>
                   <th>{{ auth.currentLang() === 'am' ? 'ስልክ' : 'Phone' }}</th>
                   <th>{{ auth.currentLang() === 'am' ? 'ዓይነት' : 'Type' }}</th>
-                  <th>{{ auth.currentLang() === 'am' ? 'መታወቂያ' : 'ID Check' }}</th>
                   <th>{{ auth.currentLang() === 'am' ? 'ሁኔታ' : 'Status' }}</th>
                   <th>{{ auth.currentLang() === 'am' ? 'ቀን' : 'Date' }}</th>
                   <th></th>
@@ -132,7 +120,6 @@ interface AdminUserDetail {
                     <td>{{ u.email || '—' }}</td>
                     <td>{{ u.phone || '—' }}</td>
                     <td>{{ userTypeLabel(u) }}</td>
-                    <td><span class="ah-badge">{{ u.verificationStatus }}</span></td>
                     <td><span class="ah-badge">{{ u.isActive ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Inactive') }}</span></td>
                     <td>{{ formatDate(u.createdAtUtc) }}</td>
                     <td>
@@ -158,7 +145,6 @@ interface AdminUserDetail {
                 {{ d.user.email || '—' }} · {{ d.user.phone || '—' }}
                 · {{ userTypeLabel(d.user) }}
                 · <span class="ah-badge">{{ d.user.isActive ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Inactive') }}</span>
-                · {{ auth.currentLang() === 'am' ? 'መታወቂያ' : 'ID Check' }}: <span class="ah-badge">{{ d.user.verificationStatus }}</span>
                 · {{ formatDate(d.user.createdAtUtc) }}
               </p>
             </div>
@@ -233,7 +219,7 @@ export class AdminUsersHubComponent implements OnInit {
   readonly mode = signal<'hub' | 'manage'>('hub');
   readonly users = signal<AdminUserRow[]>([]);
   readonly detail = signal<AdminUserDetail | null>(null);
-  readonly filter = signal<'all' | 'active' | 'inactive' | 'pendingId'>('all');
+  readonly filter = signal<'all' | 'active' | 'inactive'>('all');
   readonly typeFilter = signal<'all' | 'owner' | 'seeker' | 'both'>('all');
   readonly msg = signal('');
   readonly err = signal('');
@@ -241,7 +227,6 @@ export class AdminUsersHubComponent implements OnInit {
 
   readonly activeCount = computed(() => this.users().filter((u) => u.isActive).length);
   readonly inactiveCount = computed(() => this.users().filter((u) => !u.isActive).length);
-  readonly pendingIdCount = computed(() => this.users().filter((u) => u.verificationStatus === 'Pending').length);
 
   readonly filteredUsers = computed(() => {
     const q = this.searchTerm.trim().toLowerCase();
@@ -250,7 +235,6 @@ export class AdminUsersHubComponent implements OnInit {
     return this.users().filter((u) => {
       if (f === 'active' && !u.isActive) return false;
       if (f === 'inactive' && u.isActive) return false;
-      if (f === 'pendingId' && u.verificationStatus !== 'Pending') return false;
       if (tf === 'owner' && !(u.isOwner && !u.isSeeker)) return false;
       if (tf === 'seeker' && !(u.isSeeker && !u.isOwner)) return false;
       if (tf === 'both' && !(u.isOwner && u.isSeeker)) return false;

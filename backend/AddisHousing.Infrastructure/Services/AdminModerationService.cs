@@ -139,6 +139,22 @@ public class AdminModerationService : IAdminModerationService
             CreatedAtUtc = now
         });
 
+        _dbContext.Notifications.Add(new Notification
+        {
+            Id = Guid.NewGuid(),
+            UserId = submission.UserId,
+            Type = request.Approve ? "VerificationApproved" : "VerificationRejected",
+            ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                submissionId = submission.Id,
+                status = submission.Status.ToString(),
+                reason = submission.RejectionReason
+            }),
+            LinkUrl = "/verification",
+            IsRead = false,
+            CreatedAtUtc = now
+        });
+
         await _dbContext.SaveChangesAsync(cancellationToken);
         return ServiceResult<bool>.Ok(true);
     }
@@ -164,11 +180,6 @@ public class AdminModerationService : IAdminModerationService
         switch (action)
         {
             case "approve":
-                // FR-VER-04 / BR-06: Agent must be Verified before any of their listings can be approved.
-                if (listing.PosterType == PosterType.Agent && listing.Owner.VerificationStatus != VerificationStatus.Verified)
-                {
-                    return ServiceResult<bool>.Fail(400, "Agent Verification Required", "An Agent must be Verified before their listings can be approved.");
-                }
                 if (!listing.IsPaid)
                 {
                     return ServiceResult<bool>.Fail(400, "Payment Required", "Listing fee must be paid and verified before approval.");

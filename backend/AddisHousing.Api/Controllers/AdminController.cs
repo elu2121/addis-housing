@@ -41,38 +41,11 @@ public class AdminController : ControllerBase
         return Ok(result.Data);
     }
 
-    [HttpGet("verifications")]
-    public async Task<IActionResult> GetPendingVerifications(CancellationToken cancellationToken)
-    {
-        var result = await _adminService.GetPendingVerificationsAsync(cancellationToken);
-        return Ok(result.Data);
-    }
-
     [HttpGet("reports")]
     public async Task<IActionResult> GetOpenReports(CancellationToken cancellationToken)
     {
         var result = await _adminService.GetOpenReportsAsync(cancellationToken);
         return Ok(result.Data);
-    }
-
-    [HttpPost("verifications/{submissionId:guid}/review")]
-    public async Task<IActionResult> ReviewVerification(
-        Guid submissionId,
-        [FromBody] ReviewVerificationRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
-        {
-            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
-        }
-
-        var result = await _adminService.ReviewVerificationAsync(adminId, submissionId, request, cancellationToken);
-        if (!result.Succeeded)
-        {
-            return Problem(title: result.ErrorTitle, detail: result.ErrorDetail, statusCode: result.StatusCode);
-        }
-
-        return NoContent();
     }
 
     [HttpPost("listings/{listingId:guid}/moderate")]

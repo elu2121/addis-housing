@@ -32,7 +32,6 @@ import { ListingDetailComponent } from './features/listings/listing-detail.compo
 import { ListingSearchComponent } from './features/listings/listing-search.component';
 import { MarketComponent } from './features/listings/market.component';
 import { ShortTermComponent } from './features/listings/short-term.component';
-import { VerificationComponent } from './features/verification/verification.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
 import { GroupRequestsComponent } from './features/owner/group-requests.component';
 import { OrganizationApplyComponent } from './features/owner/organization-apply.component';
@@ -74,7 +73,6 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'profile', canActivate: [authGuard], component: ProfileComponent },
-  { path: 'verification', canActivate: [authGuard], component: VerificationComponent },
   { path: 'notifications', canActivate: [authGuard], component: NotificationsComponent },
   {
     path: 'seeker',
@@ -185,7 +183,6 @@ export const routes: Routes = [
       { path: 'assign-checker', component: AdminAssignCheckerComponent },
       { path: 'listings', component: AdminDashboardComponent, data: { section: 'listings' } },
       { path: 'reports', component: AdminDashboardComponent, data: { section: 'reports' } },
-      { path: 'verifications', component: AdminDashboardComponent, data: { section: 'verifications' } },
       { path: 'users', component: AdminUsersHubComponent },
       { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
       { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },

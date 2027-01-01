@@ -52,14 +52,14 @@ public class ModerationTests
     };
 
     [Fact]
-    public async Task UnverifiedUser_Exceeding2ActiveListings_IsRejected()
+    public async Task AllUsers_Exceeding20ActiveListings_IsRejected()
     {
         var (db, listings, _, _) = CreateSut();
         var ownerId = Guid.NewGuid();
         db.Users.Add(new User
         {
             Id = ownerId,
-            FullName = "Unverified Owner",
+            FullName = "Owner",
             IsOwner = true,
             VerificationStatus = VerificationStatus.None,
             IsActive = true,
@@ -67,37 +67,41 @@ public class ModerationTests
         });
         await db.SaveChangesAsync();
 
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < 20; i++)
         {
             await using var s = new MemoryStream(new byte[] { 1, 2, 3 });
             var ok = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s.Length, s)]);
             Assert.True(ok.Succeeded);
         }
 
-        await using var s3 = new MemoryStream(new byte[] { 1, 2, 3 });
-        var third = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s3.Length, s3)]);
-        Assert.False(third.Succeeded);
-        Assert.Equal(400, third.StatusCode);
+        await using var s21 = new MemoryStream(new byte[] { 1, 2, 3 });
+        var twentyFirst = await listings.CreateListingAsync(ownerId, SampleListingRequest(), [new PhotoUploadFile("a.jpg", "image/jpeg", s21.Length, s21)]);
+        Assert.False(twentyFirst.Succeeded);
+        Assert.Equal(400, twentyFirst.StatusCode);
     }
 
     [Fact]
-    public async Task AgentListingApproval_BlockedUntilAgentIsVerified()
+    public async Task AgentListingApproval_DoesNotRequireVerification_RequiresPaidAndChecker()
     {
         var (db, listings, _, admin) = CreateSut();
         var agentId = Guid.NewGuid();
         var adminId = Guid.NewGuid();
         db.Users.AddRange(
             new User { Id = agentId, FullName = "Agent", IsOwner = true, VerificationStatus = VerificationStatus.None, IsActive = true, CreatedAtUtc = DateTime.UtcNow },
-            new User { Id = adminId, FullName = "Admin", IsAdmin = true, VerificationStatus = VerificationStatus.Verified, IsActive = true, CreatedAtUtc = DateTime.UtcNow });
+            new User { Id = adminId, FullName = "Admin", IsAdmin = true, VerificationStatus = VerificationStatus.None, IsActive = true, CreatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
         await using var s = new MemoryStream(new byte[] { 1, 2, 3 });
         var created = await listings.CreateListingAsync(agentId, SampleListingRequest(PosterType.Agent), [new PhotoUploadFile("a.jpg", "image/jpeg", s.Length, s)]);
         Assert.True(created.Succeeded);
 
-        var blocked = await admin.ModerateListingAsync(adminId, created.Data!.Id, new ModerateListingRequest { Action = "Approve" });
-        Assert.False(blocked.Succeeded);
-        Assert.Equal(400, blocked.StatusCode);
+        var listing = (await db.Listings.FindAsync(created.Data!.Id))!;
+        listing.IsPaid = true;
+        listing.InspectionStatus = InspectionStatus.Approved;
+        await db.SaveChangesAsync();
+
+        var approved = await admin.ModerateListingAsync(adminId, created.Data!.Id, new ModerateListingRequest { Action = "Approve" });
+        Assert.True(approved.Succeeded);
     }
 
     [Fact]

@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
-import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { AdminAssignCheckerComponent } from './features/admin/admin-assign-checker.component';
 import { AdminCheckersHubComponent } from './features/admin/admin-checkers-hub.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { AdminFlaggedPricesComponent } from './features/admin/admin-flagged-prices.component';
 import { AdminHouseApprovalComponent } from './features/admin/admin-house-approval.component';
 import { AdminOrganizationsComponent } from './features/admin/admin-organizations.component';
+import { AdminFeesHubComponent } from './features/admin/admin-fees-hub.component';
+import { AdminProblemsHubComponent } from './features/admin/admin-problems-hub.component';
 import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
 import { AdminSystemLogComponent } from './features/admin/admin-system-log.component';
@@ -133,7 +134,7 @@ export const routes: Routes = [
       { path: 'group-requests', component: GroupRequestsComponent },
       { path: 'history', redirectTo: 'listings', pathMatch: 'full' },
       { path: 'notifications', component: NotificationsComponent },
-      { path: 'settings', component: ProfileComponent }
+      { path: 'settings', redirectTo: '/profile', pathMatch: 'full' }
     ]
   },
   { path: 'payments/fake', canActivate: [authGuard], component: FakePaymentComponent },
@@ -159,20 +160,16 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     component: PortalLayoutComponent,
     data: {
-      titleKey: 'NAV.ADMIN',
+      titleKey: '',
       items: [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
-        { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations', group: 'People' },
-        { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees', group: 'Money' },
-        { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments', group: 'Money' },
-        { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices', group: 'Money' },
-        { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports', group: 'Problems' },
-        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' },
-        { labelKey: 'ADMIN_NAV.SYSTEM_LOG', route: '/admin/system-log', group: 'System' },
-        { labelKey: 'OWNER_NAV.SETTINGS', route: '/admin/settings', group: 'System' }
+        { labelKey: 'ADMIN_NAV.MONEY', route: '/admin/money' },
+        { labelKey: 'ADMIN_NAV.PROBLEMS', route: '/admin/problems' },
+        { labelKey: 'ADMIN_NAV.REPORTS_ANALYSIS', route: '/admin/analytics' },
+        { labelKey: 'ADMIN_NAV.SYSTEM', route: '/admin/system' }
       ] as PortalNavItem[]
     },
     children: [
@@ -182,16 +179,39 @@ export const routes: Routes = [
       { path: 'checkers', component: AdminCheckersHubComponent },
       { path: 'assign-checker', component: AdminAssignCheckerComponent },
       { path: 'listings', component: AdminDashboardComponent, data: { section: 'listings' } },
-      { path: 'reports', component: AdminDashboardComponent, data: { section: 'reports' } },
+      { path: 'problems', component: AdminProblemsHubComponent },
+      {
+        path: 'checker-problems',
+        loadComponent: () => import('./features/admin/admin-checker-problems.component').then((m) => m.AdminCheckerProblemsComponent)
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./features/admin/admin-reports-hub.component').then((m) => m.AdminReportsHubComponent)
+      },
       { path: 'users', component: AdminUsersHubComponent },
       { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
-      { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },
+      {
+        path: 'money',
+        loadComponent: () => import('./features/admin/admin-money-hub.component').then((m) => m.AdminMoneyHubComponent)
+      },
+      {
+        path: 'system',
+        loadComponent: () => import('./features/admin/admin-system-hub.component').then((m) => m.AdminSystemHubComponent)
+      },
+      { path: 'fees', component: AdminFeesHubComponent },
       { path: 'payments', component: AdminPaymentsComponent },
       { path: 'flagged-prices', component: AdminFlaggedPricesComponent },
       { path: 'organizations', component: AdminOrganizationsComponent },
-      { path: 'analytics', component: AdminAnalyticsComponent },
+      {
+        path: 'analytics',
+        loadComponent: () => import('./features/admin/admin-reports-analysis-hub.component').then((m) => m.AdminReportsAnalysisHubComponent)
+      },
+      {
+        path: 'analytics/:type',
+        loadComponent: () => import('./features/admin/admin-report-detail.component').then((m) => m.AdminReportDetailComponent)
+      },
       { path: 'system-log', component: AdminSystemLogComponent },
-      { path: 'settings', component: ProfileComponent }
+      { path: 'settings', redirectTo: '/profile', pathMatch: 'full' }
     ]
   },
   { path: '**', redirectTo: '' }

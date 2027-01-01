@@ -49,14 +49,10 @@ export class App implements OnDestroy {
         { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
-        { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations', group: 'People' },
-        { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees', group: 'Money' },
-        { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments', group: 'Money' },
-        { labelKey: 'ADMIN_NAV.FLAGGED_PRICES', route: '/admin/flagged-prices', group: 'Money' },
-        { labelKey: 'ADMIN_NAV.REPORTS', route: '/admin/reports', group: 'Problems' },
-        { labelKey: 'ANALYTICS.TITLE', route: '/admin/analytics' },
-        { labelKey: 'ADMIN_NAV.SYSTEM_LOG', route: '/admin/system-log', group: 'System' },
-        { labelKey: 'OWNER_NAV.SETTINGS', route: '/admin/settings', group: 'System' }
+        { labelKey: 'ADMIN_NAV.MONEY', route: '/admin/money' },
+        { labelKey: 'ADMIN_NAV.PROBLEMS', route: '/admin/problems' },
+        { labelKey: 'ADMIN_NAV.REPORTS_ANALYSIS', route: '/admin/analytics' },
+        { labelKey: 'ADMIN_NAV.SYSTEM', route: '/admin/system' }
       ];
     }
     if (this.auth.isChecker()) {

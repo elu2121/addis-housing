@@ -19,7 +19,9 @@ export interface PortalNavItem {
     <div class="portal-shell" [class.collapsed]="!sidebar.open()">
       @if (sidebar.open()) {
         <aside class="portal-sidebar ah-card" aria-label="Role navigation">
-          <div class="sidebar-title">{{ resolvedTitle() | translate }}</div>
+          @if (resolvedTitle()) {
+            <div class="sidebar-title">{{ resolvedTitle() | translate }}</div>
+          }
           <nav class="sidebar-nav">
             @for (item of resolvedItems(); track item.route; let i = $index) {
               @if (item.group && (i === 0 || resolvedItems()[i - 1].group !== item.group)) {

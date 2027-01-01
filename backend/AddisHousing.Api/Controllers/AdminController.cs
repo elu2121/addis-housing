@@ -48,6 +48,110 @@ public class AdminController : ControllerBase
         return Ok(result.Data);
     }
 
+    [HttpGet("reports/all")]
+    public async Task<IActionResult> GetAllReports(CancellationToken cancellationToken)
+    {
+        var items = await _db.ListingReports
+            .AsNoTracking()
+            .Include(r => r.Reporter)
+            .Include(r => r.Listing).ThenInclude(l => l.Neighborhood)
+            .Include(r => r.Listing).ThenInclude(l => l.Owner)
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .Select(r => new
+            {
+                r.Id,
+                r.ListingId,
+                listingTitle = r.Listing.Title,
+                listingPurpose = r.Listing.Purpose.ToString(),
+                listingLocation = r.Listing.Neighborhood.NameEn,
+                listingStatus = r.Listing.Status.ToString(),
+                posterName = r.Listing.Owner.FullName,
+                reporterName = r.Reporter.FullName,
+                reporterEmail = r.Reporter.Email,
+                reporterPhone = r.Reporter.Phone,
+                reason = r.Reason.ToString(),
+                r.Note,
+                status = r.Status.ToString(),
+                r.CreatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(items);
+    }
+
+    public record UpdateReportStatusRequest(string Status, string? Reason);
+
+    [HttpPost("reports/{reportId:guid}/status")]
+    public async Task<IActionResult> UpdateReportStatus(
+        Guid reportId,
+        [FromBody] UpdateReportStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        if (!Enum.TryParse<AddisHousing.Domain.Enums.ReportStatus>(request.Status, true, out var newStatus))
+            return Problem(title: "Validation Error", detail: "Invalid report status.", statusCode: StatusCodes.Status400BadRequest);
+
+        if (newStatus == AddisHousing.Domain.Enums.ReportStatus.Rejected && string.IsNullOrWhiteSpace(request.Reason))
+            return Problem(title: "Validation Error", detail: "A rejection reason is required.", statusCode: StatusCodes.Status400BadRequest);
+
+        var report = await _db.ListingReports.FirstOrDefaultAsync(r => r.Id == reportId, cancellationToken);
+        if (report is null)
+            return Problem(title: "Not Found", detail: "Complaint not found.", statusCode: StatusCodes.Status404NotFound);
+
+        var oldStatus = report.Status;
+        report.Status = newStatus;
+
+        _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = "UpdateReportStatus",
+            TargetType = nameof(AddisHousing.Domain.Entities.ListingReport),
+            TargetId = report.Id.ToString(),
+            Reason = $"{oldStatus} -> {newStatus}" + (string.IsNullOrWhiteSpace(request.Reason) ? "" : $". Reason: {request.Reason.Trim()}"),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { id = report.Id, status = report.Status.ToString() });
+    }
+
+    [HttpGet("checker-problems")]
+    public async Task<IActionResult> GetCheckerProblems(CancellationToken cancellationToken)
+    {
+        var nowUtc = DateTime.UtcNow;
+        var inspections = await _db.ListingInspections
+            .AsNoTracking()
+            .Include(i => i.Checker).ThenInclude(c => c.Neighborhood)
+            .Include(i => i.Listing).ThenInclude(l => l.Neighborhood)
+            .OrderByDescending(i => i.CreatedAtUtc)
+            .Select(i => new
+            {
+                i.Id,
+                i.CheckerId,
+                checkerName = i.Checker.FullName,
+                checkerEmail = i.Checker.Email,
+                checkerPhone = i.Checker.Phone,
+                checkerActive = i.Checker.IsActive,
+                checkerArea = i.Checker.Neighborhood != null ? i.Checker.Neighborhood.NameEn : null,
+                i.ListingId,
+                listingTitle = i.Listing.Title,
+                listingPurpose = i.Listing.Purpose.ToString(),
+                listingLocation = i.Listing.Neighborhood.NameEn,
+                houseNumber = i.Listing.HouseNumber,
+                status = i.Status.ToString(),
+                visitDate = i.VisitDate.ToString("yyyy-MM-dd"),
+                i.Notes,
+                i.CreatedAtUtc,
+                daysPending = (int)Math.Max(0, (nowUtc - i.CreatedAtUtc).TotalDays)
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(inspections);
+    }
+
     [HttpPost("listings/{listingId:guid}/moderate")]
     public async Task<IActionResult> ModerateListing(
         Guid listingId,

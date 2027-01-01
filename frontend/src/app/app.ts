@@ -47,8 +47,8 @@ export class App implements OnDestroy {
       return [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
+        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users', group: 'People' },
-        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers', group: 'People' },
         { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications', group: 'People' },
         { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations', group: 'People' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees', group: 'Money' },

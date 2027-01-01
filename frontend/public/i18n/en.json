@@ -64,7 +64,7 @@
   },
   "ADMIN_NAV": {
     "HOUSE_APPROVAL": "House Approval",
-    "CHECKERS": "Manage Checkers",
+    "CHECKERS": "Checker",
     "ASSIGN_CHECKER": "Assign Checker",
     "SYSTEM_LOG": "System Log",
     "LISTINGS": "Listings & Publish",

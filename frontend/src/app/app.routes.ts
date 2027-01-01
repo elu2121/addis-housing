@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, checkerGuard, ownerGuard, seekerGuard } from './core/guards/auth.guards';
 import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { AdminAssignCheckerComponent } from './features/admin/admin-assign-checker.component';
+import { AdminCheckersHubComponent } from './features/admin/admin-checkers-hub.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
 import { AdminFlaggedPricesComponent } from './features/admin/admin-flagged-prices.component';
 import { AdminHouseApprovalComponent } from './features/admin/admin-house-approval.component';
@@ -163,8 +164,8 @@ export const routes: Routes = [
       items: [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
+        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
         { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users', group: 'People' },
-        { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers', group: 'People' },
         { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications', group: 'People' },
         { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations', group: 'People' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees', group: 'Money' },
@@ -180,7 +181,7 @@ export const routes: Routes = [
       { path: '', component: AdminDashboardComponent, data: { section: 'overview' } },
       { path: 'house-approval', component: AdminHouseApprovalComponent },
       { path: 'registry', component: AdminRegistryComponent },
-      { path: 'checkers', component: AdminDashboardComponent, data: { section: 'checkers' } },
+      { path: 'checkers', component: AdminCheckersHubComponent },
       { path: 'assign-checker', component: AdminAssignCheckerComponent },
       { path: 'listings', component: AdminDashboardComponent, data: { section: 'listings' } },
       { path: 'reports', component: AdminDashboardComponent, data: { section: 'reports' } },

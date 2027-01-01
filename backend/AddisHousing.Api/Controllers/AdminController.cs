@@ -175,6 +175,7 @@ public class AdminController : ControllerBase
                 u.Id,
                 u.FullName,
                 u.Email,
+                u.Phone,
                 u.IsActive,
                 u.NeighborhoodId,
                 neighborhoodNameEn = u.Neighborhood != null ? u.Neighborhood.NameEn : null,
@@ -212,6 +213,101 @@ public class AdminController : ControllerBase
         return Ok(new { id = checker.Id, neighborhoodId = checker.NeighborhoodId });
     }
 
+    public sealed record UpdateCheckerRequest(string FullName, string? Phone, int? NeighborhoodId);
+
+    [HttpPatch("checkers/{id:guid}")]
+    public async Task<IActionResult> UpdateChecker(
+        Guid id,
+        [FromBody] UpdateCheckerRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var checker = await _db.Users.FirstOrDefaultAsync(u => u.Id == id && u.IsChecker, cancellationToken);
+        if (checker is null)
+            return Problem(title: "Not Found", detail: "Checker not found.", statusCode: StatusCodes.Status404NotFound);
+
+        if (string.IsNullOrWhiteSpace(request.FullName))
+            return Problem(title: "Validation Error", detail: "Full name is required.", statusCode: StatusCodes.Status400BadRequest);
+
+        if (request.NeighborhoodId.HasValue)
+        {
+            var exists = await _db.Neighborhoods.AnyAsync(n => n.Id == request.NeighborhoodId.Value, cancellationToken);
+            if (!exists)
+                return Problem(title: "Validation Error", detail: "Location not found.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        checker.FullName = request.FullName.Trim();
+        checker.Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+        checker.NeighborhoodId = request.NeighborhoodId;
+
+        _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = "UpdateChecker",
+            TargetType = nameof(AddisHousing.Domain.Entities.User),
+            TargetId = checker.Id.ToString(),
+            Reason = $"Updated checker {checker.FullName}",
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { id = checker.Id, checker.FullName, checker.Phone, checker.NeighborhoodId });
+    }
+
+    [HttpPost("listings/{listingId:guid}/reassign-checker")]
+    public async Task<IActionResult> ReassignChecker(
+        Guid listingId,
+        [FromBody] AssignCheckerRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        var listing = await _db.Listings.FirstOrDefaultAsync(l => l.Id == listingId, cancellationToken);
+        if (listing is null)
+            return Problem(title: "Not Found", detail: "Listing not found.", statusCode: StatusCodes.Status404NotFound);
+
+        var oldCheckerId = listing.AssignedCheckerId;
+        var newChecker = await _db.Users.FirstOrDefaultAsync(u => u.Id == request.CheckerId && u.IsChecker && u.IsActive, cancellationToken);
+        if (newChecker is null)
+            return Problem(title: "Not Found", detail: "Active target checker not found.", statusCode: StatusCodes.Status404NotFound);
+
+        if (listing.OwnerId == newChecker.Id)
+            return Problem(title: "Validation Error", detail: "Cannot assign a checker to their own listing.", statusCode: StatusCodes.Status400BadRequest);
+
+        var now = DateTime.UtcNow;
+        listing.AssignedCheckerId = newChecker.Id;
+        listing.InspectionStatus = AddisHousing.Domain.Enums.InspectionStatus.Assigned;
+        listing.UpdatedAtUtc = now;
+
+        _db.ListingInspections.Add(new AddisHousing.Domain.Entities.ListingInspection
+        {
+            Id = Guid.NewGuid(),
+            ListingId = listing.Id,
+            CheckerId = newChecker.Id,
+            VisitDate = DateOnly.FromDateTime(now),
+            Status = AddisHousing.Domain.Enums.InspectionStatus.Assigned,
+            CreatedAtUtc = now
+        });
+
+        _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = "ReassignChecker",
+            TargetType = nameof(AddisHousing.Domain.Entities.Listing),
+            TargetId = listing.Id.ToString(),
+            Reason = $"Moved from {oldCheckerId} to {newChecker.FullName}",
+            CreatedAtUtc = now
+        });
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { listingId = listing.Id, assignedCheckerId = newChecker.Id });
+    }
+
     [HttpGet("listings/{listingId:guid}/eligible-checkers")]
     public async Task<IActionResult> GetEligibleCheckers(Guid listingId, CancellationToken cancellationToken)
     {
@@ -236,6 +332,7 @@ public class AdminController : ControllerBase
                 u.Id,
                 u.FullName,
                 u.Email,
+                u.Phone,
                 u.IsActive,
                 u.NeighborhoodId,
                 neighborhoodNameEn = u.Neighborhood != null ? u.Neighborhood.NameEn : null,
@@ -271,6 +368,48 @@ public class AdminController : ControllerBase
         checker.IsActive = !checker.IsActive;
         await _db.SaveChangesAsync(cancellationToken);
         return Ok(new { id = checker.Id, isActive = checker.IsActive });
+    }
+
+    [HttpGet("checkers/{id:guid}/assignments")]
+    public async Task<IActionResult> GetCheckerAssignments(Guid id, CancellationToken cancellationToken)
+    {
+        var checker = await _db.Users
+            .AsNoTracking()
+            .Include(u => u.Neighborhood)
+            .FirstOrDefaultAsync(u => u.Id == id && u.IsChecker, cancellationToken);
+        if (checker is null)
+            return Problem(title: "Not Found", detail: "Checker not found.", statusCode: StatusCodes.Status404NotFound);
+
+        var inspections = await _db.ListingInspections
+            .AsNoTracking()
+            .Include(i => i.Listing)
+            .ThenInclude(l => l.Neighborhood)
+            .Where(i => i.CheckerId == id)
+            .OrderByDescending(i => i.CreatedAtUtc)
+            .Select(i => new
+            {
+                listingId = i.ListingId,
+                title = i.Listing.Title,
+                neighborhood = i.Listing.Neighborhood.NameEn,
+                status = i.Status.ToString(),
+                visitDate = i.VisitDate
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(new
+        {
+            checker.Id,
+            checker.FullName,
+            checker.Email,
+            checker.Phone,
+            checker.IsActive,
+            neighborhoodNameEn = checker.Neighborhood != null ? checker.Neighborhood.NameEn : null,
+            neighborhoodNameAm = checker.Neighborhood != null ? checker.Neighborhood.NameAm : null,
+            openCount = inspections.Count(i => i.status == "Assigned" || i.status == "PendingAssignment"),
+            completedCount = inspections.Count(i => i.status == "Approved"),
+            rejectedCount = inspections.Count(i => i.status == "Rejected"),
+            assignments = inspections
+        });
     }
 
     [HttpPatch("users/{userId:guid}/trusted-org")]

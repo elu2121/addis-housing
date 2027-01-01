@@ -193,6 +193,25 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
         }
 
         @if (section() === 'checkers') {
+          <div class="stats-grid" style="margin-bottom: var(--ah-space-4);">
+            <button type="button" class="ah-card stat-card stat-link" (click)="checkerFilter.set('all')">
+              <span class="stat-label">{{ auth.currentLang() === 'am' ? 'ሁሉም አረጋጋጮች' : 'All checkers' }}</span>
+              <strong class="stat-val">{{ workload().length }}</strong>
+            </button>
+            <button type="button" class="ah-card stat-card stat-link" (click)="checkerFilter.set('active')">
+              <span class="stat-label">{{ auth.currentLang() === 'am' ? 'ንቁ' : 'Active' }}</span>
+              <strong class="stat-val">{{ activeCheckersCount() }}</strong>
+            </button>
+            <button type="button" class="ah-card stat-card stat-link" (click)="checkerFilter.set('inactive')">
+              <span class="stat-label">{{ auth.currentLang() === 'am' ? 'ንቁ ያልሆኑ' : 'Not active' }}</span>
+              <strong class="stat-val">{{ inactiveCheckersCount() }}</strong>
+            </button>
+            <button type="button" class="ah-card stat-card stat-link" (click)="checkerFilter.set('waiting')">
+              <span class="stat-label">{{ auth.currentLang() === 'am' ? 'የሚጠብቁ ቤቶች' : 'Houses waiting' }}</span>
+              <strong class="stat-val">{{ totalWaitingHouses() }}</strong>
+            </button>
+          </div>
+
           <section class="ah-card form-card">
             <h2>{{ 'ADMIN_CHECKER.CREATE_TITLE' | translate }}</h2>
             <form autocomplete="off" style="display:contents;">
@@ -221,17 +240,26 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                     <tr>
                       <th>{{ auth.currentLang() === 'am' ? 'ስም' : 'Name' }}</th>
                       <th>{{ auth.currentLang() === 'am' ? 'ኢሜይል' : 'Email' }}</th>
+                      <th>{{ auth.currentLang() === 'am' ? 'ስልክ' : 'Phone' }}</th>
                       <th>{{ auth.currentLang() === 'am' ? 'ቦታ' : 'Location' }}</th>
-                      <th>{{ auth.currentLang() === 'am' ? 'ቤቶች' : 'Houses' }}</th>
+                      <th>{{ auth.currentLang() === 'am' ? 'በመጠባበቅ / ጸድቋል / ውድቅ' : 'Waiting / Approved / Rejected' }}</th>
                       <th>{{ auth.currentLang() === 'am' ? 'ሁኔታ' : 'Status' }}</th>
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
-                    @for (c of workload(); track c.id) {
+                    @for (c of filteredWorkload(); track c.id) {
                       <tr>
-                        <td>{{ c.fullName }}</td>
+                        <td>
+                          <button type="button" class="link-btn" style="padding:0;font-weight:700;color:var(--ah-primary);background:none;border:none;cursor:pointer;" (click)="openCheckerDetail(c.id)">{{ c.fullName }}</button>
+                          @if (c.isActive === false && c.openCount > 0) {
+                            <div class="muted" style="color: var(--ah-warning, #8a5a12); font-size: 0.78rem; font-weight: 600;">
+                              {{ auth.currentLang() === 'am' ? 'ማስጠንቀቂያ፡ የሚጠብቁ ቤቶች አሉት — ሌላ አረጋጋጭ ይመድቡ።' : 'Warning: has waiting houses — assign another checker.' }}
+                            </div>
+                          }
+                        </td>
                         <td>{{ c.email }}</td>
+                        <td>{{ c.phone || '—' }}</td>
                         <td>
                           <select class="ah-input" style="width:auto;padding:4px 8px;" [ngModel]="c.neighborhoodId ?? null" (ngModelChange)="updateCheckerLocation(c.id, $event)" aria-label="Checker location">
                             <option [ngValue]="null">{{ auth.currentLang() === 'am' ? 'ያልተመደበ' : 'Unassigned' }}</option>
@@ -240,7 +268,7 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
                             }
                           </select>
                         </td>
-                        <td>{{ c.openCount + c.completedCount + c.rejectedCount }}</td>
+                        <td>{{ c.openCount }} / {{ c.completedCount }} / {{ c.rejectedCount }}</td>
                         <td><span class="ah-badge">{{ c.isActive !== false ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Not active') }}</span></td>
                         <td>
                           <button class="ah-btn ah-btn-outline" type="button" (click)="toggleCheckerActive(c)">{{ c.isActive !== false ? (auth.currentLang() === 'am' ? 'አጥፋ' : 'Turn off') : (auth.currentLang() === 'am' ? 'አብራ' : 'Turn on') }}</button>
@@ -252,6 +280,48 @@ type AdminSection = 'overview' | 'listings' | 'checkers' | 'reports' | 'verifica
               </div>
             }
           </section>
+
+          @if (selectedCheckerDetail(); as cd) {
+            <section class="ah-card queue-card" style="margin-top: var(--ah-space-4); border: 2px solid var(--ah-accent, #C5A46D);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 style="margin:0;">{{ cd.fullName }}</h2>
+                <button type="button" class="ah-btn ah-btn-outline" (click)="selectedCheckerDetail.set(null)">{{ auth.currentLang() === 'am' ? 'ተመለስ' : 'Back' }}</button>
+              </div>
+              <p class="muted" style="margin:6px 0 12px;">
+                {{ cd.email }} · {{ cd.phone || '—' }} · {{ (auth.currentLang() === 'am' ? cd.neighborhoodNameAm : cd.neighborhoodNameEn) || 'Unassigned' }}
+                · <span class="ah-badge">{{ cd.isActive ? (auth.currentLang() === 'am' ? 'ንቁ' : 'Active') : (auth.currentLang() === 'am' ? 'ንቁ ያልሆነ' : 'Not active') }}</span>
+                · {{ auth.currentLang() === 'am' ? 'በመጠባበቅ' : 'Waiting' }}: {{ cd.openCount }}
+                · {{ auth.currentLang() === 'am' ? 'ጸድቋል' : 'Approved' }}: {{ cd.completedCount }}
+                · {{ auth.currentLang() === 'am' ? 'ውድቅ' : 'Rejected' }}: {{ cd.rejectedCount }}
+              </p>
+              @if (cd.assignments.length === 0) {
+                <p class="muted">{{ auth.currentLang() === 'am' ? 'የተመደቡ ቤቶች የሉም።' : 'No assigned houses yet.' }}</p>
+              } @else {
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{{ auth.currentLang() === 'am' ? 'ቤት' : 'House' }}</th>
+                        <th>{{ auth.currentLang() === 'am' ? 'ቦታ' : 'Location' }}</th>
+                        <th>{{ auth.currentLang() === 'am' ? 'ሁኔታ' : 'Status' }}</th>
+                        <th>{{ auth.currentLang() === 'am' ? 'ቀን' : 'Date' }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (a of cd.assignments; track a.listingId + a.visitDate) {
+                        <tr>
+                          <td>{{ a.title }}</td>
+                          <td>{{ a.neighborhood }}</td>
+                          <td><span class="ah-badge">{{ a.status }}</span></td>
+                          <td>{{ a.visitDate }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+          }
         }
 
         @if (section() === 'reports') {
@@ -519,7 +589,51 @@ export class AdminDashboardComponent implements OnInit {
   readonly pendingVerifications = signal<AdminVerificationQueueItem[]>([]);
   readonly openReports = signal<AdminReportQueueItem[]>([]);
   readonly locations = signal<Array<{ id: number; nameEn: string; nameAm: string }>>([]);
-  readonly workload = signal<Array<{ id: string; fullName: string; email: string; isActive?: boolean; neighborhoodId?: number | null; neighborhoodNameEn?: string | null; neighborhoodNameAm?: string | null; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+  readonly checkerFilter = signal<'all' | 'active' | 'inactive' | 'waiting'>('all');
+  readonly selectedCheckerDetail = signal<{
+    id: string;
+    fullName: string;
+    email: string;
+    phone?: string | null;
+    isActive: boolean;
+    neighborhoodNameEn?: string | null;
+    neighborhoodNameAm?: string | null;
+    openCount: number;
+    completedCount: number;
+    rejectedCount: number;
+    assignments: Array<{ listingId: string; title: string; neighborhood: string; status: string; visitDate: string }>;
+  } | null>(null);
+  readonly workload = signal<Array<{ id: string; fullName: string; email: string; phone?: string | null; isActive?: boolean; neighborhoodId?: number | null; neighborhoodNameEn?: string | null; neighborhoodNameAm?: string | null; openCount: number; completedCount: number; rejectedCount: number }>>([]);
+  readonly activeCheckersCount = computed(() => this.workload().filter((c) => c.isActive !== false).length);
+  readonly inactiveCheckersCount = computed(() => this.workload().filter((c) => c.isActive === false).length);
+  readonly totalWaitingHouses = computed(() => this.workload().reduce((sum, c) => sum + (c.openCount ?? 0), 0));
+  readonly filteredWorkload = computed(() => {
+    const f = this.checkerFilter();
+    if (f === 'active') return this.workload().filter((c) => c.isActive !== false);
+    if (f === 'inactive') return this.workload().filter((c) => c.isActive === false);
+    if (f === 'waiting') return this.workload().filter((c) => (c.openCount ?? 0) > 0);
+    return this.workload();
+  });
+
+  openCheckerDetail(checkerId: string): void {
+    this.err.set('');
+    this.http.get<{
+      id: string;
+      fullName: string;
+      email: string;
+      phone?: string | null;
+      isActive: boolean;
+      neighborhoodNameEn?: string | null;
+      neighborhoodNameAm?: string | null;
+      openCount: number;
+      completedCount: number;
+      rejectedCount: number;
+      assignments: Array<{ listingId: string; title: string; neighborhood: string; status: string; visitDate: string }>;
+    }>(`${this.base}/api/admin/checkers/${checkerId}/assignments`).subscribe({
+      next: (d) => this.selectedCheckerDetail.set(d),
+      error: (e) => this.err.set(e?.error?.detail || 'Could not load checker details.')
+    });
+  }
   checkerNeighborhoodId: number | null = null;
 
   updateCheckerLocation(checkerId: string, neighborhoodId: number | null): void {

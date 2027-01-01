@@ -308,6 +308,106 @@ public class AdminController : ControllerBase
         return Ok(new { listingId = listing.Id, assignedCheckerId = newChecker.Id });
     }
 
+    [HttpGet("users")]
+    public async Task<IActionResult> GetUsers(CancellationToken cancellationToken)
+    {
+        var users = await _db.Users
+            .AsNoTracking()
+            .OrderByDescending(u => u.CreatedAtUtc)
+            .Select(u => new
+            {
+                u.Id,
+                u.FullName,
+                u.Email,
+                u.Phone,
+                u.IsActive,
+                u.IsAdmin,
+                u.IsChecker,
+                u.IsOwner,
+                u.IsSeeker,
+                verificationStatus = u.VerificationStatus.ToString(),
+                u.CreatedAtUtc,
+                listingsCount = _db.Listings.Count(l => l.OwnerId == u.Id)
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(users);
+    }
+
+    [HttpGet("users/{userId:guid}")]
+    public async Task<IActionResult> GetUserDetail(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await _db.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new
+            {
+                u.Id,
+                u.FullName,
+                u.Email,
+                u.Phone,
+                u.IsActive,
+                u.IsAdmin,
+                u.IsChecker,
+                u.IsOwner,
+                u.IsSeeker,
+                verificationStatus = u.VerificationStatus.ToString(),
+                u.CreatedAtUtc
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (user is null)
+            return Problem(title: "Not Found", detail: "User not found.", statusCode: StatusCodes.Status404NotFound);
+
+        var listings = await _db.Listings
+            .AsNoTracking()
+            .Include(l => l.Neighborhood)
+            .Where(l => l.OwnerId == userId)
+            .OrderByDescending(l => l.CreatedAtUtc)
+            .Select(l => new
+            {
+                l.Id,
+                l.Title,
+                neighborhood = l.Neighborhood.NameEn,
+                status = l.Status.ToString(),
+                purpose = l.Purpose.ToString(),
+                l.PriceEtb
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(new { user, listings });
+    }
+
+    [HttpPost("users/{userId:guid}/toggle-active")]
+    public async Task<IActionResult> ToggleUserActive(Guid userId, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var adminId))
+            return Problem(title: "Unauthorized", detail: "Invalid token subject.", statusCode: StatusCodes.Status401Unauthorized);
+
+        if (userId == adminId)
+            return Problem(title: "Validation Error", detail: "Admins cannot deactivate their own account.", statusCode: StatusCodes.Status400BadRequest);
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null)
+            return Problem(title: "Not Found", detail: "User not found.", statusCode: StatusCodes.Status404NotFound);
+
+        user.IsActive = !user.IsActive;
+
+        _db.AuditLogs.Add(new AddisHousing.Domain.Entities.AuditLog
+        {
+            Id = Guid.NewGuid(),
+            ActorUserId = adminId,
+            Action = "UpdateUserStatus",
+            TargetType = nameof(AddisHousing.Domain.Entities.User),
+            TargetId = user.Id.ToString(),
+            Reason = user.IsActive ? "Activated user account" : "Deactivated user account",
+            CreatedAtUtc = DateTime.UtcNow
+        });
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(new { id = user.Id, isActive = user.IsActive });
+    }
+
     [HttpGet("listings/{listingId:guid}/eligible-checkers")]
     public async Task<IActionResult> GetEligibleCheckers(Guid listingId, CancellationToken cancellationToken)
     {

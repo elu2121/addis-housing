@@ -10,6 +10,7 @@ import { AdminOrganizationsComponent } from './features/admin/admin-organization
 import { AdminPaymentsComponent } from './features/admin/admin-payments.component';
 import { AdminRegistryComponent } from './features/admin/admin-registry.component';
 import { AdminSystemLogComponent } from './features/admin/admin-system-log.component';
+import { AdminUsersHubComponent } from './features/admin/admin-users-hub.component';
 import { CheckerDashboardComponent } from './features/checker/checker-dashboard.component';
 import { FakePaymentComponent } from './features/payments/fake-payment.component';
 import { PaymentVerifyComponent } from './features/payments/payment-verify.component';
@@ -165,8 +166,7 @@ export const routes: Routes = [
         { labelKey: 'NAV.ADMIN', route: '/admin', exact: true },
         { labelKey: 'ADMIN_NAV.HOUSE_APPROVAL', route: '/admin/house-approval' },
         { labelKey: 'ADMIN_NAV.CHECKERS', route: '/admin/checkers' },
-        { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users', group: 'People' },
-        { labelKey: 'ADMIN_NAV.VERIFICATIONS', route: '/admin/verifications', group: 'People' },
+        { labelKey: 'ADMIN_NAV.USERS', route: '/admin/users' },
         { labelKey: 'ADMIN_NAV.ORGANIZATIONS', route: '/admin/organizations', group: 'People' },
         { labelKey: 'ADMIN_NAV.FEES', route: '/admin/fees', group: 'Money' },
         { labelKey: 'ADMIN_NAV.PAYMENTS', route: '/admin/payments', group: 'Money' },
@@ -186,7 +186,7 @@ export const routes: Routes = [
       { path: 'listings', component: AdminDashboardComponent, data: { section: 'listings' } },
       { path: 'reports', component: AdminDashboardComponent, data: { section: 'reports' } },
       { path: 'verifications', component: AdminDashboardComponent, data: { section: 'verifications' } },
-      { path: 'users', component: AdminDashboardComponent, data: { section: 'users' } },
+      { path: 'users', component: AdminUsersHubComponent },
       { path: 'messages', component: AdminDashboardComponent, data: { section: 'messages' } },
       { path: 'fees', component: AdminDashboardComponent, data: { section: 'fees' } },
       { path: 'payments', component: AdminPaymentsComponent },

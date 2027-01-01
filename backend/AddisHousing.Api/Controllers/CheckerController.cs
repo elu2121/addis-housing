@@ -4,6 +4,7 @@ using AddisHousing.Application.Interfaces;
 using AddisHousing.Domain.Entities;
 using AddisHousing.Domain.Enums;
 using AddisHousing.Infrastructure.Persistence;
+using AddisHousing.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,16 +23,16 @@ public class CheckerController : ControllerBase
     private const long MaxPhotoBytes = 10 * 1024 * 1024; // 10 MB
 
     private readonly ICheckerService _checkerService;
-    private readonly IFileStorageService _fileStorage;
+    private readonly LocalPhotoStorage _photoStorage;
     private readonly AppDbContext _db;
 
     public CheckerController(
         ICheckerService checkerService,
-        IFileStorageService fileStorage,
+        LocalPhotoStorage photoStorage,
         AppDbContext db)
     {
         _checkerService = checkerService;
-        _fileStorage = fileStorage;
+        _photoStorage = photoStorage;
         _db = db;
     }
 
@@ -234,12 +235,13 @@ public class CheckerController : ControllerBase
             foreach (var file in photos)
             {
                 await using var stream = file.OpenReadStream();
-                var ext = Path.GetExtension(file.FileName);
-                var storagePath = await _fileStorage.SaveAsync($"listings/{listing.Id}", $"{Guid.NewGuid()}{ext}", stream, cancellationToken);
+                var upload = new PhotoUploadFile(file.FileName, file.ContentType, file.Length, stream);
+                var photoId = Guid.NewGuid();
+                var storagePath = await _photoStorage.SavePhotoAsync(listing.Id, photoId, upload, cancellationToken);
                 savedPaths.Add(storagePath);
                 var photo = new ListingPhoto
                 {
-                    Id = Guid.NewGuid(),
+                    Id = photoId,
                     ListingId = listing.Id,
                     StoragePath = storagePath,
                     DisplayOrder = nextOrder++
@@ -267,7 +269,7 @@ public class CheckerController : ControllerBase
             {
                 try
                 {
-                    await _fileStorage.DeleteAsync(path, CancellationToken.None);
+                    _photoStorage.DeletePhoto(path);
                 }
                 catch
                 {
@@ -315,7 +317,7 @@ public class CheckerController : ControllerBase
         });
 
         await _db.SaveChangesAsync(cancellationToken);
-        await _fileStorage.DeleteAsync(oldPath, cancellationToken);
+        _photoStorage.DeletePhoto(oldPath);
         return NoContent();
     }
 }

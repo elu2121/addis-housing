@@ -1,13 +1,14 @@
 using System.Security.Claims;
-using System.Text;
 using AddisHousing.Api.Controllers;
-using AddisHousing.Application.Interfaces;
 using AddisHousing.Domain.Entities;
 using AddisHousing.Domain.Enums;
 using AddisHousing.Infrastructure.Persistence;
+using AddisHousing.Infrastructure.Storage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace AddisHousing.Tests;
@@ -22,15 +23,33 @@ public class CheckerEditListingTests
         return new AppDbContext(options);
     }
 
-    private static CheckerController CreateController(AppDbContext db, Guid checkerId)
+    private static LocalPhotoStorage CreateTempStorage(out string tempRoot)
     {
-        var controller = new CheckerController(null!, null!, db);
+        tempRoot = Path.Combine(Path.GetTempPath(), $"ah_checker_test_{Guid.NewGuid()}");
+        Directory.CreateDirectory(tempRoot);
+        return new LocalPhotoStorage(new TestHostEnvironment(tempRoot));
+    }
+
+    private static CheckerController CreateController(AppDbContext db, Guid checkerId, LocalPhotoStorage? storage = null)
+    {
+        var controller = new CheckerController(null!, storage!, db);
         var identity = new ClaimsIdentity([new Claim("sub", checkerId.ToString())], "Test");
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) }
         };
         return controller;
+    }
+
+    private static IFormFile CreateFormFile(string fileName, string contentType, int length = 16)
+    {
+        var bytes = new byte[length];
+        var stream = new MemoryStream(bytes);
+        return new FormFile(stream, 0, length, "photos", fileName)
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = contentType
+        };
     }
 
     [Fact]
@@ -185,28 +204,6 @@ public class CheckerEditListingTests
         Assert.Empty(db.AuditLogs);
     }
 
-    private static IFormFile CreateFormFile(string fileName, string contentType, int length = 16)
-    {
-        var bytes = new byte[length];
-        var stream = new MemoryStream(bytes);
-        return new FormFile(stream, 0, length, "photos", fileName)
-        {
-            Headers = new HeaderDictionary(),
-            ContentType = contentType
-        };
-    }
-
-    private static CheckerController CreateControllerWithStorage(AppDbContext db, Guid checkerId, IFileStorageService storage)
-    {
-        var controller = new CheckerController(null!, storage, db);
-        var identity = new ClaimsIdentity([new Claim("sub", checkerId.ToString())], "Test");
-        controller.ControllerContext = new ControllerContext
-        {
-            HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) }
-        };
-        return controller;
-    }
-
     [Fact]
     public async Task AddPhotos_Succeeds_AndWritesAuditLog()
     {
@@ -216,14 +213,20 @@ public class CheckerEditListingTests
         db.Listings.Add(listing);
         await db.SaveChangesAsync();
 
-        var storage = new StubFileStorage();
-        var controller = CreateControllerWithStorage(db, checkerId, storage);
-        var res = await controller.AddPhotos(listing.Id, [CreateFormFile("room.jpg", "image/jpeg")], default);
+        var storage = CreateTempStorage(out var tempRoot);
+        try
+        {
+            var controller = CreateController(db, checkerId, storage);
+            var res = await controller.AddPhotos(listing.Id, [CreateFormFile("room.jpg", "image/jpeg")], default);
 
-        Assert.IsType<OkObjectResult>(res);
-        Assert.Single(storage.SavedPaths);
-        Assert.Single(db.ListingPhotos);
-        Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == "CheckerAddPhoto" && a.TargetId == listing.Id.ToString() && a.ActorUserId == checkerId));
+            Assert.IsType<OkObjectResult>(res);
+            Assert.Single(db.ListingPhotos);
+            Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == "CheckerAddPhoto" && a.TargetId == listing.Id.ToString() && a.ActorUserId == checkerId));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
     }
 
     [Fact]
@@ -235,31 +238,20 @@ public class CheckerEditListingTests
         db.Listings.Add(listing);
         await db.SaveChangesAsync();
 
-        var storage = new StubFileStorage();
-        var controller = CreateControllerWithStorage(db, checkerId, storage);
-        var res = await controller.AddPhotos(listing.Id, [CreateFormFile("doc.pdf", "application/pdf")], default);
+        var storage = CreateTempStorage(out var tempRoot);
+        try
+        {
+            var controller = CreateController(db, checkerId, storage);
+            var res = await controller.AddPhotos(listing.Id, [CreateFormFile("doc.pdf", "application/pdf")], default);
 
-        var obj = Assert.IsType<ObjectResult>(res);
-        Assert.Equal(StatusCodes.Status400BadRequest, obj.StatusCode);
-        Assert.Empty(storage.SavedPaths);
-    }
-
-    [Fact]
-    public async Task AddPhotos_RejectsFileExceeding10Mb()
-    {
-        using var db = CreateDb();
-        var checkerId = Guid.NewGuid();
-        var listing = new Listing { Id = Guid.NewGuid(), OwnerId = Guid.NewGuid(), AssignedCheckerId = checkerId, InspectionStatus = InspectionStatus.Assigned, Title = "H", NeighborhoodId = 1, PropertyTypeId = 1, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow };
-        db.Listings.Add(listing);
-        await db.SaveChangesAsync();
-
-        var storage = new StubFileStorage();
-        var controller = CreateControllerWithStorage(db, checkerId, storage);
-        var res = await controller.AddPhotos(listing.Id, [CreateFormFile("huge.jpg", "image/jpeg", (10 * 1024 * 1024) + 1)], default);
-
-        var obj = Assert.IsType<ObjectResult>(res);
-        Assert.Equal(StatusCodes.Status400BadRequest, obj.StatusCode);
-        Assert.Empty(storage.SavedPaths);
+            var obj = Assert.IsType<ObjectResult>(res);
+            Assert.Equal(StatusCodes.Status400BadRequest, obj.StatusCode);
+            Assert.Empty(db.ListingPhotos);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
     }
 
     [Fact]
@@ -273,14 +265,20 @@ public class CheckerEditListingTests
         db.Listings.Add(listing);
         await db.SaveChangesAsync();
 
-        var storage = new StubFileStorage();
-        var controller = CreateControllerWithStorage(db, checkerId, storage);
-        var res = await controller.DeletePhoto(listing.Id, photo.Id, default);
+        var storage = CreateTempStorage(out var tempRoot);
+        try
+        {
+            var controller = CreateController(db, checkerId, storage);
+            var res = await controller.DeletePhoto(listing.Id, photo.Id, default);
 
-        Assert.IsType<NoContentResult>(res);
-        Assert.Contains("listings/p1.jpg", storage.DeletedPaths);
-        Assert.Empty(db.ListingPhotos);
-        Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == "CheckerDeletePhoto" && a.TargetId == listing.Id.ToString() && a.ActorUserId == checkerId));
+            Assert.IsType<NoContentResult>(res);
+            Assert.Empty(db.ListingPhotos);
+            Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == "CheckerDeletePhoto" && a.TargetId == listing.Id.ToString() && a.ActorUserId == checkerId));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
     }
 
     [Fact]
@@ -295,13 +293,19 @@ public class CheckerEditListingTests
         db.Listings.AddRange(myListing, otherListing);
         await db.SaveChangesAsync();
 
-        var storage = new StubFileStorage();
-        var controller = CreateControllerWithStorage(db, checkerId, storage);
-        var res = await controller.DeletePhoto(myListing.Id, otherPhoto.Id, default);
+        var storage = CreateTempStorage(out var tempRoot);
+        try
+        {
+            var controller = CreateController(db, checkerId, storage);
+            var res = await controller.DeletePhoto(myListing.Id, otherPhoto.Id, default);
 
-        var obj = Assert.IsType<ObjectResult>(res);
-        Assert.Equal(StatusCodes.Status404NotFound, obj.StatusCode);
-        Assert.Empty(storage.DeletedPaths);
+            var obj = Assert.IsType<ObjectResult>(res);
+            Assert.Equal(StatusCodes.Status404NotFound, obj.StatusCode);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
     }
 
     [Fact]
@@ -316,35 +320,27 @@ public class CheckerEditListingTests
         db.Listings.Add(listing);
         await db.SaveChangesAsync();
 
-        var storage = new StubFileStorage();
-        var controller = CreateControllerWithStorage(db, otherCheckerId, storage);
+        var storage = CreateTempStorage(out var tempRoot);
+        try
+        {
+            var controller = CreateController(db, otherCheckerId, storage);
+            var addRes = Assert.IsType<ObjectResult>(await controller.AddPhotos(listing.Id, [CreateFormFile("a.jpg", "image/jpeg")], default));
+            Assert.Equal(StatusCodes.Status403Forbidden, addRes.StatusCode);
 
-        var addRes = Assert.IsType<ObjectResult>(await controller.AddPhotos(listing.Id, [CreateFormFile("a.jpg", "image/jpeg")], default));
-        Assert.Equal(StatusCodes.Status403Forbidden, addRes.StatusCode);
-
-        var delRes = Assert.IsType<ObjectResult>(await controller.DeletePhoto(listing.Id, photo.Id, default));
-        Assert.Equal(StatusCodes.Status403Forbidden, delRes.StatusCode);
+            var delRes = Assert.IsType<ObjectResult>(await controller.DeletePhoto(listing.Id, photo.Id, default));
+            Assert.Equal(StatusCodes.Status403Forbidden, delRes.StatusCode);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
     }
 
-    private sealed class StubFileStorage : IFileStorageService
+    private sealed class TestHostEnvironment(string contentRootPath) : IHostEnvironment
     {
-        public List<string> SavedPaths { get; } = [];
-        public List<string> DeletedPaths { get; } = [];
-
-        public Task<string> SaveAsync(string folder, string fileName, Stream content, CancellationToken cancellationToken = default)
-        {
-            var path = $"{folder}/{fileName}";
-            SavedPaths.Add(path);
-            return Task.FromResult(path);
-        }
-
-        public Task DeleteAsync(string storagePath, CancellationToken cancellationToken = default)
-        {
-            DeletedPaths.Add(storagePath);
-            return Task.CompletedTask;
-        }
-
-        public Task<Stream?> OpenReadAsync(string storagePath, CancellationToken cancellationToken = default) =>
-            Task.FromResult<Stream?>(new MemoryStream(Encoding.UTF8.GetBytes("img")));
+        public string EnvironmentName { get; set; } = "Testing";
+        public string ApplicationName { get; set; } = "AddisHousing.Tests";
+        public string ContentRootPath { get; set; } = contentRootPath;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }

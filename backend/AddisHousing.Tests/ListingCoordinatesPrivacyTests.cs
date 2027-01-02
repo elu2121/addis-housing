@@ -72,4 +72,39 @@ public class ListingCoordinatesPrivacyTests
         Assert.Equal(r1.Data.Latitude, r2.Data!.Latitude);
         Assert.Equal(r1.Data.Longitude, r2.Data.Longitude);
     }
+
+    [Fact]
+    public async Task Guest_CanOpenPublishedListing_CannotOpenUnpublished()
+    {
+        var method = typeof(AddisHousing.Api.Controllers.ListingsController).GetMethod(nameof(AddisHousing.Api.Controllers.ListingsController.GetDetail));
+        Assert.NotNull(method);
+        Assert.NotEmpty(method!.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute), inherit: true));
+
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase($"guest_detail_{Guid.NewGuid()}")
+            .Options);
+        var now = DateTime.UtcNow;
+        var owner = new User { Id = Guid.NewGuid(), FullName = "Owner", IsOwner = true, IsActive = true, CreatedAtUtc = now };
+        var hood = new Neighborhood { Id = 1, SubCity = "Bole", NameEn = "Bole", NameAm = "ቦሌ", IsActive = true };
+        var ptype = new PropertyType { Id = 1, NameEn = "Apartment", NameAm = "አፓርታማ" };
+        var publishedId = Guid.NewGuid();
+        var pendingId = Guid.NewGuid();
+
+        db.Users.Add(owner);
+        db.Neighborhoods.Add(hood);
+        db.PropertyTypes.Add(ptype);
+        db.Listings.AddRange(
+            new Listing { Id = publishedId, OwnerId = owner.Id, NeighborhoodId = 1, PropertyTypeId = 1, Title = "Pub", Status = ListingStatus.Approved, CreatedAtUtc = now, UpdatedAtUtc = now },
+            new Listing { Id = pendingId, OwnerId = owner.Id, NeighborhoodId = 1, PropertyTypeId = 1, Title = "Pend", Status = ListingStatus.Pending, CreatedAtUtc = now, UpdatedAtUtc = now });
+        await db.SaveChangesAsync();
+
+        var service = new ListingsService(db, new LocalPhotoStorage(new FakeEnv()));
+
+        var pubRes = await service.GetApprovedDetailAsync(publishedId, isAuthenticated: false);
+        Assert.True(pubRes.Succeeded);
+
+        var pendRes = await service.GetApprovedDetailAsync(pendingId, isAuthenticated: false);
+        Assert.False(pendRes.Succeeded);
+        Assert.Equal(404, pendRes.StatusCode);
+    }
 }

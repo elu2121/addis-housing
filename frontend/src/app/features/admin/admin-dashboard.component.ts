@@ -744,7 +744,6 @@ export class AdminDashboardComponent implements OnInit {
   loadDashboard(): void {
     this.adminService.getDashboard().subscribe((d) => this.dashboard.set(d));
     this.adminService.getPendingListings().subscribe((d) => this.pendingListings.set(d));
-    this.adminService.getPendingVerifications().subscribe((d) => this.pendingVerifications.set(d));
     this.adminService.getOpenReports().subscribe((d) => this.openReports.set(d));
     this.http.get<Array<{ id: string; fullName: string; email: string; isActive?: boolean; openCount: number; completedCount: number; rejectedCount: number }>>(`${this.base}/api/admin/checkers/workload`).subscribe({ next: (d) => this.workload.set(d), error: () => {} });
     this.http.get<Array<{ id: string; name: string; contactInfo: string; subject: string; message: string; status: string }>>(`${this.base}/api/admin/contact-messages`).subscribe({ next: (d) => this.contactMessages.set(d), error: () => {} });

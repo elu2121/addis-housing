@@ -452,7 +452,7 @@ public class ListingsService : IListingsService
             return ServiceResult<ListingDetailDto>.Fail(403, "Forbidden", "You do not own this listing.");
         }
 
-        if (listing.Status != ListingStatus.Rejected)
+        if (listing.Status != ListingStatus.Rejected && listing.InspectionStatus != InspectionStatus.Rejected)
         {
             return ServiceResult<ListingDetailDto>.Fail(400, "Validation Error", "Only rejected listings can be resubmitted.");
         }
@@ -471,6 +471,8 @@ public class ListingsService : IListingsService
 
         listing.Status = ListingStatus.Pending;
         listing.RejectionReason = null;
+        listing.InspectionStatus = InspectionStatus.None;
+        listing.AssignedCheckerId = null;
         listing.UpdatedAtUtc = now;
         await _dbContext.SaveChangesAsync(cancellationToken);
 

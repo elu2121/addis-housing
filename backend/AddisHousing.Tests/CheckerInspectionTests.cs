@@ -257,4 +257,46 @@ public class CheckerInspectionTests
         Assert.Equal($"/owner/listings/{listingId}/edit", notifs[0].LinkUrl);
         Assert.Contains("Photos are blurry.", notifs[0].ParametersJson);
     }
+
+    [Fact]
+    public async Task AfterCheckerReject_ResubmitResetsInspection_KeepsHistory_AndAllowsReassignWithoutPayment()
+    {
+        var (db, checkerService, _, adminId, ownerId, checkerId, listingId) = CreateSut();
+        var listingsService = new ListingsService(db, new AddisHousing.Infrastructure.Storage.LocalPhotoStorage(new TestEnv()));
+
+        var assign1 = await checkerService.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+        Assert.True(assign1.Succeeded);
+
+        var reject = await checkerService.SubmitInspectionAsync(checkerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = true,
+            RightToTransactConfirmed = true,
+            Approve = false,
+            RejectionReason = "Blurry kitchen photo."
+        });
+        Assert.True(reject.Succeeded);
+
+        var resubmit = await listingsService.ResubmitListingAsync(ownerId, listingId);
+        Assert.True(resubmit.Succeeded);
+
+        var after = (await db.Listings.FindAsync(listingId))!;
+        Assert.Equal(InspectionStatus.None, after.InspectionStatus);
+        Assert.Null(after.AssignedCheckerId);
+        Assert.Null(after.RejectionReason);
+        Assert.True(after.IsPaid);
+        Assert.Single(await db.ListingInspections.Where(i => i.ListingId == listingId).ToListAsync());
+
+        var assign2 = await checkerService.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+        Assert.True(assign2.Succeeded);
+    }
+
+    private sealed class TestEnv : Microsoft.Extensions.Hosting.IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Testing";
+        public string ApplicationName { get; set; } = "AddisHousing.Tests";
+        public string ContentRootPath { get; set; } = Path.GetTempPath();
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } = new Microsoft.Extensions.FileProviders.NullFileProvider();
+    }
 }

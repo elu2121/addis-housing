@@ -67,13 +67,21 @@ public class MatchingService : IMatchingService
     {
         var createdCount = 0;
 
+        var needIds = needs.Select(n => n.Id).ToList();
+        var existingByNeed = (await _dbContext.MatchAlerts
+            .Where(x => needIds.Contains(x.HousingNeedId))
+            .Select(x => new { x.HousingNeedId, x.ListingId })
+            .ToListAsync(cancellationToken))
+            .GroupBy(x => x.HousingNeedId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.ListingId).ToHashSet());
+
         foreach (var need in needs)
         {
-            var existingListingIds = (await _dbContext.MatchAlerts
-                .Where(x => x.HousingNeedId == need.Id)
-                .Select(x => x.ListingId)
-                .ToListAsync(cancellationToken))
-                .ToHashSet();
+            if (!existingByNeed.TryGetValue(need.Id, out var existingListingIds))
+            {
+                existingListingIds = [];
+                existingByNeed[need.Id] = existingListingIds;
+            }
 
             foreach (var listing in listings)
             {

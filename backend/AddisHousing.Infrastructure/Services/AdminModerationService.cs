@@ -4,16 +4,24 @@ using AddisHousing.Domain.Entities;
 using AddisHousing.Domain.Enums;
 using AddisHousing.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace AddisHousing.Infrastructure.Services;
 
 public class AdminModerationService : IAdminModerationService
 {
     private readonly AppDbContext _dbContext;
+    private readonly IMatchingService? _matchingService;
+    private readonly ILogger<AdminModerationService>? _logger;
 
-    public AdminModerationService(AppDbContext dbContext)
+    public AdminModerationService(
+        AppDbContext dbContext,
+        IMatchingService? matchingService = null,
+        ILogger<AdminModerationService>? logger = null)
     {
         _dbContext = dbContext;
+        _matchingService = matchingService;
+        _logger = logger;
     }
 
     public async Task<ServiceResult<AdminDashboardDto>> GetDashboardAsync(CancellationToken cancellationToken = default)
@@ -265,6 +273,19 @@ public class AdminModerationService : IAdminModerationService
         });
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        if ((action == "approve" || action == "restore") && _matchingService is not null)
+        {
+            try
+            {
+                await _matchingService.MatchForListingAsync(listingId, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Automatic seeker matching failed after {Action} for listing {ListingId}.", action, listingId);
+            }
+        }
+
         return ServiceResult<bool>.Ok(true);
     }
 

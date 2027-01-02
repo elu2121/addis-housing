@@ -3,6 +3,7 @@ using AddisHousing.Application.Interfaces;
 using AddisHousing.Domain.Entities;
 using AddisHousing.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace AddisHousing.Infrastructure.Services;
 
@@ -10,11 +11,16 @@ public class HousingNeedService : IHousingNeedService
 {
     private readonly AppDbContext _dbContext;
     private readonly IMatchingService _matchingService;
+    private readonly ILogger<HousingNeedService>? _logger;
 
-    public HousingNeedService(AppDbContext dbContext, IMatchingService matchingService)
+    public HousingNeedService(
+        AppDbContext dbContext,
+        IMatchingService matchingService,
+        ILogger<HousingNeedService>? logger = null)
     {
         _dbContext = dbContext;
         _matchingService = matchingService;
+        _logger = logger;
     }
 
     public async Task<ServiceResult<List<HousingNeedDto>>> GetMyNeedsAsync(Guid seekerId, CancellationToken cancellationToken = default)
@@ -64,7 +70,14 @@ public class HousingNeedService : IHousingNeedService
 
         if (need.IsActive && need.IsCompleteForMatching)
         {
-            await _matchingService.MatchForHousingNeedAsync(need.Id, cancellationToken);
+            try
+            {
+                await _matchingService.MatchForHousingNeedAsync(need.Id, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Automatic matching failed after HousingNeed {Operation} for need {HousingNeedId} (seeker {SeekerId}).", "create/update/activate", need.Id, seekerId);
+            }
         }
 
         return ServiceResult<HousingNeedDto>.Ok(MapDto(need), 201);
@@ -109,7 +122,14 @@ public class HousingNeedService : IHousingNeedService
 
         if (need.IsActive && need.IsCompleteForMatching)
         {
-            await _matchingService.MatchForHousingNeedAsync(need.Id, cancellationToken);
+            try
+            {
+                await _matchingService.MatchForHousingNeedAsync(need.Id, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Automatic matching failed after HousingNeed {Operation} for need {HousingNeedId} (seeker {SeekerId}).", "create/update/activate", need.Id, seekerId);
+            }
         }
 
         return ServiceResult<HousingNeedDto>.Ok(MapDto(need));
@@ -134,7 +154,14 @@ public class HousingNeedService : IHousingNeedService
 
         if (need.IsActive && need.IsCompleteForMatching)
         {
-            await _matchingService.MatchForHousingNeedAsync(need.Id, cancellationToken);
+            try
+            {
+                await _matchingService.MatchForHousingNeedAsync(need.Id, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Automatic matching failed after HousingNeed {Operation} for need {HousingNeedId} (seeker {SeekerId}).", "create/update/activate", need.Id, seekerId);
+            }
         }
 
         return ServiceResult<HousingNeedDto>.Ok(MapDto(need));

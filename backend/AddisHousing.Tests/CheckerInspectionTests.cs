@@ -210,7 +210,7 @@ public class CheckerInspectionTests
     [Fact]
     public async Task DeactivatedChecker_CannotBeAssigned()
     {
-        var (db, checkerService, _, _, checkerId, adminId, listingId) = CreateSut();
+        var (db, checkerService, _, adminId, _, checkerId, listingId) = CreateSut();
         var checker = await db.Users.FindAsync(checkerId);
         checker!.IsActive = false;
         await db.SaveChangesAsync();
@@ -219,5 +219,42 @@ public class CheckerInspectionTests
 
         Assert.False(result.Succeeded);
         Assert.Equal(404, result.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(PosterType.Owner)]
+    [InlineData(PosterType.Agent)]
+    public async Task CheckerReject_SavesReasonDeadline_AndSendsOneNotification(PosterType posterType)
+    {
+        var (db, checkerService, _, adminId, _, checkerId, listingId) = CreateSut();
+        var listing = (await db.Listings.FindAsync(listingId))!;
+        listing.PosterType = posterType;
+        listing.IsPaid = true;
+        listing.RegistryStatus = RegistryStatus.Match;
+        await db.SaveChangesAsync();
+
+        var assign = await checkerService.AssignCheckerAsync(adminId, listingId, new AssignCheckerRequest { CheckerId = checkerId });
+        Assert.True(assign.Succeeded);
+
+        var reject = await checkerService.SubmitInspectionAsync(checkerId, listingId, new SubmitInspectionRequest
+        {
+            VisitDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            AvailabilityConfirmed = true,
+            PriceConfirmed = true,
+            RightToTransactConfirmed = true,
+            Approve = false,
+            RejectionReason = "Photos are blurry."
+        });
+
+        Assert.True(reject.Succeeded);
+        var updated = (await db.Listings.FindAsync(listingId))!;
+        Assert.Equal("Photos are blurry.", updated.RejectionReason);
+        Assert.NotNull(updated.ResubmitDeadlineUtc);
+        var notifs = await db.Notifications
+            .Where(n => n.UserId == updated.OwnerId && n.Type == "InspectionRejected")
+            .ToListAsync();
+        Assert.Single(notifs);
+        Assert.Equal($"/owner/listings/{listingId}/edit", notifs[0].LinkUrl);
+        Assert.Contains("Photos are blurry.", notifs[0].ParametersJson);
     }
 }

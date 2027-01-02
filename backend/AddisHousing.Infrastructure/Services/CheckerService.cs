@@ -345,6 +345,33 @@ public class CheckerService : ICheckerService
         listing.InspectionStatus = inspection.Status;
         listing.UpdatedAtUtc = now;
 
+        if (!request.Approve)
+        {
+            listing.RejectionReason = inspection.RejectionReason;
+            listing.RejectedAtUtc = now;
+            listing.ResubmitDeadlineUtc = now.AddDays(10);
+            _dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = listing.OwnerId,
+                Type = "InspectionRejected",
+                ParametersJson = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    listingId,
+                    listingTitle = listing.Title,
+                    reason = inspection.RejectionReason,
+                    resubmitDeadlineUtc = listing.ResubmitDeadlineUtc
+                }),
+                LinkUrl = $"/owner/listings/{listingId}/edit",
+                IsRead = false,
+                CreatedAtUtc = now
+            });
+        }
+        else
+        {
+            listing.RejectionReason = null;
+        }
+
         _dbContext.AuditLogs.Add(new AuditLog
         {
             Id = Guid.NewGuid(),

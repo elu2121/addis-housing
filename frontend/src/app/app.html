@@ -20,6 +20,11 @@
     </div>
 
     <div class="header-actions-mobile">
+      @if (!auth.isAuthenticated()) {
+        <a class="ah-btn ah-btn-primary auth-btn" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">
+          {{ 'NAV.LOGIN' | translate }}
+        </a>
+      }
       @if (!auth.isAdmin() && !auth.isChecker()) {
         <button class="post-house-btn" type="button" (click)="postHouse()">
           {{ 'NAV.POST_HOUSE' | translate }}

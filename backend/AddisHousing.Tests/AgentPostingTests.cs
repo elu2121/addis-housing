@@ -110,7 +110,7 @@ public class AgentPostingTests
     {
         using var db = CreateDb();
         var (owner, _, listing) = SeedBase(db, PosterType.Agent, isPaid: false, priceEtb: 60000m); // above 50k rent threshold -> base doubled (600)
-        // Seed 1 prior paid distinct listing so owner gets 20% discount
+        // Seed 1 prior paid distinct listing so owner gets 10% discount
         var otherId = Guid.NewGuid();
         db.ListingPayments.Add(new ListingPayment
         {
@@ -134,8 +134,8 @@ public class AgentPostingTests
         Assert.True(quote.Data!.IsBaseFeeDoubled);
         Assert.Equal(600m, quote.Data.BaseAmountEtb);
         Assert.Equal(100m, quote.Data.AgentSurchargeAmountEtb); // not doubled
-        Assert.Equal(20, quote.Data.DiscountPercent);
-        Assert.Equal(560m, quote.Data.FinalAmountEtb); // (600 + 100) * 0.80 = 560
+        Assert.Equal(10, quote.Data.DiscountPercent);
+        Assert.Equal(630m, quote.Data.FinalAmountEtb); // (600 + 100) * 0.90 = 630
     }
 
     [Fact]

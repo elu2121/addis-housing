@@ -53,6 +53,18 @@ import { OwnerService } from '../../core/services/owner.service';
               }
             </div>
 
+            @if (item.rejectionReason || item.status === 'Rejected') {
+              <div class="err-msg" style="margin: 10px 0; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <strong>{{ auth.currentLang() === 'am' ? 'ውድቅ የተደረገበት ምክንያት' : 'Rejection Reason' }}:</strong>
+                  {{ item.rejectionReason || '—' }}
+                </div>
+                <button type="button" class="ah-btn ah-btn-primary" (click)="resubmitListing(item.id)">
+                  {{ auth.currentLang() === 'am' ? 'እንደገና አስገባ' : 'Resubmit' }}
+                </button>
+              </div>
+            }
+
             <div class="fee-row">
               <label class="field">
                 <span>{{ 'PAYMENT.PERIOD' | translate }}</span>
@@ -573,6 +585,22 @@ export class OwnerListingEditorComponent implements OnInit {
       }
     });
     this.loadQuote();
+  }
+
+  resubmitListing(id: string): void {
+    this.err.set('');
+    this.flowMsg.set('');
+    this.http.post<ListingDetail>(`${API_CONFIG.baseUrl}/api/listings/${id}/resubmit`, {}).subscribe({
+      next: (updated) => {
+        this.listing.set(updated);
+        this.flowMsg.set(
+          this.auth.currentLang() === 'am'
+            ? 'ማስታወቂያው እንደገና ገብቷል እና ለአስተዳዳሪው ተመልሷል።'
+            : 'Listing resubmitted and returned to Admin for review.'
+        );
+      },
+      error: (e: any) => this.err.set(e?.error?.detail || 'Could not resubmit listing.')
+    });
   }
 
   loadQuote(): void {

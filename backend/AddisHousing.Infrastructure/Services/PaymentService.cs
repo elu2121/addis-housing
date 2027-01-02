@@ -93,8 +93,8 @@ public class PaymentService : IPaymentService
 
         var tier2Min = (int)GetSetting("Discount:Tier2MinListings", 1m);
         var tier3Min = (int)GetSetting("Discount:Tier3MinListings", 4m);
-        var tier2Pct = (int)GetSetting("Discount:Tier2Percent", 20m);
-        var tier3Pct = (int)GetSetting("Discount:Tier3Percent", 40m);
+        var tier2Pct = (int)GetSetting("Discount:Tier2Percent", 10m);
+        var tier3Pct = (int)GetSetting("Discount:Tier3Percent", 20m);
         var discountPercent = priorDistinctPaid >= tier3Min ? tier3Pct : (priorDistinctPaid >= tier2Min ? tier2Pct : 0);
         var agentSurcharge = listing.PosterType == PosterType.Agent
             ? GetSetting("Fees:AgentSurcharge", 100m)

@@ -122,7 +122,7 @@ public class FeeSettingsAndPaymentTests
     {
         var (db, service, _, ownerId, listingId) = CreateSut(ListingPurpose.ForRent);
 
-        // 1 prior distinct paid listing -> 20% discount
+        // 1 prior distinct paid listing -> 10% discount
         db.ListingPayments.Add(new ListingPayment
         {
             Id = Guid.NewGuid(),
@@ -139,14 +139,14 @@ public class FeeSettingsAndPaymentTests
         });
         await db.SaveChangesAsync();
 
-        // Rent Base (100) + Premium (100) = 200 -> 20% off = 160 + Express (300, NEVER discounted) = 460
+        // Rent Base (100) + Premium (100) = 200 -> 10% off = 180 + Express (300, NEVER discounted) = 480
         var quote = await service.GetFeeQuoteAsync(ownerId, listingId, 15, tier: "Premium", isExpress: true);
         Assert.True(quote.Succeeded);
         Assert.Equal(100m, quote.Data!.BaseAmountEtb);
         Assert.Equal(100m, quote.Data.TierAddOnAmountEtb);
         Assert.Equal(300m, quote.Data.ExpressAddOnAmountEtb);
-        Assert.Equal(20, quote.Data.DiscountPercent);
-        Assert.Equal(460m, quote.Data.FinalAmountEtb);
+        Assert.Equal(10, quote.Data.DiscountPercent);
+        Assert.Equal(480m, quote.Data.FinalAmountEtb);
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public class FeeSettingsAndPaymentTests
     public async Task FeeQuote_SaleFeaturedAndDiscount_CalculatesCorrectly()
     {
         var (db, service, _, ownerId, listingId) = CreateSut(ListingPurpose.ForSale);
-        // 4 prior distinct paid listings -> 40% discount
+        // 4 prior distinct paid listings -> 20% discount
         for (var i = 0; i < 4; i++)
         {
             db.ListingPayments.Add(new ListingPayment
@@ -237,10 +237,10 @@ public class FeeSettingsAndPaymentTests
         }
         await db.SaveChangesAsync();
 
-        // Sale Base (250) + Featured (100) = 350 -> 40% off = 210 + Express (600) = 810
+        // Sale Base (250) + Featured (100) = 350 -> 20% off = 280 + Express (600) = 880
         var quote = await service.GetFeeQuoteAsync(ownerId, listingId, 15, tier: "Featured", isExpress: true);
         Assert.True(quote.Succeeded);
-        Assert.Equal(40, quote.Data!.DiscountPercent);
-        Assert.Equal(810m, quote.Data.FinalAmountEtb);
+        Assert.Equal(20, quote.Data!.DiscountPercent);
+        Assert.Equal(880m, quote.Data.FinalAmountEtb);
     }
 }

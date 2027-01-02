@@ -110,21 +110,74 @@ public class PaymentServiceTests
             new ListingPayment { Id = Guid.NewGuid(), ListingId = prior1, OwnerId = ownerId, TxRef = "T1-R", PeriodDays = 15, BaseAmountEtb = 100, AmountEtb = 100, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = true, CreatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        // 2nd distinct listing: 20% off (15-day rent = 100 -> 80)
+        // 2nd distinct listing: 10% off (15-day rent = 100 -> 90)
         var q2 = await service.GetFeeQuoteAsync(ownerId, listingId, 15);
-        Assert.Equal(20, q2.Data!.DiscountPercent);
-        Assert.Equal(80m, q2.Data.FinalAmountEtb);
+        Assert.Equal(10, q2.Data!.DiscountPercent);
+        Assert.Equal(90m, q2.Data.FinalAmountEtb);
 
-        // Add 3 more distinct paid listings (total 4 prior -> next is 5th -> 40% off)
+        // Add 3 more distinct paid listings (total 4 prior -> next is 5th -> 20% off)
         for (var i = 2; i <= 4; i++)
         {
-            db.ListingPayments.Add(new ListingPayment { Id = Guid.NewGuid(), ListingId = Guid.NewGuid(), OwnerId = ownerId, TxRef = $"T{i}", PeriodDays = 15, BaseAmountEtb = 100, AmountEtb = 80, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = false, CreatedAtUtc = DateTime.UtcNow });
+            db.ListingPayments.Add(new ListingPayment { Id = Guid.NewGuid(), ListingId = Guid.NewGuid(), OwnerId = ownerId, TxRef = $"T{i}", PeriodDays = 15, BaseAmountEtb = 100, AmountEtb = 90, Currency = "ETB", Status = PaymentStatus.Paid, IsRenewal = false, CreatedAtUtc = DateTime.UtcNow });
         }
         await db.SaveChangesAsync();
 
         var q5 = await service.GetFeeQuoteAsync(ownerId, listingId, 15);
-        Assert.Equal(40, q5.Data!.DiscountPercent);
-        Assert.Equal(60m, q5.Data.FinalAmountEtb);
+        Assert.Equal(20, q5.Data!.DiscountPercent);
+        Assert.Equal(80m, q5.Data.FinalAmountEtb);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 100)]  // 1st distinct listing -> 0%
+    [InlineData(1, 10, 90)]  // 2nd distinct listing -> 10%
+    [InlineData(3, 10, 90)]  // 4th distinct listing -> 10%
+    [InlineData(4, 20, 80)]  // 5th distinct listing -> 20%
+    public async Task FeeQuote_VolumeDiscount_ByDistinctPaidListingOrder(
+        int priorDistinctPaidCount,
+        int expectedDiscountPercent,
+        decimal expectedFinalAmount)
+    {
+        var (db, service, _, ownerId, listingId) = CreateSut(ListingPurpose.ForRent);
+        for (var i = 0; i < priorDistinctPaidCount; i++)
+        {
+            var priorListingId = Guid.NewGuid();
+            db.ListingPayments.Add(new ListingPayment
+            {
+                Id = Guid.NewGuid(),
+                ListingId = priorListingId,
+                OwnerId = ownerId,
+                TxRef = $"VD-{i}",
+                PeriodDays = 15,
+                BaseAmountEtb = 100m,
+                AmountEtb = 100m,
+                Currency = "ETB",
+                Status = PaymentStatus.Paid,
+                IsRenewal = false,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+            // Renewal for the same listing must not count toward volume discount
+            db.ListingPayments.Add(new ListingPayment
+            {
+                Id = Guid.NewGuid(),
+                ListingId = priorListingId,
+                OwnerId = ownerId,
+                TxRef = $"VD-R-{i}",
+                PeriodDays = 15,
+                BaseAmountEtb = 100m,
+                AmountEtb = 100m,
+                Currency = "ETB",
+                Status = PaymentStatus.Paid,
+                IsRenewal = true,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+        }
+        await db.SaveChangesAsync();
+
+        var quote = await service.GetFeeQuoteAsync(ownerId, listingId, 15);
+        Assert.True(quote.Succeeded);
+        Assert.Equal(priorDistinctPaidCount, quote.Data!.PriorPaidDistinctListingsCount);
+        Assert.Equal(expectedDiscountPercent, quote.Data.DiscountPercent);
+        Assert.Equal(expectedFinalAmount, quote.Data.FinalAmountEtb);
     }
 
     [Fact]
